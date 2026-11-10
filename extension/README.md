@@ -21,10 +21,12 @@ running locally; the address is set in Settings (default `http://127.0.0.1:8000`
 
 ```bash
 cd backend
-pip install -r requirements.txt
-python -m spacy download fr_core_news_md
-uvicorn app.main:app --port 8000
+uv sync                  # installs dependencies and the spaCy model fr_core_news_md
+uv run uvicorn app.main:app --port 8000
 ```
+
+This needs [uv](https://docs.astral.sh/uv/getting-started/installation/). Behind a proxy that
+inspects HTTPS, run `uv sync --system-certs`. More options in the [root README](../README.md).
 
 ## Install
 

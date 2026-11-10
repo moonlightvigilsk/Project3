@@ -39,7 +39,7 @@ Kiến trúc tổng quát: Người dùng → (văn bản / câu hỏi / câu tr
 Lấy từ tài liệu họp, áp dụng cho mọi US có giao diện:
 - Giao diện tối giản, ít thành phần thừa.
 - Lấy chữ làm trọng tâm: typography là chính, nội dung quan trọng hơn trang trí.
-- Bảng màu trầm, dịu (giữ hướng Parchment/Ink hiện có).
+- Bảng màu trung tính, màu nhấn xanh, theo Figma (US-15). Chỉ dùng token màu sẵn có, có cả bản tối.
 - Không làm theo kiểu game: không điểm, không chuỗi ngày, không huy hiệu. Số liệu chỉ để người học tự theo dõi.
 - Ưu tiên desktop.
 - Dùng tiện bằng cả bàn phím lẫn chuột: mọi thao tác chính đều có phím tắt và điều hướng bằng Tab/Esc/Enter.
@@ -351,7 +351,7 @@ Workflow GitHub Actions build Windows (`tauri-action`) và tạo Release. Tuỳ 
 ```
 Đọc README.md và extension/src/entrypoints/content.ts, extension/src/lib/utils.ts.
 Thực hiện US-0X theo file docs/user-stories.md (nội dung US + AC).
-Ràng buộc: TypeScript strict, giữ style Parchment/Ink, i18n VI/EN/FR, không thêm thư viện nặng.
+Ràng buộc: TypeScript strict, giao diện theo Figma (dùng token màu sẵn có trong src/styles.css, có bản tối), i18n VI/EN/FR, không thêm thư viện nặng.
 Xong thì: npx tsc --noEmit, npx vitest run <file test của US này>, npx wxt build. Chỉ chạy toàn bộ test (vitest run + e2e) khi xong cả epic.
 ```
 

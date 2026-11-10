@@ -1,201 +1,55 @@
-# Language Learning Tool (French Edition)
+# CLAUDE.md – quy tắc làm việc trong repo
 
-> Ứng dụng hỗ trợ học ngữ pháp tiếng Pháp thông qua tài liệu tự chọn (PDF, EPUB, TXT) theo triết lý kết hợp **Comprehensible Input** và **Explicit Grammar Rules**, kết thúc bằng **Luyện viết câu chủ động (Active Production)** và nhận phản hồi đối chiếu trực quan (Visual Diff).
->
->  Không gamification, không vệt streak, không khóa học cố định gò bó — người học hoàn toàn điều khiển công cụ học của mình.
->
->  Thiết kế theo phong cách **Typography-first (Editorial Minimalist)**: Bảng màu dịu mắt (Parchment, Deep Ink, Stone, French Bordeaux), tối ưu hóa trải nghiệm đọc và thao tác nhanh bằng phím tắt.
+File này dành cho người và AI (Claude Code, Antigravity…) viết code trong repo. Giới thiệu dự án và cách chạy: [README.md](README.md). Lộ trình, user story (US) và tiêu chí nghiệm thu: [docs/user-stories.md](docs/user-stories.md).
 
----
+## Quy tắc chung
 
-##  Triết lý & Luồng học cốt lõi
+- **README.md do người trong nhóm viết.** AI chỉ sửa README khi được yêu cầu rõ; ghi chú, báo cáo, kết quả do AI sinh ra thì để ở đây hoặc trong `docs/`, không đưa vào README.
+- Không ghi số lượng test hay kết quả chạy test vào tài liệu (nhanh lỗi thời). Kết quả để trong mô tả commit/PR.
+- Mỗi phiên làm một US. Làm xong thì đánh dấu `✅ Đã xong` và ghi phần "Đã làm" ngay dưới US đó trong `docs/user-stories.md`.
+- Review US trong một phiên mới bằng `/review-us US-XX` (thêm `--fix` để sửa luôn).
+- Nhánh chính là `master`. CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) chạy khi push và khi mở PR vào `master`.
 
-1. **Học ngầm (Comprehensible Input)**:
-   * Người học tải lên cuốn sách hoặc tài liệu tiếng Pháp họ yêu thích (PDF, EPUB, TXT).
-   * Hệ thống tự động phân tách câu, dùng spaCy phân tích cú pháp và nhận diện các cấu trúc ngữ pháp có trong từng câu.
-   * Người học đọc sách theo dạng từng câu (sentence-by-sentence) với phím tắt điều hướng nhanh (`j`/`k`).
-2. **Học tường minh (Explicit Rules & Conjugation)**:
-   * Bấm `e` hoặc nút *"Giải thích"* tại bất kỳ câu nào để xem công thức ngữ pháp, ý nghĩa, các điểm lưu ý và bảng chia động từ.
-   * Hệ thống tự động **đào (mine)** tất cả các câu khác trong cuốn sách đó cùng chứa cấu trúc ngữ pháp này để người học đối chiếu ngữ cảnh thực tế.
-3. **Luyện viết câu chủ động & Sửa lỗi (Active Production & Visual Diff)**:
-   * Bấm `p` hoặc nút *"Luyện cấu trúc này"* để mở Drawer thực hành.
-   * Người học tự sáng tác một câu mới áp dụng cấu trúc mục tiêu (hỗ trợ thanh gõ ký tự đặc biệt tiếng Pháp: `é, è, ê, à, ç, œ, « »`).
-   * Nhấn `Ctrl + Enter` (hoặc `Cmd + Enter`) để gửi câu. Hệ thống chấm điểm qua sự kết hợp giữa **spaCy deterministic rule-matching** và **LLM sư phạm**.
-   * Kết quả trả về hiển thị **Visual Diff** (gạch đỏ chữ sai, xanh lá từ sửa chuẩn), giải thích ngữ pháp bằng tiếng Việt và gợi ý các cách diễn đạt tương đương.
-4. **Sổ tay học tập (Notebook & Mastery Roadmap)**:
-   * Theo dõi độ thuần thục theo từng chủ điểm ngữ pháp từ A1 đến B2.
-   * Xem lại toàn bộ nhật ký các câu đã viết và lời khuyên sư phạm.
+## Cấu trúc
 
----
-
-
----
-
-## Hướng dẫn Cài đặt & Chạy ứng dụng
-
-### 1. Yêu cầu hệ thống
-* Python 3.11 trở lên
-* Node.js 18 trở lên (đã kiểm thử tốt trên Node 20+)
-* Git
-
----
-
-### 2. Thiết lập Backend (FastAPI)
-
-1. Mở terminal và chuyển vào thư mục backend:
-   ```bash
-   cd backend
-   ```
-
-2. Cài đặt môi trường ảo và toàn bộ gói phụ thuộc bằng `uv`:
-   ```bash
-   uv sync
-   ```
-   *`uv` tự tạo `.venv` trong `backend/.venv` và cài đúng phiên bản đã khoá trong `uv.lock`, bao gồm cả mô hình spaCy `fr_core_news_md`.*
-   *Nếu chưa có `uv`, cài theo hướng dẫn: https://docs.astral.sh/uv/getting-started/installation/*
-
-3. Thiết lập file cấu hình môi trường `.env`:
-   ```bash
-   cp .env.example .env
-   ```
-   *Mặc định hệ thống dùng `LLM_PROVIDER=mock` để chạy offline không cần API key. Nếu muốn dùng mô hình thật, mở `.env` và chọn `openai`, `gemini`, hoặc `ollama`.*
-
-4. Khởi động Backend server:
-   ```bash
-   uv run uvicorn app.main:app --reload --port 8000
-   ```
-   *Backend API docs sẽ khả dụng tại: `http://localhost:8000/docs`*
-
----
-
-### 3. Thiết lập Frontend (React + Vite)
-
-1. Mở một terminal mới và chuyển vào thư mục frontend:
-   ```bash
-   cd frontend
-   ```
-
-2. Cài đặt các gói node:
-   ```bash
-   npm install
-   ```
-
-3. Khởi động Frontend dev server:
-   ```bash
-   npm run dev
-   ```
-   *Giao diện web sẽ khả dụng tại: `http://localhost:5173`*
-
----
-
-## ⚙️ Cấu hình LLM Provider (.env)
-
-Hệ thống hỗ trợ 4 chế độ LLM thông qua biến môi trường `LLM_PROVIDER`:
-
-| Giá trị | Mô tả | Yêu cầu cấu hình |
+| Thư mục | Công nghệ | Ghi chú |
 |---|---|---|
-| `mock` | **(Mặc định)** Phản hồi offline tức thì, chấm điểm dựa trên spaCy, giải thích tiếng Việt sư phạm | Không cần API key |
-| `openai` | Dùng OpenAI (GPT-4o, GPT-4o-mini) hoặc các API tương thích (Groq, DeepSeek) | `OPENAI_API_KEY`, tùy chọn `OPENAI_BASE_URL` |
-| `gemini` | Dùng Google Gemini API (Gemini 1.5 Flash, Gemini 2.0 Flash) | `GEMINI_API_KEY`, tùy chọn `GEMINI_MODEL` |
-| `ollama` | Dùng mô hình mã nguồn mở chạy local (Llama 3, Mistral, Qwen) | `OLLAMA_BASE_URL` (mặc định `http://localhost:11434/v1`) |
+| `extension/` | WXT (MV3), React 19, TypeScript strict, Tailwind 4 | Sản phẩm chính của giai đoạn 1 |
+| `backend/` | Python 3.14, FastAPI, spaCy `fr_core_news_md`, SQLAlchemy + SQLite | Quản lý bằng `uv` |
+| `frontend/` | React 19, Vite, Tailwind | Web app đọc sách, sẽ nhúng vào app desktop (US-26) |
+| `test/index.html` | | Trang thử thủ công, e2e cũng dùng |
+| `docs/design/` | | Ảnh chụp và CSS xuất từ Figma |
 
----
+## Extension
 
-## ⌨️ Bảng Phím tắt Điều hướng nhanh trong Reader
+- Logic đặt trong `src/lib/<module>/` (`checker`, `suggestions`, `selection`, `dictionary`, `vocabulary`, `grammar`, `chat`…), không nhồi vào `src/entrypoints/content.ts` hay `background.ts`.
+- **i18n**: mọi chuỗi hiển thị phải có key trong `src/lib/i18n.ts`, đủ 3 ngôn ngữ VI / EN / FR.
+- **Giao diện**: theo Figma (US-15), nền trung tính, màu nhấn xanh. Chỉ dùng token màu trong `src/styles.css` (tên token cũ `parchment-*`, `ink-*` vẫn giữ nhưng giá trị đã đổi) và biến `--tc-*` trong `src/lib/theme.ts` cho phần chèn vào trang. Không viết mã màu cứng. Mọi màu mới phải có cả bản tối.
+- Nguyên tắc UI: tối giản, lấy chữ làm trọng tâm, không gamification (không điểm, chuỗi ngày, huy hiệu), ưu tiên desktop, mọi thao tác chính dùng được bằng bàn phím (Tab / Esc / Enter, phím tắt khai báo ở `src/lib/commands.ts`).
+- Setting mới: thêm vào kiểu `Settings` (`src/types/index.ts`) kèm giá trị mặc định, đọc được dữ liệu cũ chưa có trường đó.
+- Permission mới khai báo trong `wxt.config.ts`.
+- Không thêm thư viện nặng.
+- AI đang tắt mặc định: `ENABLE_AI = false` trong `src/lib/config.ts`. Tính năng mới phải chạy được khi AI tắt.
 
-| Phím tắt | Chức năng |
-|---|---|
-| `j` hoặc `↓` | Chuyển đến câu tiếp theo |
-| `k` hoặc `↑` | Quay lại câu phía trước |
-| `e` | Mở giải thích ngữ pháp và bảng chia động từ của câu đang chọn |
-| `p` | Mở hộp thoại luyện viết câu chủ động với cấu trúc của câu đang chọn |
-| `Esc` | Bỏ chọn câu hiện tại |
-| `Ctrl + Enter` / `Cmd + Enter` | Nộp bài chấm điểm trong hộp luyện viết câu |
+## Backend
 
----
+- Cài và chạy bằng `uv` (`uv sync`, `uv run …`). Thêm thư viện bằng `uv add`, commit cả `uv.lock`. CI dùng `uv sync --locked`.
+- Mặc định `LLM_PROVIDER=mock`. Test không được gọi mạng hay cần API key.
+- Catalog ngữ pháp: `backend/grammar/<mã ngôn ngữ>/*.yaml`. Ngôn ngữ mới: kế thừa `BaseLanguageEngine`, đăng ký qua `get_language_registry()`.
+- Nếu đổi cách khởi động backend, sửa cả `BACKEND_START_COMMAND` trong `extension/src/lib/grammar/types.ts` (lệnh hiện cho người dùng khi backend chưa chạy).
 
-## 🧪 Kiểm thử (Testing)
+## Kiểm thử
 
-Dự án tuân thủ nghiêm ngặt quy tắc kiểm thử tự động trên cả 2 tầng:
+Mỗi US chỉ chạy test liên quan:
 
-### Kiểm thử Backend (Pytest)
 ```bash
-cd backend
-uv run pytest -v
+cd extension
+npx tsc --noEmit
+npx vitest run <file hoặc thư mục test liên quan>
+npx wxt build
+node e2e/run.mjs <tên file e2e>     # cần build trước
 ```
-* **Kết quả**: 41/41 tests pass (Bao gồm test cấu hình, LLM provider, spaCy matchers, parser PDF/EPUB/TXT, REST endpoints, practice evaluation, và language plugin architecture).*
 
-### Kiểm thử Frontend (Vitest)
-```powershell
-cd frontend
-npm run test
-```
-* **Kết quả**: 16/16 tests pass (Bao gồm DocumentList, ReaderView, Header, DiacriticBar, DiffViewer, PracticeModal, GrammarCatalogView, và NotebookView).*
+Xong cả một epic thì chạy toàn bộ: `npm test`, `npm run e2e` trong `extension/`; `uv run pytest` trong `backend/` nếu có đụng backend; `npm test && npm run build` trong `frontend/` nếu có đụng frontend.
 
-### Kiểm tra Build Production Frontend
-```powershell
-cd frontend
-npm run build
-```
-* **Kết quả**: TypeScript strict compilation không lỗi, Vite bundle tối ưu hóa dung lượng.
-
----
-
-### 4. Thiết lập Trình duyệt Extension (TextChecker Companion)
-
-Tiện ích mở rộng trình duyệt (Chrome / Firefox / Edge) giúp người học kiểm tra lỗi ngữ pháp, chính tả trực tiếp khi viết câu trên bất kỳ trang web nào (Google Docs, mạng xã hội, form bài tập...):
-
-1. Mở terminal và chuyển vào thư mục extension:
-   ```bash
-   cd extension
-   ```
-
-2. Cài đặt các gói phụ thuộc:
-   ```bash
-   npm install
-   ```
-
-3. Build extension:
-   ```bash
-   npm run build
-   # Hoặc npm run dev để chạy chế độ development tự động reload
-   ```
-
-4. Cài đặt vào Chrome / Edge / Brave:
-   * Truy cập `chrome://extensions/` (hoặc `edge://extensions/`).
-   * Bật **Developer mode** (góc trên bên phải).
-   * Nhấn **Load unpacked** (Tải tiện ích đã giải nén).
-   * Chọn thư mục `extension/.output/chrome-mv3`.
-
-5. Sử dụng:
-   * Nhấn biểu tượng TextChecker trên thanh công cụ để mở Popup cài đặt API key (Gemini, OpenAI, Claude).
-   * Chọn chế độ kiểm tra: **Real-time** (tự động theo thời gian thực) hoặc **On-demand** (nhấn `Ctrl + Shift + G`).
-   * Giao diện Popup, Options và thẻ Popover trực quan đều đã được thiết kế đồng bộ theo phong cách Parchment & Deep Ink.
-
----
-
-## 🧩 Mở rộng ngôn ngữ mới (Language Plugin Architecture)
-
-Ứng dụng được thiết kế theo hướng module hóa để có thể bổ sung ngôn ngữ thứ 2 mà không phải viết lại logic:
-
-1. Kế thừa lớp `BaseLanguageEngine` trong `backend/app/services/language_engine/base.py`:
-   ```python
-   from app.services.language_engine.base import BaseLanguageEngine
-
-   class SpanishGrammarEngine(BaseLanguageEngine):
-       @property
-       def language_code(self) -> str:
-           return "es"
-       
-       # Cài đặt các hàm analyze_sentence, check_target_rule, segment_into_sentences...
-   ```
-2. Đăng ký engine vào `LanguageRegistry`:
-   ```python
-   from app.services.language_engine.registry import get_language_registry
-   get_language_registry().register(SpanishGrammarEngine())
-   ```
-
----
-
-## 📄 Bản quyền & Đóng góp
-Dự án được xây dựng phục vụ mục đích nghiên cứu phương pháp thụ đắc ngôn ngữ tự nhiên kết hợp công nghệ xử lý ngôn ngữ tự nhiên (NLP) và trí tuệ nhân tạo.
+Máy dùng mạng công ty kiểm tra HTTPS: thêm `--system-certs` cho `uv sync` (lỗi `invalid peer certificate: UnknownIssuer`).

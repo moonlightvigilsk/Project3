@@ -94,4 +94,4 @@ Same package, same texts. Edge asks for: description (the detailed description),
 
 ## Notes for the reviewers (both stores)
 
-Test account: none needed. To try the grammar features: clone the repository, `cd backend`, install `requirements.txt` and the spaCy model `fr_core_news_md`, run `uvicorn app.main:app --port 8000`. Then select a French sentence on any page and click "Analyze grammar".
+Test account: none needed. To try the grammar features: clone the repository, `cd backend`, run `uv sync` (installs the dependencies and the spaCy model `fr_core_news_md`), then `uv run uvicorn app.main:app --port 8000`. Then select a French sentence on any page and click "Analyze grammar".

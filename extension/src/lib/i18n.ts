@@ -3,9 +3,6 @@ import type { UILanguage, SuggestionType } from '@/types';
 export interface Translations {
   appName: string;
   settings: string;
-  active: string;
-  disabled: string;
-  localRulesBadge: string;
   checkEnabled: string;
   checkDisabled: string;
   realtime: string;
@@ -290,9 +287,6 @@ export const TRANSLATIONS: Record<UILanguage, Translations> = {
   vi: {
     appName: 'TextChecker',
     settings: 'Cài đặt',
-    active: 'Đang bật',
-    disabled: 'Đã tắt',
-    localRulesBadge: 'Quy tắc cục bộ',
     checkEnabled: 'Đang bật kiểm tra',
     checkDisabled: 'Tạm dừng kiểm tra',
     realtime: 'Thời gian thực',
@@ -569,9 +563,6 @@ export const TRANSLATIONS: Record<UILanguage, Translations> = {
   en: {
     appName: 'TextChecker',
     settings: 'Settings',
-    active: 'Active',
-    disabled: 'Disabled',
-    localRulesBadge: 'Local rules',
     checkEnabled: 'Checking enabled',
     checkDisabled: 'Checking paused',
     realtime: 'Real-time',
@@ -849,9 +840,6 @@ export const TRANSLATIONS: Record<UILanguage, Translations> = {
   fr: {
     appName: 'TextChecker',
     settings: 'Paramètres',
-    active: 'Actif',
-    disabled: 'Désactivé',
-    localRulesBadge: 'Règles locales',
     checkEnabled: 'Vérification activée',
     checkDisabled: 'Vérification suspendue',
     realtime: 'Temps réel',

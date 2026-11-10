@@ -1,35 +1,111 @@
-Do not write generated reponse here! Write in ./CLAUDE.md instead  
-##  Technology stack 
+# Project3 – Học ngữ pháp tiếng Pháp qua ngữ cảnh
 
-* **Frontend**:
-  * React 19, TypeScript (strict mode)
-  * Vite 8
-  * Tailwind CSS v4 (cấu hình `@theme` biến màu parchment & ink typography)
-  * Lucide React Icons
-  * Vitest + Testing Library
-* **Extension (TextChecker Companion)**:
-  * WXT (Next-gen Web Extension Framework) + React 19 + TypeScript
-  * Multi-provider AI (Google Gemini, OpenAI GPT, Anthropic Claude)
-  * Design đồng bộ hệ thống Typography-first (Parchment & Deep Ink)
-  * Inline real-time grammar checking & shortcut on-demand checking (Ctrl+Shift+G)
-* **Backend**:
-  * Python 3.11+
-  * FastAPI (RESTful API, Lifespan management)
-  * spaCy 3.8+ với mô hình `fr_core_news_md`
-  * SQLAlchemy 2.0 + SQLite (chạy hoàn toàn local)
-  * PyPDF, BeautifulSoup4, Zipfile (xử lý PDF, EPUB, TXT)
-  * Pytest + Httpx
-* **LLM Provider Abstraction**:
-  * Lớp trừu tượng độc lập hỗ trợ: **Mock Provider** (chạy offline không tốn API key), **OpenAI**, **Gemini**, **Ollama** (chạy LLM local).
-* **Language Plugin Architecture**:
-  * Thiết kế theo `BaseLanguageEngine` và `LanguageRegistry`, sẵn sàng mở rộng sang ngôn ngữ thứ hai (Tây Ban Nha, Đức, Nhật...) mà không sửa đổi core.
+Công cụ giúp người học tiếp thu ngữ pháp tiếng Pháp từ chính văn bản họ chọn đọc (trang web, PDF, EPUB): nhận ra cấu trúc trong câu, xem giải thích, tự đặt câu và nhận phản hồi sửa lỗi.
 
+```
+Đọc văn bản → nhận ra cấu trúc → xem giải thích + ví dụ → tự đặt câu → AI chấm, sửa → đọc tiếp
+```
 
+Lộ trình chi tiết và trạng thái từng user story: [docs/user-stories.md](docs/user-stories.md).
 
+## Thành phần
 
-# Todo
-## setup docker pipeline 
-- 1. Code is merged into the main branch
-- 2. Code is built into and executable 
-- 3. Docker image is built with all dependancies
+| Thư mục | Nội dung | Trạng thái |
+|---|---|---|
+| [extension/](extension/) | **TextChecker** – extension Chrome/Edge/Brave/Firefox (WXT, React 19, TypeScript, Tailwind 4): tra từ Wiktionary, sổ từ vựng, phân tích ngữ pháp câu, thẻ ngữ pháp, luyện đặt câu, kiểm tra chính tả trong ô nhập, side panel trợ lý. | Giai đoạn 1 – xong US-01 → US-19 |
+| [backend/](backend/) | API FastAPI + spaCy (`fr_core_news_md`) + SQLite: catalog ngữ pháp, phân tích câu, chấm bài luyện tập, đọc PDF/EPUB/TXT, sổ từ vựng. LLM: `mock` (mặc định, offline), OpenAI, Gemini, Ollama. | Dùng chung cho extension và web app |
+| [frontend/](frontend/) | Web app đọc sách (React 19, Vite): Reader từng câu, giải thích ngữ pháp, luyện viết, Notebook. | Sẽ nhúng vào app desktop (US-26) |
+| [test/](test/) | Trang thử nghiệm thủ công cho extension (`test/index.html`). | |
+| [docs/](docs/) | User stories, thiết kế Figma (`docs/design/`). | |
 
+## Yêu cầu
+
+- Node.js 20+
+- Python 3.11 – 3.14 và [uv](https://docs.astral.sh/uv/getting-started/installation/)
+- Chrome, Edge, Brave hoặc Firefox
+
+## Chạy nhanh
+
+### 1. Backend (cổng 8000)
+
+```bash
+cd backend
+uv sync                  # tạo .venv, cài cả model spaCy fr_core_news_md
+cp .env.example .env     # mặc định LLM_PROVIDER=mock, không cần API key
+uv run uvicorn app.main:app --reload --port 8000
+```
+
+API docs: http://localhost:8000/docs
+
+Đổi LLM trong `.env`:
+
+| `LLM_PROVIDER` | Biến cần đặt |
+|---|---|
+| `mock` | – |
+| `openai` (hoặc API tương thích: Groq, DeepSeek, OpenRouter) | `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL` |
+| `gemini` | `GEMINI_API_KEY`, `GEMINI_MODEL` |
+| `ollama` | `OLLAMA_BASE_URL`, `OLLAMA_MODEL` |
+
+Hoặc chạy bằng Docker (không cần cài Python, `uv`):
+
+```bash
+docker build -t project3-backend backend
+docker run -p 8000:8000 -v project3-data:/app/data project3-backend
+```
+
+Volume `/app/data` giữ database SQLite, file tải lên và cache. Đổi LLM bằng `-e LLM_PROVIDER=gemini -e GEMINI_API_KEY=...`.
+
+### 2. Extension
+
+```bash
+cd extension
+npm install
+npm run dev              # mở trình duyệt với extension, hot reload
+```
+
+`npm run dev` tự tìm Chrome/Chromium/Brave/Edge; muốn chọn trình duyệt cụ thể thì đặt `CHROME_PATH`.
+
+Cài bản build thủ công: `npm run build`, mở `chrome://extensions`, bật Developer mode, **Load unpacked** → chọn `extension/.output/chrome-mv3`. Firefox: `npm run build:firefox`.
+
+Phân tích ngữ pháp, thẻ ngữ pháp và luyện tập cần backend đang chạy; địa chỉ backend chỉnh trong Settings của extension (mặc định `http://127.0.0.1:8000`).
+
+Phím tắt mặc định: `Alt+Shift+D` tra từ, `Alt+Shift+G` kiểm tra / phân tích ngữ pháp, `Alt+Shift+K` mở trợ lý, `Alt+Shift+V` mở sổ từ. Chi tiết: [extension/README.md](extension/README.md).
+
+### 3. Web app (cổng 5173, tuỳ chọn)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Phím tắt trong Reader: `j`/`k` chuyển câu, `e` giải thích, `p` luyện viết, `Ctrl+Enter` nộp bài, `Esc` bỏ chọn.
+
+## Kiểm thử
+
+```bash
+cd extension && npx tsc --noEmit && npm test && npm run e2e
+cd backend   && uv run pytest
+cd frontend  && npm test && npm run build
+```
+
+Quy ước: mỗi user story chỉ chạy test liên quan; hết một epic thì chạy toàn bộ (xem mục *Kiểm thử* trong [docs/user-stories.md](docs/user-stories.md)).
+
+## CI / Release
+
+- [.github/workflows/ci.yml](.github/workflows/ci.yml) (push và PR vào `master`): extension (type check, build Chrome + Firefox, unit test, e2e); backend (`uv sync --locked`, `pytest`); build image Docker và kiểm tra `/api/health`.
+- [.github/workflows/release.yml](.github/workflows/release.yml): đẩy tag trùng `version` trong `extension/package.json` (vd. `v1.0.1`) → chạy test, build zip, tạo GitHub Release.
+
+## Thêm ngôn ngữ mới (backend)
+
+Kế thừa `BaseLanguageEngine` (`backend/app/services/language_engine/base.py`), đăng ký vào `get_language_registry()` (`registry.py`), thêm catalog ngữ pháp vào `backend/grammar/<mã ngôn ngữ>/`.
+
+## Việc cần làm
+
+- [x] Image Docker cho backend (`backend/Dockerfile`), CI build và kiểm tra `/api/health`.
+- [ ] Đẩy image lên registry (GHCR) khi merge vào `master`.
+- [ ] Giai đoạn 2: app Windows bằng Tauri 2 (US-20 → US-27).
+
+## Giấy phép
+
+Extension: MIT, xem [extension/LICENSE](extension/LICENSE). Chính sách quyền riêng tư: [extension/PRIVACY.md](extension/PRIVACY.md).

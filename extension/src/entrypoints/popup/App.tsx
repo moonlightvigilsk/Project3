@@ -111,7 +111,6 @@ export default function App() {
 
   const hasAnyApiKey = hasApiKey.google || hasApiKey.openai || hasApiKey.anthropic;
   const isReady = ENABLE_AI ? hasAnyApiKey : true;
-  const providerName = settings.provider.charAt(0).toUpperCase() + settings.provider.slice(1);
 
   if (loading) {
     return (
@@ -214,9 +213,9 @@ export default function App() {
 
       {tab === 'overview' && (
       <>
-      {/* Status Bar */}
+      {/* Missing API key (AI on only); the on/off state is shown by the switch below */}
+      {!isReady && (
       <div className="p-3.5 border-b border-stone-border bg-parchment-50">
-        {!isReady ? (
           <div className="flex items-start gap-2.5 bg-note border border-note-line text-ink-900 p-3 rounded-lg">
             <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-french-ochre" />
             <div className="text-xs">
@@ -232,24 +231,8 @@ export default function App() {
               </button>
             </div>
           </div>
-        ) : (
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div
-                className={`w-2 h-2 rounded-full ${
-                  settings.enabled ? 'bg-emerald-600' : 'bg-ink-400'
-                }`}
-              />
-              <span className="text-xs font-semibold text-ink-800">
-                {settings.enabled ? t.active : t.disabled}
-              </span>
-            </div>
-            <span className="text-[11px] font-mono text-ink-500 bg-parchment-200 px-2 py-0.5 rounded border border-stone-border">
-              {ENABLE_AI ? providerName : t.localRulesBadge}
-            </span>
-          </div>
-        )}
       </div>
+      )}
 
       {/* Controls */}
       {isReady && (

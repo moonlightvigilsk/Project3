@@ -55,4 +55,4 @@ export const OPEN_OPTIONS = 'OPEN_OPTIONS';
 export const DEFAULT_BACKEND_URL = 'http://127.0.0.1:8000';
 
 /** Command to start the backend, shown when it cannot be reached. */
-export const BACKEND_START_COMMAND = 'cd backend && uvicorn app.main:app --port 8000';
+export const BACKEND_START_COMMAND = 'cd backend && uv run uvicorn app.main:app --port 8000';
