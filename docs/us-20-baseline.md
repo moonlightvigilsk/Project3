@@ -1,8 +1,8 @@
 # US-20: baseline và kiểm kê (bước A0)
 
-> File làm việc của US-20: ảnh chụp số liệu tại commit `c332d64`, trước khi tách `packages/core`. Là ngoại lệ có chủ đích so với quy tắc "không ghi số test vào docs" trong CLAUDE.md (đã duyệt giữ lại); số liệu ở đây không cập nhật theo các US sau.
+> File tạm của US-20 (`docs/agent/testing.md`, mục Baseline): ảnh chụp số liệu tại commit `c332d64`, trước khi tách `packages/core`. Xoá ở lát 4; số liệu chuyển vào mô tả commit/PR.
 
-- Commit gốc: `c332d64` (nhánh `ui_update`), tag `pre-us-20`. Nhánh làm việc: `refactor/us-20-core`.
+- Commit đo baseline: `c332d64` (nhánh `ui_update`). Nhánh làm việc: `refactor/us-20-core`. Tag `pre-us-20` trỏ vào `fa0b255` (gốc thật của US-20, xem dòng dưới).
 - Trong lúc chờ duyệt A0, `refactor/us-20-core` được fast-forward lên `master` = `fa0b255` (thêm `2dc3fc4` agent kit, `fa0b255` bỏ handler `TRIGGER_CHECK` trong `content.ts`). Số đo ở đây vẫn là của `c332d64`. Khác biệt duy nhất ở bản build của `fa0b255`: `content.js` 165 777 → 165 705 B (chỉ mất khối `TRIGGER_CHECK`, đã so từng token); `background.js` và manifest giống hệt. Các lát sau so với `c332d64` và giải thích riêng 72 B này.
 - Máy: Windows 11, Node 24.21.0, npm 11.19.0, Chrome 157, uv 0.12.18 (Python 3.14 trong `backend/.venv`).
 - Ngày chạy: 2026-11-16.
@@ -233,7 +233,8 @@ Mỗi lát: `git mv`, một commit, chạy đủ cổng kiểm tra. E2E chạy m
 3. `fetch` được truyền vào (kiểu `HttpFetch` tối thiểu trong core), không dùng fetch toàn cục. `env.d.ts` của core chỉ khai báo `console`, `setTimeout`/`clearTimeout`, `URL`/`URLSearchParams`, `AbortController`/`AbortSignal`.
 4. Tên message (`GRAMMAR_RULE`, `PRACTICE_SUBMIT`, `ANALYZE_GRAMMAR`, `VOCAB_COMMAND`…) ở lại extension, giá trị chuỗi giữ nguyên.
 5. `KeyValueStore` theo lô: get nhiều key, set nhiều key trong một lần ghi (một sự kiện thay đổi), remove, watch.
-6. Giữ file này sau US-20.
+6. File này là file tạm: xoá ở lát 4, số liệu chuyển vào mô tả commit/PR.
+8. Tag `pre-us-20` dời từ `c332d64` sang `fa0b255`. Sửa các phát hiện của lát 1 (`verify.mjs` typecheck core, `allowScripts` của npm 11, trường `version` sót trong lockfile) trong một commit riêng trước lát 2.
 7. Sửa đường dẫn `upload-artifact` trong `ci.yml` cùng lúc cập nhật CI (lát 1).
 
 ## 8. Phát hiện thêm (chưa sửa)

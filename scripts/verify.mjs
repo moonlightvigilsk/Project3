@@ -43,7 +43,8 @@ const skip = (area, name, reason) => steps.push({ area, name, skip: reason });
 
 if (want('core')) {
   if (existsSync('packages/core/package.json')) {
-    add('core', 'typecheck', 'packages/core', 'npx tsc --noEmit');
+    // typecheck = src without DOM/Node types (purity) + tests with Node types (packages/core/package.json).
+    add('core', 'typecheck', 'packages/core', 'npm run typecheck');
     add('core', 'test', 'packages/core', vitest('npm test'));
   } else if (scope === 'core') {
     skip('core', 'all', 'packages/core chưa tồn tại (làm US-20 trước)');

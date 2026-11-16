@@ -8,5 +8,9 @@
   ],
   "engines": {
     "node": ">=20"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "spawn-sync": false
   }
 }
