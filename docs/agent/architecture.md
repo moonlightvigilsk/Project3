@@ -34,7 +34,7 @@ Tìm lại: `grep -rnE "export const [A-Z_]+ = '[A-Z_]+'" extension/src` (hằng
 ## Storage (key là bất biến)
 Tìm lại: `grep -rnE "_KEY = '|KEY = '|PREFIX = '" extension/src`.
 - `storage.local`:
-  - `vocabulary` (`{ version: 2, index, importedLegacy, rev }`) + `vocab:<id>` mỗi từ một key (`id` = lemma chuẩn hóa NFC, chữ thường). Chỉ background ghi (`src/lib/vocabulary/store.ts`, tuần tự theo lệnh); nơi khác đọc trực tiếp, ghi qua `VOCAB_COMMAND`.
+  - `vocabulary` (`{ version: 2, index, importedLegacy, rev }`) + `vocab:<id>` mỗi từ một key (`id` = lemma chuẩn hóa NFC, chữ thường). Chỉ background ghi (`VocabularyStore` trong `packages/core/src/vocabulary/store.ts`, tuần tự theo lệnh, qua adapter `extension/src/lib/platform/browser-store.ts`); nơi khác đọc trực tiếp, ghi qua `VOCAB_COMMAND`.
   - `bookmarks` (từ, thẻ ngữ pháp, tài liệu; `src/lib/bookmarks.ts`).
   - `practiceHistory` (tối đa 500; `src/lib/grammar/practice.ts`).
   - `chatSessions` (`src/lib/chat/storage.ts`).

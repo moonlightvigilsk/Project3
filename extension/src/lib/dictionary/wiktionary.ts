@@ -1,6 +1,6 @@
 import { lookupCandidates, normalizeLookupQuery, withoutDeterminer } from './normalize';
 import { htmlToText, parseFrenchWikitext, type ParsedFrenchPage } from './wikitext';
-import { PARSER_VERSION, type EnglishGloss, type LookupResponse, type LookupResult } from './types';
+import { PARSER_VERSION, type EnglishGloss, type LookupResponse, type LookupResult } from '@project3/core/dictionary';
 
 const FR_API = 'https://fr.wiktionary.org/w/api.php';
 const EN_REST = 'https://en.wiktionary.org/api/rest_v1/page/definition/';

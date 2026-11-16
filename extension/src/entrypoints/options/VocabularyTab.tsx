@@ -9,7 +9,7 @@ import {
   isVocabSort,
   type StatusFilter,
   type VocabSort,
-} from '@/lib/vocabulary/browse';
+} from '@project3/core/vocabulary';
 import {
   ContextSentence,
   NoteField,

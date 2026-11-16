@@ -10,9 +10,9 @@ import { Settings as SettingsIcon, Power, Keyboard, Zap, AlertCircle, MessageSqu
 import { PopupVocab } from './PopupVocab';
 import { PopupReview } from './PopupReview';
 import { PopupPractice } from './PopupPractice';
-import type { VocabularyState } from '@/lib/vocabulary/model';
+import type { VocabularyState } from '@project3/core/vocabulary';
 import { getVocabulary, watchVocabulary } from '@/lib/vocabulary/client';
-import { badgeText, dueSummary } from '@/lib/vocabulary/review';
+import { badgeText, dueSummary } from '@project3/core/vocabulary';
 
 type PopupTab = 'overview' | 'vocab' | 'review' | 'practice';
 const TAB_KEY = 'tc-popup-tab';

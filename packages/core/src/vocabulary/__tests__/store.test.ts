@@ -7,7 +7,7 @@ import {
   upsertEntry,
   VOCABULARY_KEY,
 } from '../model';
-import { createMemoryStore } from '@project3/core/ports';
+import { createMemoryStore } from '../../ports';
 import { VocabularyStore, type VocabularyStorage } from '../store';
 
 const T0 = Date.UTC(2026, 0, 1);

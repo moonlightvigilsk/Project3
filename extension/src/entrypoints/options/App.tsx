@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { settingsStorage, apiKeysStorage, statsStorage } from '@/lib/storage';
 import { getVocabulary, unignoreSpelling, watchVocabulary } from '@/lib/vocabulary/client';
-import { spellingEntries } from '@/lib/vocabulary/model';
+import { spellingEntries } from '@project3/core/vocabulary';
 import { ENABLE_AI } from '@/lib/config';
 import { getT } from '@/lib/i18n';
 import type { Settings, APIKeys, AIProvider, ThemePreference } from '@/types';

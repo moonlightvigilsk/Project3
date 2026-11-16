@@ -1,4 +1,4 @@
-import type { VocabEntry } from '@project3/core/types';
+import type { VocabEntry } from '../types';
 import { MIN_EASE, type VocabularyState } from './model';
 
 /**

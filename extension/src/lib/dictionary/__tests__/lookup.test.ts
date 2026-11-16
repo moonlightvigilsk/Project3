@@ -5,7 +5,7 @@ import path from 'node:path';
 import { lookupCandidates, normalizeLookupQuery, withoutDeterminer } from '../normalize';
 import { lookupWord } from '../wiktionary';
 import { isOutdatedLookup, LookupCache, LOOKUP_CACHE_LIMIT } from '../cache';
-import type { LookupResponse } from '../types';
+import type { LookupResponse } from '@project3/core/dictionary';
 
 const fixture = (name: string) =>
   fs.readFileSync(path.join(__dirname, 'fixtures', name), 'utf8');

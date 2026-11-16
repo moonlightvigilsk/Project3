@@ -13,7 +13,7 @@ import {
 import { getTextareaCharacterRects } from "@/lib/text-rects";
 import { SelectionLookupController } from "@/lib/selection/selection-lookup";
 import { clearContextHighlight, highlightContext } from "@/lib/selection/context-highlight";
-import type { LookupResponse } from "@/lib/dictionary/types";
+import type { LookupResponse } from "@project3/core/dictionary";
 import { NO_OFFSCREEN } from "@/lib/audio-messages";
 import { CONTEXT_MENU_LOOKUP } from "@/lib/selection/messages";
 import type { Settings } from "@/types";
@@ -22,7 +22,7 @@ import { DEFAULT_SETTINGS } from "@/types";
 import { buildTextModel, offsetOfPosition, type TextModel } from "@/lib/editable-text";
 import { VocabHighlighter, isHighlightSupported } from "@/lib/vocab-highlight/highlighter";
 import { getVocabulary, watchVocabulary } from "@/lib/vocabulary/client";
-import { savedEntries } from "@/lib/vocabulary/model";
+import { savedEntries } from "@project3/core/vocabulary";
 import { OVERLAY_THEME_CSS, setThemeAttribute } from "@/lib/theme";
 import { captureFocusOrigin, containsFocus, deepActiveElement, focusInto, trapFocus, type FocusOrigin } from "@/lib/focus";
 import { COMMANDS, RUN_COMMAND, type AssistantCommandReply } from "@/lib/commands";

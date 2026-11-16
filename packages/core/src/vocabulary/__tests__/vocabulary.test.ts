@@ -15,7 +15,7 @@ import {
   vocabId,
   VOCABULARY_KEY,
 } from '../model';
-import type { LookupResult } from '@/lib/dictionary/types';
+import type { LookupResult } from '../../dictionary/types';
 
 const T0 = Date.UTC(2026, 0, 1);
 

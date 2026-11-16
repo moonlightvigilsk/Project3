@@ -2,8 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { UILanguage, VocabEntry, VocabStatus } from '@project3/core/types';
 import type { Translations } from '@/lib/i18n';
 import { getVocabulary, unsaveWord, updateVocabEntry, watchVocabulary } from '@/lib/vocabulary/client';
-import { savedEntries } from '@/lib/vocabulary/model';
-import { VOCAB_STATUSES } from '@/lib/vocabulary/browse';
+import { savedEntries, VOCAB_STATUSES } from '@project3/core/vocabulary';
 
 /** UI pieces of the vocabulary notebook shared by the popup and the options page (US-07). */
 

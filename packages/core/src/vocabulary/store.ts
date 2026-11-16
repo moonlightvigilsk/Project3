@@ -1,5 +1,5 @@
-import type { VocabEntry } from '@project3/core/types';
-import { readKey, type Clock, type KeyValueStore } from '@project3/core/ports';
+import type { VocabEntry } from '../types';
+import { readKey, type Clock, type KeyValueStore } from '../ports';
 import {
   clearFlag,
   emptyMeta,

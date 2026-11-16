@@ -10,7 +10,7 @@ import {
   dueSummary,
   nextIntervalDays,
   type ReviewGrade,
-} from '@/lib/vocabulary/review';
+} from '@project3/core/vocabulary';
 import { ContextSentence, SourceLink, grammarLine, useSavedVocabulary } from '@/components/vocab';
 
 const LOCALES: Record<UILanguage, string> = { vi: 'vi-VN', en: 'en-GB', fr: 'fr-FR' };

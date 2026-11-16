@@ -7,10 +7,8 @@ import {
   VOCABULARY_KEY,
   type VocabDraft,
   type VocabularyState,
-} from './model';
-import type { VocabCommand } from './store';
-import type { ImportSummary } from './transfer';
-import type { ReviewGrade } from './review';
+} from '@project3/core/vocabulary';
+import type { VocabCommand, ImportSummary, ReviewGrade } from '@project3/core/vocabulary';
 
 /**
  * Vocabulary access for content scripts and extension pages (US-05).

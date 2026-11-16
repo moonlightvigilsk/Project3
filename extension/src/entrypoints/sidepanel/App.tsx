@@ -34,7 +34,7 @@ import {
   type Bookmark,
 } from '@/lib/bookmarks';
 import { getVocabulary, unsaveWord, watchVocabulary } from '@/lib/vocabulary/client';
-import { savedEntries } from '@/lib/vocabulary/model';
+import { savedEntries } from '@project3/core/vocabulary';
 import { wiktionaryPageUrl } from '@/lib/dictionary/wiktionary';
 import type { VocabEntry } from '@project3/core/types';
 import { GrammarCardView } from './GrammarCardView';

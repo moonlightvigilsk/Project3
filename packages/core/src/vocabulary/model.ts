@@ -1,5 +1,5 @@
-import type { VocabEntry, VocabStatus } from '@project3/core/types';
-import type { LookupResult } from '@/lib/dictionary/types';
+import type { VocabEntry, VocabStatus } from '../types';
+import type { LookupResult } from '../dictionary/types';
 
 /**
  * Pure operations on the vocabulary notebook (US-05). No browser APIs here, so the

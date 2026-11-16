@@ -1,7 +1,7 @@
 import { getT } from '@/lib/i18n';
 import type { Settings } from '@/types';
 import type { VocabEntry } from '@project3/core/types';
-import type { LookupResponse, LookupResult } from '@/lib/dictionary/types';
+import type { LookupResponse, LookupResult } from '@project3/core/dictionary';
 import { buildSourceLinks } from '@/lib/dictionary/sources';
 import { normalizeLookupQuery } from '@/lib/dictionary/normalize';
 import { contextMenuQuery } from './context-menu';
@@ -9,7 +9,7 @@ import { commonsFileUrl } from '@/lib/dictionary/wiktionary';
 import { createVoiceFinder, pronounce, speakFrench, stopOwnSpeech } from './pronunciation';
 import { captureFocusOrigin, containsFocus, focusInto, trapFocus, type FocusOrigin } from '@/lib/focus';
 import { getVocabEntry, saveWord, unsaveWord, updateVocabEntry } from '@/lib/vocabulary/client';
-import { vocabDraftFromLookup, vocabId, type VocabDraft } from '@/lib/vocabulary/model';
+import { vocabDraftFromLookup, vocabId, type VocabDraft } from '@project3/core/vocabulary';
 import {
   getSelectionInfo,
   getSentenceAtCaret,

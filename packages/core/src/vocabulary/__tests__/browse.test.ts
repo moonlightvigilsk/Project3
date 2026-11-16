@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { VocabEntry } from '@project3/core/types';
+import type { VocabEntry } from '../../types';
 import { browseVocabulary, countByStatus, foldText, matchRank } from '../browse';
 
 function entry(lemma: string, extra: Partial<VocabEntry> = {}): VocabEntry {

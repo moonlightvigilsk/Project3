@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contextMenuFallback, contextMenuQuery, wiktionarySearchUrl } from '../context-menu';
-import { PARSER_VERSION, type LookupResponse } from '@/lib/dictionary/types';
+import { PARSER_VERSION, type LookupResponse } from '@project3/core/dictionary';
 
 const page = { url: 'https://example.org/doc.pdf', title: 'Doc' };
 const ok: LookupResponse = {

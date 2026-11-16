@@ -1,4 +1,4 @@
-import type { VocabEntry, VocabStatus } from '@project3/core/types';
+import type { VocabEntry, VocabStatus } from '../types';
 
 /**
  * Search, filter and sort of the saved words (US-07), shared by the popup and the

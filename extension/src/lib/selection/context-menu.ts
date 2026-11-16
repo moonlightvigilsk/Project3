@@ -1,7 +1,7 @@
-import type { LookupResponse } from '@/lib/dictionary/types';
+import type { LookupResponse } from '@project3/core/dictionary';
 import { normalizeLookupQuery } from '@/lib/dictionary/normalize';
 import { wiktionaryPageUrl } from '@/lib/dictionary/wiktionary';
-import { vocabDraftFromLookup, type VocabDraft } from '@/lib/vocabulary/model';
+import { vocabDraftFromLookup, type VocabDraft } from '@project3/core/vocabulary';
 import { toLookupText } from './selection-info';
 
 /**

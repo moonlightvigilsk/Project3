@@ -11,7 +11,7 @@ import {
   toAnkiTsv,
   toCsv,
   toJsonBackup,
-} from '@/lib/vocabulary/transfer';
+} from '@project3/core/vocabulary';
 
 type Message = { kind: 'ok' | 'error'; text: string } | null;
 

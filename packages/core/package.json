@@ -7,9 +7,11 @@
   "sideEffects": false,
   "exports": {
     "./checker": "./src/checker/index.ts",
+    "./dictionary": "./src/dictionary/index.ts",
     "./ports": "./src/ports/index.ts",
     "./suggestions": "./src/suggestions/index.ts",
     "./types": "./src/types/index.ts",
+    "./vocabulary": "./src/vocabulary/index.ts",
     "./package.json": "./package.json"
   },
   "scripts": {

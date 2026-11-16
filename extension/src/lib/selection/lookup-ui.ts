@@ -1,5 +1,5 @@
 import type { Translations } from '@/lib/i18n';
-import type { DictionaryEntry, Gender, LookupResponse, LookupResult } from '@/lib/dictionary/types';
+import type { DictionaryEntry, Gender, LookupResponse, LookupResult } from '@project3/core/dictionary';
 import type { SourceLink } from '@/lib/dictionary/sources';
 import { reloadHostPage } from '@/lib/extension-context';
 import type { SelectionInfo } from './selection-info';

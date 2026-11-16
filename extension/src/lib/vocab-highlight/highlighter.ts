@@ -1,5 +1,5 @@
 import type { VocabEntry } from '@project3/core/types';
-import { buildMatcher, findMatches, type HighlightStatus, type VocabMatcher } from './matcher';
+import { buildMatcher, findMatches, type HighlightStatus, type VocabMatcher } from '@project3/core/vocabulary';
 
 /**
  * US-09: light highlight of saved words (status new / learning) in the page.

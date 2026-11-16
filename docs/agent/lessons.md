@@ -12,3 +12,4 @@
 - Công việc giai đoạn 1 từng chỉ nằm ở nhánh `ui_update`, `master` cũ hơn nhiều. Trước khi tạo nhánh từ `master`, kiểm tra `git log master..<nhánh đang làm>` để không bỏ sót code.
 - WXT `zip.excludeSources`: mẫu bắt đầu bằng `!` là phủ định và thắng cả mặc định của WXT (bỏ test, `web-ext.config.ts`). Muốn "chỉ giữ thư mục A, B" thì dùng extglob `@(!(A|B))/**`, không dùng `!A/**`.
 - GitHub Actions: `defaults.run.working-directory` không áp cho bước `uses:`; đường dẫn của `upload-artifact` tính từ gốc repo (`extension/.output/...`).
+- Tailwind 4 tạo CSS từ mọi chữ giống tên class trong file nguồn của extension (kể cả comment, tên biến). Chuyển code ra `packages/core` có thể làm mất utility không dùng tới (US-20: `.inline` biến mất vì chữ "inline" trong `store.ts`). So CSS build ra sau mỗi lần chuyển; class dùng thật luôn nằm trong file UI.
