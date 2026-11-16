@@ -1,6 +1,6 @@
 # E2E tests
 
-The tests load the built extension (`.output/chrome-mv3`) into the Chrome installed on the machine with `puppeteer-core`. They then drive real pages served from `e2e/pages/`, plus the manual test page `test/index.html`.
+The tests load the built extension (`.output/chrome-mv3`) into the Chrome installed on the machine with `puppeteer-core`. They then drive real pages served from `e2e/pages/`, plus the manual test page `test/index.html` at the repo root.
 
 ```bash
 npm run e2e                   # build, then run every test

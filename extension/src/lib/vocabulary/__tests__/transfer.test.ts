@@ -212,8 +212,11 @@ describe('VocabularyStore.importEntries', () => {
     const storage: VocabularyStorage = { local, legacy: createMemoryStore({ dictionary: [] }) };
     const store = new VocabularyStore(storage, () => 5);
     await store.apply({ op: 'save', draft: { word: 'ami', note: 'bạn' } });
+    const writes: string[][] = [];
+    local.watch((changes) => writes.push(Object.keys(changes).sort()));
     const summary = await store.importEntries({ entries: [{ word: 'ami', note: 'friend', updatedAt: 9 }, { word: 'chat' }, 42] });
     expect(summary).toMatchObject({ added: 1, merged: 1, skipped: 1 });
+    expect(writes).toEqual([['vocab:ami', 'vocab:chat', 'vocabulary']]);
     expect(data['vocab:ami']).toMatchObject({ note: 'bạn\nfriend', saved: true });
     expect(data['vocab:chat']).toMatchObject({ saved: true, createdAt: 5 });
     await expect(store.importEntries({ nothing: true })).rejects.toThrow();

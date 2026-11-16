@@ -71,15 +71,18 @@ export async function launch() {
   return { browser, worker, extensionId, extUrl: (p) => `chrome-extension://${extensionId}/${p}` };
 }
 
-/** Serves e2e/pages and the manual test page (test/index.html) on a free port. */
+/** The manual test page at the repo root (test/index.html). */
+const TEST_PAGE = path.resolve(EXTENSION_DIR, '..', 'test', 'index.html');
+
+/** Serves e2e/pages and the manual test page (test/index.html at the repo root) on a free port. */
 export async function servePages() {
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const file =
       url.pathname === '/test-page'
-        ? path.join(EXTENSION_DIR, 'test', 'index.html')
+        ? TEST_PAGE
         : path.join(PAGES_DIR, path.normalize(url.pathname).replace(/^([/\\])+/, ''));
-    if (!file.startsWith(PAGES_DIR) && !file.endsWith(path.join('test', 'index.html'))) {
+    if (!file.startsWith(PAGES_DIR) && file !== TEST_PAGE) {
       res.writeHead(403).end();
       return;
     }

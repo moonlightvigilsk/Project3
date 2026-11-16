@@ -16,6 +16,7 @@ eggs/
 .eggs/
 lib/
 !extension/src/lib/
+!packages/**/lib/
 lib64/
 parts/
 sdist/

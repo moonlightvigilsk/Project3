@@ -1,7 +1,7 @@
 {
   "name": "textchecker",
   "version": "1.0.0",
-  "description": "Open-source AI-powered grammar and writing assistant Chrome extension",
+  "description": "Read French on any page: look up words, keep a vocabulary notebook, see the grammar of a sentence and practise it.",
   "type": "module",
   "scripts": {
     "dev": "wxt",
@@ -44,7 +44,6 @@
     "@ai-sdk/anthropic": "^3.0.2",
     "@ai-sdk/google": "^3.0.2",
     "@ai-sdk/openai": "^3.0.2",
-    "@webext-core/storage": "^1.2.0",
     "ai": "^6.0.7",
     "lucide-react": "^0.562.0",
     "react": "^19.2.3",
