@@ -1,0 +1,12 @@
+# Bài học và cạm bẫy (agent đọc đầu phiên dài, thêm tối đa 3 dòng mỗi lần)
+
+- LLM đếm vị trí ký tự rất hay lệch, nhất là với chữ có dấu tiếng Pháp. Đừng tin `startIndex/endIndex`; tìm lại theo chuỗi gốc (`resolveSuggestions`).
+- Agent từng khẳng định "model ID không tồn tại" và "chắc chắn 100%" chỉ dựa vào trí nhớ cũ, đồng thời đề xuất model có thể đã bị ngừng. Luôn kiểm chứng bằng tài liệu chính thức hoặc endpoint liệt kê model.
+- Chẩn đoán chỉ bằng đọc code là giả thuyết, chưa phải bằng chứng. Phải chạy thật và dán nguyên văn lỗi.
+- Backend: `uv run pytest` trên mạng công ty lỗi `invalid peer certificate: UnknownIssuer` vì `uv run` tự sync và tải `fr_core_news_md`. Dùng `uv run --system-certs pytest` (cổng `verify.mjs` đã thêm sẵn).
+- Gọi `localhost` từ content script trên trang HTTPS có thể bị chặn (mixed content, truy cập mạng nội bộ). Gọi từ background hoặc side panel.
+- Phím tắt toàn cục ở cấp hệ điều hành chặn phím trước khi extension nhận được. `Ctrl+Shift+G` là "Đếm từ" của Word, `Ctrl+Shift+D` là "đánh dấu tất cả tab" của Chrome; `Ctrl+Alt+chữ` trùng AltGr.
+- Gói zip "sources" của Firefox phải chứa mọi workspace được import, nếu không bản nộp sẽ không build lại được.
+- Windows: cẩn thận CRLF/LF và đường dẫn; dùng script Node thay vì lệnh bash.
+- Tên message không nằm ở dạng `type: '…'`: phần lớn là hằng số (`export const X = 'X'`) hoặc `case '…'` trong `background.ts`. Grep cả hai (xem `docs/agent/architecture.md`).
+- Công việc giai đoạn 1 từng chỉ nằm ở nhánh `ui_update`, `master` cũ hơn nhiều. Trước khi tạo nhánh từ `master`, kiểm tra `git log master..<nhánh đang làm>` để không bỏ sót code.

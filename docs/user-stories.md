@@ -347,21 +347,19 @@ Workflow GitHub Actions build Windows (`tauri-action`) và tạo Release. Tuỳ 
 
 ---
 
-## Mẫu prompt giao cho Claude/Antigravity
+## Giao US cho Claude Code/Antigravity
+Quy tắc chung (ràng buộc, bất biến, kiểm thử) đã nằm trong `AGENTS.md`, không cần dán vào prompt. Mỗi US:
 ```
-Đọc README.md và extension/src/entrypoints/content.ts, extension/src/lib/utils.ts.
-Thực hiện US-0X theo file docs/user-stories.md (nội dung US + AC).
-Ràng buộc: TypeScript strict, giao diện theo Figma (dùng token màu sẵn có trong src/styles.css, có bản tối), i18n VI/EN/FR, không thêm thư viện nặng.
-Xong thì: npx tsc --noEmit, npx vitest run <file test của US này>, npx wxt build. Chỉ chạy toàn bộ test (vitest run + e2e) khi xong cả epic.
+/plan-us US-XX            # lập kế hoạch rồi dừng chờ duyệt
+/implement-us US-XX       # làm từng lát sau khi trả lời "OK"
 ```
-
-Code xong 1 US thì mở phiên mới (để review không bị ảnh hưởng bởi ngữ cảnh lúc code) và chạy lệnh review trong Claude Code:
+Code xong 1 US thì mở phiên mới (để review không bị ảnh hưởng bởi ngữ cảnh lúc code):
 ```
-/review-us US-0X          # chỉ review: checklist AC + rà lỗi + chạy tsc/vitest/build
-/review-us US-0X --fix    # review rồi sửa các mục chưa đạt và lỗi tìm thấy
+/review-us US-XX          # chỉ review: checklist AC + rà lỗi + chạy cổng kiểm tra
+/review-us US-XX fix      # review rồi sửa các mục chưa đạt (không commit); `--fix` cũng được
 /review-us                # không ghi US thì lấy US cuối cùng đã đánh dấu ✅
 ```
-Lệnh nằm ở `.claude/commands/review-us.md`.
+Lệnh gốc nằm ở `.agents/workflows/` (Claude Code dùng bản sao trong `.claude/commands/`). Prompt mẫu cho các tình huống khác: `docs/agent/prompt-playbook.md`.
 
 
 ## Kiểm thử

@@ -65,3 +65,7 @@ Thumbs.db
 *.zip
 
 docs/*.pdf
+
+# Agent tooling
+.verify-logs/
+spikes/*/node_modules/
