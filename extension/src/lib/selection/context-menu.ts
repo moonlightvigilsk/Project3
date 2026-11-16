@@ -2,7 +2,7 @@ import type { LookupResponse } from '@project3/core/dictionary';
 import { normalizeLookupQuery } from '@/lib/dictionary/normalize';
 import { wiktionaryPageUrl } from '@/lib/dictionary/wiktionary';
 import { vocabDraftFromLookup, type VocabDraft } from '@project3/core/vocabulary';
-import { toLookupText } from './selection-info';
+import { toLookupText } from '@project3/core/text';
 
 /**
  * Context menu "Look up" / "Add to vocabulary" (US-06). The browser shows the items for

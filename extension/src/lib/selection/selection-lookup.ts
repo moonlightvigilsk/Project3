@@ -14,11 +14,10 @@ import {
   getSelectionInfo,
   getSentenceAtCaret,
   getSentenceSelection,
-  MAX_LOOKUP_WORDS,
-  toLookupText,
   type SelectionInfo,
   type SentenceSelection,
 } from './selection-info';
+import { MAX_LOOKUP_WORDS, toLookupText } from '@project3/core/text';
 import type { AnalyzeGrammarReply } from '@/lib/grammar/types';
 import {
   createAnalysisCard,

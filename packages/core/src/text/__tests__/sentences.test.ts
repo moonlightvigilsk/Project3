@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractSentence, MAX_CONTEXT_CHARS, sentenceBounds, toLookupText, toSentenceText } from '../selection-info';
-import { withDefaultSettings, DEFAULT_SETTINGS } from '@/types';
+import { extractSentence, MAX_CONTEXT_CHARS, sentenceBounds, toLookupText, toSentenceText } from '../sentences';
 
 describe('toLookupText', () => {
   it('accepts a single word and trims it', () => {
@@ -23,27 +22,6 @@ describe('toLookupText', () => {
     expect(toLookupText('bonjour\nmonde')).toBeNull();
     expect(toLookupText('12 345')).toBeNull();
     expect(toLookupText('a'.repeat(61))).toBeNull();
-  });
-});
-
-describe('withDefaultSettings', () => {
-  it('adds selectionLookup to settings saved by older versions', () => {
-    const old = { ...DEFAULT_SETTINGS } as Partial<typeof DEFAULT_SETTINGS>;
-    delete old.selectionLookup;
-    const merged = withDefaultSettings({ ...old, checkMode: 'ondemand' });
-    expect(merged.checkMode).toBe('ondemand');
-    expect(merged.selectionLookup).toMatchObject({ enabled: true, trigger: 'button' });
-  });
-
-  it('keeps user choices and fills only missing nested fields', () => {
-    const merged = withDefaultSettings({
-      selectionLookup: { trigger: 'alt' } as never,
-    });
-    expect(merged.selectionLookup).toMatchObject({ enabled: true, trigger: 'alt' });
-  });
-
-  it('returns defaults when nothing is stored', () => {
-    expect(withDefaultSettings(null)).toEqual(DEFAULT_SETTINGS);
   });
 });
 

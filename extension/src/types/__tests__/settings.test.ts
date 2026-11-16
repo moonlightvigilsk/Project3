@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import { withDefaultSettings, DEFAULT_SETTINGS } from '@/types';
+
+// Moved from selection/__tests__/selection-info.test.ts when its sentence tests went to
+// packages/core (US-20).
+describe('withDefaultSettings', () => {
+  it('adds selectionLookup to settings saved by older versions', () => {
+    const old = { ...DEFAULT_SETTINGS } as Partial<typeof DEFAULT_SETTINGS>;
+    delete old.selectionLookup;
+    const merged = withDefaultSettings({ ...old, checkMode: 'ondemand' });
+    expect(merged.checkMode).toBe('ondemand');
+    expect(merged.selectionLookup).toMatchObject({ enabled: true, trigger: 'button' });
+  });
+
+  it('keeps user choices and fills only missing nested fields', () => {
+    const merged = withDefaultSettings({
+      selectionLookup: { trigger: 'alt' } as never,
+    });
+    expect(merged.selectionLookup).toMatchObject({ enabled: true, trigger: 'alt' });
+  });
+
+  it('returns defaults when nothing is stored', () => {
+    expect(withDefaultSettings(null)).toEqual(DEFAULT_SETTINGS);
+  });
+});
