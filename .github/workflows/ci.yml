@@ -22,13 +22,20 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-          cache-dependency-path: extension/package-lock.json
+          cache-dependency-path: package-lock.json
 
+      # npm workspaces (extension, packages/core): one lockfile at the repo root (US-20).
       - name: Install dependencies
+        working-directory: .
         run: npm ci
 
       - name: Type check
         run: npx tsc --noEmit
+
+      # Core is checked without DOM or browser types: using them there is a compile error.
+      - name: Type check core
+        working-directory: packages/core
+        run: npm run typecheck
 
       - name: Build Chrome extension
         run: npm run build
@@ -36,17 +43,23 @@ jobs:
       - name: Build Firefox extension
         run: npm run build:firefox
 
+      # `uses:` steps ignore defaults.run.working-directory: the path starts at the repo root.
+      # (Before US-20 it was .output/chrome-mv3/, which matched nothing, so no artifact was uploaded.)
       - name: Upload Chrome build artifact
         uses: actions/upload-artifact@v4
         with:
           name: chrome-extension
-          path: .output/chrome-mv3/
+          path: extension/.output/chrome-mv3/
+          if-no-files-found: error
+          include-hidden-files: true # the path goes through the hidden .output folder
 
       - name: Upload Firefox build artifact
         uses: actions/upload-artifact@v4
         with:
           name: firefox-extension
-          path: .output/firefox-mv2/
+          path: extension/.output/firefox-mv2/
+          if-no-files-found: error
+          include-hidden-files: true # the path goes through the hidden .output folder
 
   test:
     runs-on: ubuntu-latest
@@ -63,12 +76,18 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-          cache-dependency-path: extension/package-lock.json
+          cache-dependency-path: package-lock.json
 
+      # npm workspaces (extension, packages/core): one lockfile at the repo root (US-20).
       - name: Install dependencies
+        working-directory: .
         run: npm ci
 
       - name: Unit tests
+        run: npm test
+
+      - name: Unit tests (core)
+        working-directory: packages/core
         run: npm test
 
       # Headless Chrome preinstalled on the runner (US-13).

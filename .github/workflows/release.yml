@@ -30,9 +30,11 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-          cache-dependency-path: extension/package-lock.json
+          cache-dependency-path: package-lock.json
 
+      # npm workspaces (extension, packages/core): one lockfile at the repo root (US-20).
       - name: Install dependencies
+        working-directory: .
         run: npm ci
 
       # The manifest version comes from package.json: a tag that does not match would publish
@@ -53,6 +55,12 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Type check and unit tests (core)
+        working-directory: packages/core
+        run: |
+          npm run typecheck
+          npm test
+
       # Builds the Chrome extension, then runs the end-to-end tests on it (US-13).
       - name: E2E tests
         run: npm run e2e
@@ -60,7 +68,8 @@ jobs:
           CHROME_PATH: /usr/bin/google-chrome
 
       # wxt zip: .output/textchecker-<version>-chrome.zip (Chrome Web Store and Edge Add-ons),
-      # .output/textchecker-<version>-firefox.zip and the sources zip Firefox Add-ons asks for.
+      # .output/textchecker-<version>-firefox.zip and the sources zip Firefox Add-ons asks for
+      # (from the repo root: workspace package.json/lockfile, extension/, packages/core/; see wxt.config.ts).
       - name: Create store zips
         run: |
           npm run zip

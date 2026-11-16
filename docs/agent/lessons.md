@@ -10,3 +10,5 @@
 - Windows: cẩn thận CRLF/LF và đường dẫn; dùng script Node thay vì lệnh bash.
 - Tên message không nằm ở dạng `type: '…'`: phần lớn là hằng số (`export const X = 'X'`) hoặc `case '…'` trong `background.ts`. Grep cả hai (xem `docs/agent/architecture.md`).
 - Công việc giai đoạn 1 từng chỉ nằm ở nhánh `ui_update`, `master` cũ hơn nhiều. Trước khi tạo nhánh từ `master`, kiểm tra `git log master..<nhánh đang làm>` để không bỏ sót code.
+- WXT `zip.excludeSources`: mẫu bắt đầu bằng `!` là phủ định và thắng cả mặc định của WXT (bỏ test, `web-ext.config.ts`). Muốn "chỉ giữ thư mục A, B" thì dùng extglob `@(!(A|B))/**`, không dùng `!A/**`.
+- GitHub Actions: `defaults.run.working-directory` không áp cho bước `uses:`; đường dẫn của `upload-artifact` tính từ gốc repo (`extension/.output/...`).

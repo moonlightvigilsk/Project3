@@ -1,0 +1,21 @@
+{
+  "name": "@project3/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Platform-independent logic shared by the extension and the desktop app (no browser APIs, no DOM).",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./sample": "./src/sample/index.ts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.3",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.0"
+  }
+}

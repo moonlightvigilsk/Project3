@@ -3,6 +3,16 @@ import { defineConfig } from 'wxt';
 export default defineConfig({
   srcDir: 'src',
   modules: ['@wxt-dev/module-react'],
+  // Firefox Add-ons sources zip (US-20): the extension builds from the npm workspace, so the zip
+  // starts at the repo root and keeps only what the build needs: extension/, packages/, and the
+  // root package.json, package-lock.json and README.md. Every other root folder and file is left
+  // out (including untracked ones). WXT already drops hidden folders, node_modules and tests.
+  // No pattern may start with "!": WXT reads it as a negation that would override its defaults.
+  zip: {
+    sourcesRoot: '..',
+    includeSources: ['package.json', 'package-lock.json', 'README.md'],
+    excludeSources: ['@(!(extension|packages))/**', '*'],
+  },
   manifest: ({ browser }) => ({
     // Store listing (US-14): see store/listing.md. The version comes from package.json.
     name: 'TextChecker – French grammar in context',

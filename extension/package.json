@@ -40,6 +40,7 @@
     "wxt": "^0.20.13"
   },
   "dependencies": {
+    "@project3/core": "*",
     "@ai-sdk/anthropic": "^3.0.2",
     "@ai-sdk/google": "^3.0.2",
     "@ai-sdk/openai": "^3.0.2",

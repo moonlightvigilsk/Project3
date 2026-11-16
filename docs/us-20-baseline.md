@@ -3,6 +3,7 @@
 > File làm việc của US-20: ảnh chụp số liệu tại commit `c332d64`, trước khi tách `packages/core`. Là ngoại lệ có chủ đích so với quy tắc "không ghi số test vào docs" trong CLAUDE.md (đã duyệt giữ lại); số liệu ở đây không cập nhật theo các US sau.
 
 - Commit gốc: `c332d64` (nhánh `ui_update`), tag `pre-us-20`. Nhánh làm việc: `refactor/us-20-core`.
+- Trong lúc chờ duyệt A0, `refactor/us-20-core` được fast-forward lên `master` = `fa0b255` (thêm `2dc3fc4` agent kit, `fa0b255` bỏ handler `TRIGGER_CHECK` trong `content.ts`). Số đo ở đây vẫn là của `c332d64`. Khác biệt duy nhất ở bản build của `fa0b255`: `content.js` 165 777 → 165 705 B (chỉ mất khối `TRIGGER_CHECK`, đã so từng token); `background.js` và manifest giống hệt. Các lát sau so với `c332d64` và giải thích riêng 72 B này.
 - Máy: Windows 11, Node 24.21.0, npm 11.19.0, Chrome 157, uv 0.12.18 (Python 3.14 trong `backend/.venv`).
 - Ngày chạy: 2026-11-16.
 
@@ -243,6 +244,6 @@ Mỗi lát: `git mv`, một commit, chạy đủ cổng kiểm tra. E2E chạy m
 4. `.gitignore` gốc có `lib/` (cho Python) với ngoại lệ `!extension/src/lib/`: mọi thư mục `lib/` trong `packages/` sẽ bị bỏ qua. Core sẽ không dùng tên thư mục `lib`.
 5. `test/index.html` (gốc) và `extension/test/index.html` giống hệt nhau; e2e dùng bản trong `extension/`.
 6. `uv run pytest` cần `--system-certs` trên mạng công ty (CLAUDE.md chỉ ghi cho `uv sync`).
-7. Nhánh `ui_update` lệch `master`: `master` có `e416b7e` (chuyển workflow lên gốc, bỏ file họp) chưa có trong `ui_update`; `ui_update` có 5 commit chưa vào `master`, và commit `c332d64` chưa push lên `origin/ui_update`. CI chỉ chạy cho `master`.
+7. ~~Nhánh `ui_update` lệch `master`~~: đã xử lý ngoài US-20 (`master` cục bộ đã nhận `ui_update`, `2dc3fc4`, `fa0b255`). `master` cục bộ chưa push lên `origin/master`.
 8. Mô tả trong `extension/package.json` ("Open-source AI-powered grammar and writing assistant") đã cũ so với manifest/README.
 9. Cảnh báo khi build: dữ liệu Browserslist cũ 11 tháng; Rollup bỏ chú thích `@__PURE__` trong `zod`. Không ảnh hưởng kết quả.

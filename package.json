@@ -1,0 +1,12 @@
+{
+  "name": "project3",
+  "private": true,
+  "description": "npm workspaces: the browser extension and the logic shared with the desktop app (packages/core). frontend/ and backend/ are installed on their own.",
+  "workspaces": [
+    "packages/*",
+    "extension"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

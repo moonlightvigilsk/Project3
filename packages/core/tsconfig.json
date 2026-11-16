@@ -1,0 +1,21 @@
+{
+  // Purity is enforced here: no DOM lib and no ambient @types (no chrome, browser, node).
+  // Using window, document, chrome, browser or Node globals in src/ is a compile error.
+  // The few runtime globals core may use are declared in src/env.d.ts.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "types": [],
+    "strict": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "esModuleInterop": false,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true
+  },
+  "include": ["src"],
+  "exclude": ["src/**/__tests__/**", "src/**/*.test.ts"]
+}

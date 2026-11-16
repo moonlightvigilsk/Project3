@@ -1,0 +1,11 @@
+{
+  // Tests run in Node (vitest, environment "node") and may use Node APIs
+  // (node:fs for fixtures, structuredClone). The code under test is still checked
+  // without them by tsconfig.json.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src"],
+  "exclude": []
+}
