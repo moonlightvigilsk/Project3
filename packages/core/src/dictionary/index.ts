@@ -1,3 +1,9 @@
-// Dictionary lookup (US-02..US-04): result types for now; the Wiktionary parser, the lookup
-// cache and the external dictionary links follow in US-20 slice 3e.
+// Dictionary lookup (US-02..US-04): result types, query normalization, the Wiktionary
+// client and wikitext parser (fetch passed in), the lookup cache (KeyValueStore) and the
+// external dictionary links. Moved from the extension in US-20.
 export * from './types';
+export * from './normalize';
+export * from './wikitext';
+export * from './wiktionary';
+export * from './cache';
+export * from './sources';

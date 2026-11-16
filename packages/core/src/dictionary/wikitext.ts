@@ -1,4 +1,4 @@
-import type { DictionaryEntry, DictionarySense, Gender, PronunciationAudio } from '@project3/core/dictionary';
+import type { DictionaryEntry, DictionarySense, Gender, PronunciationAudio } from './types';
 
 /**
  * Minimal parser for French Wiktionary (fr.wiktionary.org) wikitext.

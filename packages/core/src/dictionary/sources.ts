@@ -4,11 +4,8 @@ import {
   type DictionarySourceId,
   type DictionarySourcePref,
   type UILanguage,
-} from '@project3/core/types';
+} from '../types';
 import { wiktionaryPageUrl } from './wiktionary';
-
-export { DEFAULT_SOURCE_PREFS, normalizeSourcePrefs };
-export type { DictionarySourceId, DictionarySourcePref };
 
 export interface DictionarySource {
   id: DictionarySourceId;

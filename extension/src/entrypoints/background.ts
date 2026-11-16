@@ -3,16 +3,15 @@ import { ENABLE_AI } from '@/lib/config';
 import { getGrammarChecker } from '@/lib/checker';
 import { settingsStorage, apiKeysStorage, getCachedResult, setCachedResult, incrementStats } from '@/lib/storage';
 import type { GrammarSuggestion } from '@project3/core/types';
-import { lookupWord } from '@/lib/dictionary/wiktionary';
+import { lookupWord, normalizeLookupQuery, isOutdatedLookup, LookupCache } from '@project3/core/dictionary';
 import type { LookupResponse } from '@project3/core/dictionary';
 import { VOCABULARY_KEY, parseMeta, VocabularyStore, type VocabCommand, badgeText } from '@project3/core/vocabulary';
 import { CONTEXT_MENU_LOOKUP } from '@/lib/selection/messages';
 import { contextMenuFallback, contextMenuQuery } from '@/lib/selection/context-menu';
 import { getT } from '@/lib/i18n';
-import { normalizeLookupQuery } from '@/lib/dictionary/normalize';
-import { isOutdatedLookup, LookupCache } from '@/lib/dictionary/cache';
 import { NO_OFFSCREEN, OFFSCREEN_PLAY_AUDIO } from '@/lib/audio-messages';
 import { browserStore } from '@/lib/platform/browser-store';
+import { browserFetch } from '@/lib/platform/http';
 import { VOCAB_COMMAND, VOCAB_ENSURE, VOCAB_IMPORT } from '@/lib/vocabulary/client';
 import { runChat } from '@/lib/chat/chat';
 import { setPendingContext } from '@/lib/chat/storage';
@@ -102,7 +101,7 @@ async function lookupCached(text: string): Promise<LookupResponse> {
   const query = normalizeLookupQuery(text);
   const cached = await lookupCache.get(query);
   if (cached && !isOutdatedLookup(cached)) return cached;
-  const response = await lookupWord(text);
+  const response = await lookupWord(text, browserFetch);
   await lookupCache.set(query, response);
   return response;
 }

@@ -38,7 +38,7 @@ Tìm lại: `grep -rnE "_KEY = '|KEY = '|PREFIX = '" extension/src`.
   - `bookmarks` (từ, thẻ ngữ pháp, tài liệu; `src/lib/bookmarks.ts`).
   - `practiceHistory` (tối đa 500; `src/lib/grammar/practice.ts`).
   - `chatSessions` (`src/lib/chat/storage.ts`).
-  - `lookupIndex` + `lookup:<từ>` (cache tra từ, LRU 500; `src/lib/dictionary/cache.ts`). `lookupCache` là key cũ, bị xoá ở lần dùng đầu.
+  - `lookupIndex` + `lookup:<từ>` (cache tra từ, LRU 500; `LookupCache` trong `packages/core/src/dictionary/cache.ts`, ghi từ background qua adapter `browser-store.ts`). `lookupCache` là key cũ, bị xoá ở lần dùng đầu.
   - `cache` (cache kiểm tra ngữ pháp, hết hạn sau 1 giờ; `src/lib/storage.ts`).
 - `storage.sync`: `settings` (kiểu `Settings`); `dictionary` cũ giữ làm bản sao lưu (US-05).
 - `storage.session`: `grammarAnalysisCache` (cache phân tích câu, tối đa 100; `src/lib/grammar/backend.ts`), `chatContext` (câu gửi kèm side panel).

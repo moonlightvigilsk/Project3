@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createMemoryStore } from '@project3/core/ports';
+import { createMemoryStore } from '../../ports';
 import fs from 'node:fs';
 import path from 'node:path';
 import { lookupCandidates, normalizeLookupQuery, withoutDeterminer } from '../normalize';
 import { lookupWord } from '../wiktionary';
 import { isOutdatedLookup, LookupCache, LOOKUP_CACHE_LIMIT } from '../cache';
-import type { LookupResponse } from '@project3/core/dictionary';
+import type { LookupResponse } from '../types';
+import type { HttpFetch } from '../../ports';
 
 const fixture = (name: string) =>
   fs.readFileSync(path.join(__dirname, 'fixtures', name), 'utf8');
@@ -37,6 +38,9 @@ describe('normalizeLookupQuery', () => {
   });
 });
 
+/** Whatever global fetch the test stubbed, passed to lookupWord as its fetch (US-20). */
+const globalFetch: HttpFetch = (url, init) => fetch(url, init);
+
 /** Fake Wiktionary: fr pages from fixtures, en glosses for a few words. */
 function mockWiktionary(frPages: Record<string, string>, enPages: Record<string, string> = {}) {
   const fetchMock = vi.fn(async (input: string | URL) => {
@@ -62,7 +66,7 @@ describe('lookupWord', () => {
 
   it('returns French entries and English glosses for a base word', async () => {
     mockWiktionary({ maison: 'maison.wikitext' }, { maison: 'en_maison.json' });
-    const res = await lookupWord("la maison.");
+    const res = await lookupWord("la maison.", globalFetch);
     expect(res.status).toBe('ok');
     if (res.status !== 'ok') return;
     expect(res.result).toMatchObject({ word: 'maison', lemma: 'maison', ipa: 'me.zɔ̃', formOf: null });
@@ -73,7 +77,7 @@ describe('lookupWord', () => {
 
   it('follows an inflected form to its lemma', async () => {
     mockWiktionary({ mangeons: 'mangeons.wikitext', manger: 'maison.wikitext' });
-    const res = await lookupWord('mangeons');
+    const res = await lookupWord('mangeons', globalFetch);
     expect(res.status).toBe('ok');
     if (res.status !== 'ok') return;
     expect(res.result.word).toBe('mangeons');
@@ -87,22 +91,22 @@ describe('lookupWord', () => {
 
   it('prefers the common noun over a surname for a capitalized selection', async () => {
     mockWiktionary({ Maison: 'Maison_capital.wikitext', maison: 'maison.wikitext' });
-    const res = await lookupWord('Maison');
+    const res = await lookupWord('Maison', globalFetch);
     expect(res.status === 'ok' && res.result.word).toBe('maison');
   });
 
   it('reports not_found and error', async () => {
     mockWiktionary({});
-    expect(await lookupWord('xyzzyq')).toEqual({ status: 'not_found', word: 'xyzzyq' });
+    expect(await lookupWord('xyzzyq', globalFetch)).toEqual({ status: 'not_found', word: 'xyzzyq' });
 
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
-    const res = await lookupWord('maison');
+    const res = await lookupWord('maison', globalFetch);
     expect(res).toMatchObject({ status: 'error', word: 'maison' });
   });
 
   it('returns English-only results that the cache keeps serving', async () => {
     mockWiktionary({}, { brunch: 'en_maison.json' });
-    const res = await lookupWord('brunch');
+    const res = await lookupWord('brunch', globalFetch);
     expect(res.status).toBe('ok');
     if (res.status !== 'ok') return;
     expect(res.result.entries).toEqual([]);
@@ -128,7 +132,7 @@ describe('lookupWord', () => {
       }
       return working(input);
     }));
-    expect(await lookupWord('Maison')).toMatchObject({ status: 'error', word: 'Maison' });
+    expect(await lookupWord('Maison', globalFetch)).toMatchObject({ status: 'error', word: 'Maison' });
   });
 });
 

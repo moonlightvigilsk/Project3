@@ -1,5 +1,5 @@
-import { readKey, type Clock, type KeyValueStore } from '@project3/core/ports';
-import { PARSER_VERSION, type LookupResponse } from '@project3/core/dictionary';
+import { readKey, type Clock, type KeyValueStore } from '../ports';
+import { PARSER_VERSION, type LookupResponse } from './types';
 
 /** Each response is stored under its own key so a lookup only reads/writes that entry. */
 const ENTRY_PREFIX = 'lookup:';

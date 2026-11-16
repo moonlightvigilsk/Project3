@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  buildSourceLinks,
-  DEFAULT_SOURCE_PREFS,
-  leRobertSlug,
-  moveSourcePref,
-  normalizeSourcePrefs,
-  translateTarget,
-} from '../sources';
-import { withDefaultSettings } from '@/types';
+import { buildSourceLinks, leRobertSlug, moveSourcePref, translateTarget } from '../sources';
+import { DEFAULT_SOURCE_PREFS, normalizeSourcePrefs } from '../../types';
 
 describe('URL templates', () => {
   it('builds every source URL for a word', () => {
@@ -52,13 +45,6 @@ describe('source preferences', () => {
     ]);
   });
 
-  it('never throws on corrupted stored settings', () => {
-    for (const sources of [{}, 'larousse', 42, null, [null, 7, { id: 1 }]]) {
-      const merged = withDefaultSettings({ selectionLookup: { sources } } as never);
-      expect(merged.selectionLookup.sources).toEqual(DEFAULT_SOURCE_PREFS);
-    }
-  });
-
   it('keeps the user order and hides disabled sources', () => {
     const links = buildSourceLinks(
       'ami',
@@ -96,12 +82,5 @@ describe('source preferences', () => {
     expect(ids(moveSourcePref(DEFAULT_SOURCE_PREFS, 1, -1)).slice(0, 2)).toEqual(['lerobert', 'larousse']);
     expect(moveSourcePref(DEFAULT_SOURCE_PREFS, 0, -1)).toBe(DEFAULT_SOURCE_PREFS);
     expect(moveSourcePref(DEFAULT_SOURCE_PREFS, 4, 1)).toBe(DEFAULT_SOURCE_PREFS);
-  });
-
-  it('adds default sources to settings saved before US-03 without sharing the default array', () => {
-    const merged = withDefaultSettings({ selectionLookup: { enabled: false, trigger: 'alt' } as never });
-    expect(merged.selectionLookup).toEqual({ enabled: false, trigger: 'alt', sources: DEFAULT_SOURCE_PREFS });
-    merged.selectionLookup.sources[0].enabled = false;
-    expect(DEFAULT_SOURCE_PREFS[0].enabled).toBe(true);
   });
 });

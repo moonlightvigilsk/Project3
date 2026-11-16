@@ -1,6 +1,5 @@
 import type { LookupResponse } from '@project3/core/dictionary';
-import { normalizeLookupQuery } from '@/lib/dictionary/normalize';
-import { wiktionaryPageUrl } from '@/lib/dictionary/wiktionary';
+import { normalizeLookupQuery, wiktionaryPageUrl } from '@project3/core/dictionary';
 import { vocabDraftFromLookup, type VocabDraft } from '@project3/core/vocabulary';
 import { toLookupText } from '@project3/core/text';
 
