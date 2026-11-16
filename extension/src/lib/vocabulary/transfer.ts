@@ -1,4 +1,4 @@
-import type { VocabEntry, VocabStatus } from '@/types';
+import type { VocabEntry, VocabStatus } from '@project3/core/types';
 import { sanitizeEntry, vocabId, type VocabularyState } from './model';
 
 /**

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Download, Upload } from 'lucide-react';
-import type { VocabEntry } from '@/types';
+import type { VocabEntry } from '@project3/core/types';
 import type { Translations } from '@/lib/i18n';
 import { downloadText } from '@/lib/download';
 import { importVocabulary } from '@/lib/vocabulary/client';

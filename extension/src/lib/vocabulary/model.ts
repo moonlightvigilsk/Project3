@@ -1,4 +1,4 @@
-import type { VocabEntry, VocabStatus } from '@/types';
+import type { VocabEntry, VocabStatus } from '@project3/core/types';
 import type { LookupResult } from '@/lib/dictionary/types';
 
 /**

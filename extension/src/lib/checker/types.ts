@@ -1,4 +1,5 @@
-import type { GrammarCheckResult, AIProvider } from '@/types';
+import type { AIProvider } from '@/types';
+import type { GrammarCheckResult } from '@project3/core/types';
 
 export interface GrammarCheckerOptions {
   language: string;

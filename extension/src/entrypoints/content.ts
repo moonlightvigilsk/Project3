@@ -16,7 +16,8 @@ import { clearContextHighlight, highlightContext } from "@/lib/selection/context
 import type { LookupResponse } from "@/lib/dictionary/types";
 import { NO_OFFSCREEN } from "@/lib/audio-messages";
 import { CONTEXT_MENU_LOOKUP } from "@/lib/selection/messages";
-import type { GrammarSuggestion, GrammarCheckResult, Settings } from "@/types";
+import type { Settings } from "@/types";
+import type { GrammarSuggestion, GrammarCheckResult } from "@project3/core/types";
 import { DEFAULT_SETTINGS } from "@/types";
 import { buildTextModel, offsetOfPosition, type TextModel } from "@/lib/editable-text";
 import { VocabHighlighter, isHighlightSupported } from "@/lib/vocab-highlight/highlighter";

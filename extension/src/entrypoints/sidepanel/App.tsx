@@ -36,7 +36,7 @@ import {
 import { getVocabulary, unsaveWord, watchVocabulary } from '@/lib/vocabulary/client';
 import { savedEntries } from '@/lib/vocabulary/model';
 import { wiktionaryPageUrl } from '@/lib/dictionary/wiktionary';
-import type { VocabEntry } from '@/types';
+import type { VocabEntry } from '@project3/core/types';
 import { GrammarCardView } from './GrammarCardView';
 import { isMacPlatform, panelKeyLabel, panelMenuItemForKey, type PanelMenuItem } from '@/lib/commands';
 import { SourcePreviewView } from './SourcePreviewView';

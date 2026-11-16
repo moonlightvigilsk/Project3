@@ -1,4 +1,4 @@
-import type { UILanguage } from '@/types';
+import type { UILanguage } from '@project3/core/types';
 
 /** Quick actions offered at the top of the chat panel. */
 export type ChatAction = 'examples' | 'practice' | 'explain';

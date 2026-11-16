@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, CircleAlert, PenLine, X } from 'lucide-react';
-import type { UILanguage } from '@/types';
+import type { UILanguage } from '@project3/core/types';
 import type { Translations } from '@/lib/i18n';
 import { formatDate } from '@/components/vocab';
 import { historyRules, parseHistory, PRACTICE_HISTORY_KEY, type PracticeAttempt } from '@/lib/grammar/practice';

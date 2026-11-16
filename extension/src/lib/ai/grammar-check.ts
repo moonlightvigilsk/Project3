@@ -1,7 +1,8 @@
 import { generateText } from 'ai';
 import { getModel } from './providers';
 import { GRAMMAR_CHECK_SYSTEM_PROMPT, createGrammarCheckPrompt, REWRITE_SYSTEM_PROMPT, createRewritePrompt } from './prompts';
-import type { AIProvider, GrammarSuggestion, GrammarCheckResult } from '@/types';
+import type { AIProvider } from '@/types';
+import type { GrammarSuggestion, GrammarCheckResult } from '@project3/core/types';
 
 interface GrammarCheckOptions {
   provider: AIProvider;

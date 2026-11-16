@@ -1,4 +1,4 @@
-import type { VocabEntry } from '@/types';
+import type { VocabEntry } from '@project3/core/types';
 import { buildMatcher, findMatches, type HighlightStatus, type VocabMatcher } from './matcher';
 
 /**

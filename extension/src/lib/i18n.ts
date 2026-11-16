@@ -1,4 +1,4 @@
-import type { UILanguage, SuggestionType } from '@/types';
+import type { UILanguage, SuggestionType } from '@project3/core/types';
 
 export interface Translations {
   appName: string;

@@ -1,4 +1,4 @@
-import type { SuggestionType } from '@/types';
+import type { SuggestionType } from '@project3/core/types';
 
 /**
  * "Write a sentence" (US-19): the learner writes a sentence with the structure of the

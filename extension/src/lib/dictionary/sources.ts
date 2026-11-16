@@ -4,7 +4,7 @@ import {
   type DictionarySourceId,
   type DictionarySourcePref,
   type UILanguage,
-} from '@/types';
+} from '@project3/core/types';
 import { wiktionaryPageUrl } from './wiktionary';
 
 export { DEFAULT_SOURCE_PREFS, normalizeSourcePrefs };

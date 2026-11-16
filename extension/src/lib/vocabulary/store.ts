@@ -1,4 +1,4 @@
-import type { VocabEntry } from '@/types';
+import type { VocabEntry } from '@project3/core/types';
 import { readKey, type Clock, type KeyValueStore } from '@project3/core/ports';
 import {
   clearFlag,

@@ -1,5 +1,5 @@
 import type { GrammarChecker, GrammarCheckerOptions } from './types';
-import type { GrammarCheckResult, GrammarSuggestion } from '@/types';
+import type { GrammarCheckResult, GrammarSuggestion } from '@project3/core/types';
 import { resolveSuggestions } from '@/lib/suggestions/resolve';
 
 interface RuleDefinition {

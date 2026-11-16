@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createMemoryStore } from '@project3/core/ports';
-import type { VocabEntry } from '@/types';
+import type { VocabEntry } from '@project3/core/types';
 import { emptyVocabulary, parseVocabulary, updateEntry, upsertEntry } from '../model';
 import {
   DAY,

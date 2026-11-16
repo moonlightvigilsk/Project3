@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { UILanguage, VocabEntry, VocabStatus } from '@/types';
+import type { UILanguage, VocabEntry, VocabStatus } from '@project3/core/types';
 import type { Translations } from '@/lib/i18n';
 import { getVocabulary, unsaveWord, updateVocabEntry, watchVocabulary } from '@/lib/vocabulary/client';
 import { savedEntries } from '@/lib/vocabulary/model';

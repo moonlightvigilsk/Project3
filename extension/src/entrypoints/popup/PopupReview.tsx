@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { GraduationCap } from 'lucide-react';
-import type { UILanguage, VocabEntry } from '@/types';
+import type { UILanguage, VocabEntry } from '@project3/core/types';
 import type { Translations } from '@/lib/i18n';
 import { reviewWord } from '@/lib/vocabulary/client';
 import {

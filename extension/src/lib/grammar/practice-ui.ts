@@ -1,5 +1,5 @@
 import type { Translations } from '@/lib/i18n';
-import type { UILanguage } from '@/types';
+import type { UILanguage } from '@project3/core/types';
 import { getSuggestionColor } from '@/lib/utils';
 import { isExtensionContextInvalidated } from '@/lib/extension-context';
 import { extensionInvalidatedNotice } from '@/lib/selection/lookup-ui';

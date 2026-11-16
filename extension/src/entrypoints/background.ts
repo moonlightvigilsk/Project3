@@ -2,7 +2,7 @@ import { rewriteText } from '@/lib/ai/grammar-check';
 import { ENABLE_AI } from '@/lib/config';
 import { getGrammarChecker } from '@/lib/checker';
 import { settingsStorage, apiKeysStorage, getCachedResult, setCachedResult, incrementStats } from '@/lib/storage';
-import type { GrammarSuggestion } from '@/types';
+import type { GrammarSuggestion } from '@project3/core/types';
 import { lookupWord } from '@/lib/dictionary/wiktionary';
 import type { LookupResponse } from '@/lib/dictionary/types';
 import { VOCABULARY_KEY, parseMeta } from '@/lib/vocabulary/model';

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { matchCase, replacementFor } from '../case';
 import { resolveSuggestions } from '../resolve';
 import { MockChecker } from '@/lib/checker/mock-checker';
-import type { GrammarSuggestion } from '@/types';
+import type { GrammarSuggestion } from '@project3/core/types';
 
 const check = async (text: string) =>
   (await new MockChecker().check(text, { language: 'auto' } as never)).suggestions.map((s) => [

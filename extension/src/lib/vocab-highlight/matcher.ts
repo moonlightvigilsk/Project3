@@ -1,4 +1,4 @@
-import type { VocabEntry } from '@/types';
+import type { VocabEntry } from '@project3/core/types';
 
 /**
  * Finding saved words in page text (US-09). Pure functions, unit-tested; the DOM side

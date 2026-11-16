@@ -1,5 +1,5 @@
 import type { Translations } from '@/lib/i18n';
-import type { UILanguage } from '@/types';
+import type { UILanguage } from '@project3/core/types';
 import { createCardBar } from '@/lib/selection/lookup-ui';
 import { sentenceSegments } from './segments';
 import { BACKEND_START_COMMAND, type DetectedStructure } from './types';

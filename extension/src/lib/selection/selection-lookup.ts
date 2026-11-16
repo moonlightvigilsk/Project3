@@ -1,5 +1,6 @@
 import { getT } from '@/lib/i18n';
-import type { Settings, VocabEntry } from '@/types';
+import type { Settings } from '@/types';
+import type { VocabEntry } from '@project3/core/types';
 import type { LookupResponse, LookupResult } from '@/lib/dictionary/types';
 import { buildSourceLinks } from '@/lib/dictionary/sources';
 import { normalizeLookupQuery } from '@/lib/dictionary/normalize';

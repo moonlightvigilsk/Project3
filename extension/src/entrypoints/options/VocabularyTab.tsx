@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BookOpen, Search, Trash2 } from 'lucide-react';
-import type { UILanguage } from '@/types';
+import type { UILanguage } from '@project3/core/types';
 import type { Translations } from '@/lib/i18n';
 import {
   VOCAB_STATUSES,

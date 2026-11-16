@@ -1,4 +1,4 @@
-import type { UILanguage } from '@/types';
+import type { UILanguage } from '@project3/core/types';
 import type { GrammarCard } from '@/lib/chat/types';
 import { isTrustedSourceUrl } from '@/lib/chat/prompts';
 

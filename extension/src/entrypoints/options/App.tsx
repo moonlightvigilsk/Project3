@@ -4,11 +4,12 @@ import { getVocabulary, unignoreSpelling, watchVocabulary } from '@/lib/vocabula
 import { spellingEntries } from '@/lib/vocabulary/model';
 import { ENABLE_AI } from '@/lib/config';
 import { getT } from '@/lib/i18n';
-import type { Settings, APIKeys, AIProvider, UILanguage, ThemePreference } from '@/types';
+import type { Settings, APIKeys, AIProvider, ThemePreference } from '@/types';
+import type { UILanguage } from '@project3/core/types';
 import { DEFAULT_SETTINGS, AVAILABLE_MODELS, SUPPORTED_LANGUAGES } from '@/types';
 import { Key, Settings as SettingsIcon, Book, BookOpen, BarChart3, Eye, EyeOff, Trash2, CheckCircle, Globe, ChevronUp, ChevronDown } from 'lucide-react';
 import { DICTIONARY_SOURCES, moveSourcePref, normalizeSourcePrefs } from '@/lib/dictionary/sources';
-import type { DictionarySourcePref } from '@/types';
+import type { DictionarySourcePref } from '@project3/core/types';
 import { ShortcutsSection } from './ShortcutsSection';
 import { BackendSection } from './BackendSection';
 import { VocabularyTab } from './VocabularyTab';

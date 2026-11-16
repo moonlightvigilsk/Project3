@@ -1,5 +1,5 @@
 import { buildTextModel, rangeForModelOffsets, type TextModel } from './editable-text';
-import type { SuggestionType, UILanguage } from '@/types';
+import type { SuggestionType, UILanguage } from '@project3/core/types';
 
 export function debounce<T extends (...args: Parameters<T>) => ReturnType<T>>(
   func: T,

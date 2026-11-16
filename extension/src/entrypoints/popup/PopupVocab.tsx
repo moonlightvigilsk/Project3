@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { BookOpen, ChevronDown, Search, Trash2 } from 'lucide-react';
-import type { UILanguage } from '@/types';
+import type { UILanguage } from '@project3/core/types';
 import type { Translations } from '@/lib/i18n';
 import { browseVocabulary } from '@/lib/vocabulary/browse';
 import {
