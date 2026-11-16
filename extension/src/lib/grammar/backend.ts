@@ -1,3 +1,4 @@
+import { readKey, type KeyValueStore } from '@project3/core/ports';
 import {
   DEFAULT_BACKEND_URL,
   type AnalyzeGrammarReply,
@@ -244,11 +245,6 @@ export async function checkBackend(baseUrl: string, fetchFn: FetchFn): Promise<B
   }
 }
 
-export interface CacheArea {
-  get: (key: string) => Promise<unknown>;
-  set: (key: string, value: unknown) => Promise<void>;
-}
-
 /**
  * Analyses by sentence (US-17 "cache theo câu"): in memory, and in an optional storage
  * area (storage.session in the background, so a restarted service worker keeps them).
@@ -260,7 +256,7 @@ export class AnalysisCache {
   static readonly STORAGE_KEY = 'grammarAnalysisCache';
 
   constructor(
-    private readonly area: CacheArea | null = null,
+    private readonly area: KeyValueStore | null = null,
     private readonly max = 100
   ) {}
 
@@ -272,7 +268,7 @@ export class AnalysisCache {
     this.loaded ??= (async () => {
       if (!this.area) return;
       try {
-        const stored = await this.area.get(AnalysisCache.STORAGE_KEY);
+        const stored = await readKey(this.area, AnalysisCache.STORAGE_KEY);
         if (!Array.isArray(stored)) return;
         for (const item of stored) {
           if (Array.isArray(item) && typeof item[0] === 'string' && item[1] && typeof item[1] === 'object') {
@@ -304,7 +300,7 @@ export class AnalysisCache {
     while (this.memory.size > this.max) this.memory.delete(this.memory.keys().next().value as string);
     if (!this.area) return;
     try {
-      await this.area.set(AnalysisCache.STORAGE_KEY, [...this.memory.entries()]);
+      await this.area.set({ [AnalysisCache.STORAGE_KEY]: [...this.memory.entries()] });
     } catch {
       // quota or no storage: memory only
     }

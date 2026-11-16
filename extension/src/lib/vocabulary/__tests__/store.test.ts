@@ -7,22 +7,26 @@ import {
   upsertEntry,
   VOCABULARY_KEY,
 } from '../model';
+import { createMemoryStore } from '@project3/core/ports';
 import { VocabularyStore, type VocabularyStorage } from '../store';
 
 const T0 = Date.UTC(2026, 0, 1);
 
 function memory(local: Record<string, unknown> = {}, dictionary?: unknown) {
-  const data: Record<string, unknown> = structuredClone(local);
-  const sync = { dictionary };
+  const localStore = createMemoryStore(local);
+  const syncStore = createMemoryStore({ dictionary });
+  const data = localStore.data;
+  const sync = syncStore.data;
   const log: string[][] = [];
   const storage: VocabularyStorage = {
-    get: async (keys) => Object.fromEntries(keys.filter((k) => k in data).map((k) => [k, structuredClone(data[k])])),
-    set: async (items) => {
-      log.push(Object.keys(items));
-      for (const [k, v] of Object.entries(items)) data[k] = structuredClone(v);
+    local: {
+      ...localStore,
+      set: async (items) => {
+        log.push(Object.keys(items));
+        await localStore.set(items);
+      },
     },
-    remove: async (keys) => keys.forEach((k) => delete data[k]),
-    getLegacyDictionary: async () => structuredClone(sync.dictionary),
+    legacy: syncStore,
   };
   const read = () => {
     const meta = parseMeta(data[VOCABULARY_KEY]);

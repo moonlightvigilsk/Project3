@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createMemoryStore } from '@project3/core/ports';
 import type { VocabEntry } from '@/types';
 import { emptyVocabulary, parseVocabulary, updateEntry, upsertEntry } from '../model';
 import {
@@ -124,13 +125,9 @@ describe('model integration', () => {
 
 describe('VocabularyStore review command', () => {
   it('writes the answer and reports the due summary', async () => {
-    const data: Record<string, unknown> = {};
-    const storage: VocabularyStorage = {
-      get: async (keys) => Object.fromEntries(keys.filter((k) => k in data).map((k) => [k, data[k]])),
-      set: async (items) => void Object.assign(data, items),
-      remove: async (keys) => keys.forEach((k) => delete data[k]),
-      getLegacyDictionary: async () => [],
-    };
+    const local = createMemoryStore();
+    const data = local.data;
+    const storage: VocabularyStorage = { local, legacy: createMemoryStore({ dictionary: [] }) };
     let now = NOW;
     const store = new VocabularyStore(storage, () => now);
     await store.apply({ op: 'save', draft: { word: 'ami' } });

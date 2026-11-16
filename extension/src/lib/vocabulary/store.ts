@@ -1,4 +1,5 @@
 import type { VocabEntry } from '@/types';
+import { readKey, type Clock, type KeyValueStore } from '@project3/core/ports';
 import {
   clearFlag,
   emptyMeta,
@@ -27,17 +28,18 @@ import { dueSummary, reviewEntry, type ReviewGrade } from './review';
  * storage.local directly and send VOCAB_* messages to write (client.ts).
  */
 
+/**
+ * Where the notebook lives: `local` (storage.local in the extension) holds the notebook and
+ * the bookmarks; `legacy` (storage.sync) holds the old `dictionary` string[] (read only).
+ */
 export interface VocabularyStorage {
-  /** storage.local get for several keys. */
-  get(keys: string[]): Promise<Record<string, unknown>>;
-  /** storage.local set (one call, one change event). */
-  set(items: Record<string, unknown>): Promise<void>;
-  remove(keys: string[]): Promise<void>;
-  /** Legacy `dictionary` (string[]) in storage.sync. */
-  getLegacyDictionary(): Promise<unknown>;
+  local: KeyValueStore;
+  legacy: KeyValueStore;
 }
 
 const BOOKMARKS_KEY = 'bookmarks';
+/** Old personal dictionary (string[]) in storage.sync, kept as a backup (US-05). */
+export const LEGACY_DICTIONARY_KEY = 'dictionary';
 
 export type VocabCommand =
   | { op: 'save'; draft: VocabDraft }
@@ -59,8 +61,12 @@ export class VocabularyStore {
 
   constructor(
     private readonly storage: VocabularyStorage,
-    private readonly now: () => number = Date.now
+    private readonly now: Clock = Date.now
   ) {}
+
+  private getLegacyDictionary(): Promise<unknown> {
+    return readKey(this.storage.legacy, LEGACY_DICTIONARY_KEY);
+  }
 
   private serialize<T>(task: () => Promise<T>): Promise<T> {
     const run = this.queue.then(task, task);
@@ -84,42 +90,42 @@ export class VocabularyStore {
       }
     }
     meta.rev += 1;
-    if (removed.length > 0) await this.storage.remove(removed);
+    if (removed.length > 0) await this.storage.local.remove(removed);
     items[VOCABULARY_KEY] = meta;
-    await this.storage.set(items);
+    await this.storage.local.set(items);
   }
 
   /** Loads the notebook: converts version 1, migrates earlier data, imports new legacy words. */
   private async load(): Promise<Loaded> {
     if (this.loaded) return this.loaded;
-    const stored = (await this.storage.get([VOCABULARY_KEY]))[VOCABULARY_KEY];
+    const stored = await readKey(this.storage.local, VOCABULARY_KEY);
     let loaded: Loaded;
     let changed: string[] = [];
 
     const meta = parseMeta(stored);
     if (meta) {
-      const items = await this.storage.get(Object.keys(meta.index).map(entryKey));
+      const items = await this.storage.local.get(Object.keys(meta.index).map(entryKey));
       loaded = { state: assembleVocabulary(meta, items), meta };
     } else {
       const inline = parseVocabulary(stored);
-      const dictionary = await this.storage.getLegacyDictionary();
+      const dictionary = await this.getLegacyDictionary();
       if (inline) {
         // Version 1: same entries, one key each now. Its migration already imported the dictionary.
         loaded = { state: inline, meta: { ...emptyMeta(), importedLegacy: legacyDictionaryWords(dictionary) } };
       } else {
         // First run: ☆ word bookmarks and the old dictionary.
-        const bookmarks = (await this.storage.get([BOOKMARKS_KEY]))[BOOKMARKS_KEY];
+        const bookmarks = await readKey(this.storage.local, BOOKMARKS_KEY);
         const state = migrateLegacy(dictionary, bookmarks, this.now());
         loaded = { state, meta: { ...emptyMeta(), importedLegacy: legacyDictionaryWords(dictionary) } };
         // Word bookmarks now live in the notebook; grammar cards and resources stay bookmarks.
         if (Array.isArray(bookmarks) && bookmarks.some((b) => b?.kind === 'word')) {
-          await this.storage.set({ [BOOKMARKS_KEY]: bookmarks.filter((b) => b?.kind !== 'word') });
+          await this.storage.local.set({ [BOOKMARKS_KEY]: bookmarks.filter((b) => b?.kind !== 'word') });
         }
       }
       changed = Object.keys(loaded.state.entries);
     }
 
-    changed.push(...importLegacyDictionary(loaded.state, loaded.meta, await this.storage.getLegacyDictionary(), this.now()));
+    changed.push(...importLegacyDictionary(loaded.state, loaded.meta, await this.getLegacyDictionary(), this.now()));
     if (changed.length > 0 || !meta) await this.write(loaded, changed);
     this.loaded = loaded;
     return loaded;
@@ -141,7 +147,7 @@ export class VocabularyStore {
   importLegacy(): Promise<void> {
     return this.serialize(async () => {
       const loaded = await this.load();
-      const changed = importLegacyDictionary(loaded.state, loaded.meta, await this.storage.getLegacyDictionary(), this.now());
+      const changed = importLegacyDictionary(loaded.state, loaded.meta, await this.getLegacyDictionary(), this.now());
       if (changed.length > 0) await this.write(loaded, changed);
     });
   }

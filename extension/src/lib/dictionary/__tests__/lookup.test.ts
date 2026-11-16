@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createMemoryStore } from '@project3/core/ports';
 import fs from 'node:fs';
 import path from 'node:path';
 import { lookupCandidates, normalizeLookupQuery, withoutDeterminer } from '../normalize';
@@ -133,18 +134,14 @@ describe('lookupWord', () => {
 
 describe('LookupCache', () => {
   function memoryStore() {
-    const data: Record<string, unknown> = {};
+    const store = createMemoryStore();
     const writes: string[] = [];
     return {
-      data,
+      ...store,
       writes,
-      get: async (k: string) => data[k],
-      set: async (k: string, v: unknown) => {
-        writes.push(k);
-        data[k] = JSON.parse(JSON.stringify(v));
-      },
-      remove: async (keys: string[]) => {
-        keys.forEach((k) => delete data[k]);
+      set: async (items: Record<string, unknown>) => {
+        writes.push(...Object.keys(items));
+        await store.set(items);
       },
     };
   }

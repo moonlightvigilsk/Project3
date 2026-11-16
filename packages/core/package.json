@@ -6,7 +6,7 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    "./sample": "./src/sample/index.ts",
+    "./ports": "./src/ports/index.ts",
     "./package.json": "./package.json"
   },
   "scripts": {

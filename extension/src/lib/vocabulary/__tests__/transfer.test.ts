@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createMemoryStore } from '@project3/core/ports';
 import type { VocabEntry } from '@/types';
 import { emptyVocabulary } from '../model';
 import {
@@ -206,13 +207,9 @@ describe('mergeEntries / mergeImport', () => {
 
 describe('VocabularyStore.importEntries', () => {
   it('merges into storage in one write and validates the payload', async () => {
-    const data: Record<string, unknown> = {};
-    const storage: VocabularyStorage = {
-      get: async (keys) => Object.fromEntries(keys.filter((k) => k in data).map((k) => [k, data[k]])),
-      set: async (items) => void Object.assign(data, items),
-      remove: async (keys) => keys.forEach((k) => delete data[k]),
-      getLegacyDictionary: async () => [],
-    };
+    const local = createMemoryStore();
+    const data = local.data;
+    const storage: VocabularyStorage = { local, legacy: createMemoryStore({ dictionary: [] }) };
     const store = new VocabularyStore(storage, () => 5);
     await store.apply({ op: 'save', draft: { word: 'ami', note: 'bạn' } });
     const summary = await store.importEntries({ entries: [{ word: 'ami', note: 'friend', updatedAt: 9 }, { word: 'chat' }, 42] });

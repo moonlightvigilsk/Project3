@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { createMemoryStore, type KeyValueStore } from '@project3/core/ports';
 import {
   AnalysisCache,
   analyzeWithBackend,
@@ -202,14 +203,17 @@ describe('AnalysisCache', () => {
   });
 
   it('survives a restart through its storage area', async () => {
-    const store = new Map<string, unknown>();
-    const area = { get: async (k: string) => store.get(k), set: async (k: string, v: unknown) => void store.set(k, v) };
+    const area = createMemoryStore();
     await new AnalysisCache(area).set('http://a', 'phrase', analysis('phrase'));
     expect(await new AnalysisCache(area).get('http://a', 'phrase')).toEqual(analysis('phrase'));
   });
 
   it('ignores a broken storage area', async () => {
-    const area = { get: async () => 'garbage', set: async () => Promise.reject(new Error('quota')) };
+    const area: KeyValueStore = {
+      ...createMemoryStore(),
+      get: async () => ({ [AnalysisCache.STORAGE_KEY]: 'garbage' }),
+      set: async () => Promise.reject(new Error('quota')),
+    };
     const cache = new AnalysisCache(area);
     await cache.set('http://a', 'x', analysis('x'));
     expect(await cache.get('http://a', 'x')).toEqual(analysis('x'));

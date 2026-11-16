@@ -1,11 +1,11 @@
 {
   // Tests run in Node (vitest, environment "node") and may use Node APIs
   // (node:fs for fixtures, structuredClone). The code under test is still checked
-  // without them by tsconfig.json.
+  // without them by tsconfig.json. src/env.d.ts is left out: Node's types declare those globals.
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "types": ["node"]
   },
   "include": ["src"],
-  "exclude": []
+  "exclude": ["src/env.d.ts"]
 }

@@ -1,3 +1,4 @@
+import { readKey, type Clock, type KeyValueStore } from '@project3/core/ports';
 import { PARSER_VERSION, type LookupResponse } from './types';
 
 /** Each response is stored under its own key so a lookup only reads/writes that entry. */
@@ -18,13 +19,6 @@ interface CachedLookup {
 }
 
 type LruIndex = Record<string, number>;
-
-/** Minimal async key-value store, so the cache can be tested without browser.storage. */
-export interface KeyValueStore {
-  get(key: string): Promise<unknown>;
-  set(key: string, value: unknown): Promise<void>;
-  remove(keys: string[]): Promise<void>;
-}
 
 export function cacheKey(query: string): string {
   return query.normalize('NFC').trim();
@@ -49,7 +43,7 @@ export class LookupCache {
 
   constructor(
     private readonly store: KeyValueStore,
-    private readonly now: () => number = Date.now
+    private readonly now: Clock = Date.now
   ) {}
 
   private serialize<T>(task: () => Promise<T>): Promise<T> {
@@ -63,25 +57,25 @@ export class LookupCache {
       this.legacyCleared = true;
       await this.store.remove([LEGACY_KEY]);
     }
-    return ((await this.store.get(INDEX_KEY)) as LruIndex | undefined) ?? {};
+    return ((await readKey(this.store, INDEX_KEY)) as LruIndex | undefined) ?? {};
   }
 
   get(query: string): Promise<LookupResponse | null> {
     return this.serialize(async () => {
       const key = cacheKey(query);
-      const entry = (await this.store.get(ENTRY_PREFIX + key)) as CachedLookup | undefined;
+      const entry = (await readKey(this.store, ENTRY_PREFIX + key)) as CachedLookup | undefined;
       if (!entry) return null;
       const now = this.now();
       const index = await this.readIndex();
       if (!isFresh(entry, now)) {
         delete index[key];
         await this.store.remove([ENTRY_PREFIX + key]);
-        await this.store.set(INDEX_KEY, index);
+        await this.store.set({ [INDEX_KEY]: index });
         return null;
       }
       if (!(key in index) || now - index[key] >= TOUCH_INTERVAL_MS) {
         index[key] = now;
-        await this.store.set(INDEX_KEY, index);
+        await this.store.set({ [INDEX_KEY]: index });
       }
       return entry.response;
     });
@@ -94,7 +88,7 @@ export class LookupCache {
       const now = this.now();
       const index = await this.readIndex();
       const entry: CachedLookup = { response, storedAt: now };
-      await this.store.set(ENTRY_PREFIX + key, entry);
+      await this.store.set({ [ENTRY_PREFIX + key]: entry });
       index[key] = now;
 
       const keys = Object.keys(index);
@@ -105,7 +99,7 @@ export class LookupCache {
         evicted.forEach((k) => delete index[k]);
         await this.store.remove(evicted.map((k) => ENTRY_PREFIX + k));
       }
-      await this.store.set(INDEX_KEY, index);
+      await this.store.set({ [INDEX_KEY]: index });
     });
   }
 }

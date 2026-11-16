@@ -13,6 +13,7 @@ import { normalizeLookupQuery } from '@/lib/dictionary/normalize';
 import { isOutdatedLookup, LookupCache } from '@/lib/dictionary/cache';
 import { NO_OFFSCREEN, OFFSCREEN_PLAY_AUDIO } from '@/lib/audio-messages';
 import { VocabularyStore, type VocabCommand } from '@/lib/vocabulary/store';
+import { browserStore } from '@/lib/platform/browser-store';
 import { VOCAB_COMMAND, VOCAB_ENSURE, VOCAB_IMPORT } from '@/lib/vocabulary/client';
 import { badgeText } from '@/lib/vocabulary/review';
 import { runChat } from '@/lib/chat/chat';
@@ -51,19 +52,12 @@ import {
   type BackendCheckReply,
 } from '@/lib/grammar/types';
 
-/** Personal vocabulary notebook (US-05); the background is its only writer. */
-const vocabulary = new VocabularyStore({
-  get: (keys) => (keys.length > 0 ? browser.storage.local.get(keys) : Promise.resolve({})),
-  set: (items) => browser.storage.local.set(items),
-  remove: (keys) => browser.storage.local.remove(keys),
-  getLegacyDictionary: async () => (await browser.storage.sync.get('dictionary')).dictionary,
-});
+const localStore = browserStore('local');
 
-const lookupCache = new LookupCache({
-  get: async (key) => (await browser.storage.local.get(key))[key],
-  set: (key, value) => browser.storage.local.set({ [key]: value }),
-  remove: (keys) => browser.storage.local.remove(keys),
-});
+/** Personal vocabulary notebook (US-05); the background is its only writer. */
+const vocabulary = new VocabularyStore({ local: localStore, legacy: browserStore('sync') });
+
+const lookupCache = new LookupCache(localStore);
 
 /** Only pronunciation recordings from Wikimedia are played (US-04). */
 function isAllowedAudioUrl(url: string): boolean {
@@ -119,15 +113,7 @@ async function lookupCached(text: string): Promise<LookupResponse> {
 
 const ruleCatalog = new RuleCatalog((input, init) => fetch(input, init));
 // storage.session keeps analyses while the browser runs, across service-worker restarts.
-const sessionArea = (browser.storage as Partial<typeof browser.storage>).session;
-const analysisCache = new AnalysisCache(
-  sessionArea
-    ? {
-        get: async (key) => (await sessionArea.get(key))[key],
-        set: (key, value) => sessionArea.set({ [key]: value }),
-      }
-    : null
-);
+const analysisCache = new AnalysisCache(browserStore('session'));
 
 async function analyzeGrammar(text: string): Promise<AnalyzeGrammarReply> {
   const baseUrl = backendUrlOrDefault((await settingsStorage.getValue()).backendUrl);
