@@ -128,4 +128,8 @@ Cho tôi bằng chứng: lệnh đã chạy và kết quả nguyên văn, hoặc
 - Antigravity: với việc rủi ro hoặc lớn, dùng chế độ có bước lập kế hoạch/duyệt trước. Đừng bật "tự chạy mọi lệnh terminal". Nếu có danh sách cho phép/chặn lệnh: chặn `git push`, `git reset --hard`, `git clean`, `rm -rf`, và mọi lệnh publish.
 - Kiểm tra trong màn hình Customizations/Rules rằng `AGENTS.md`, workflows và skills đã được nhận; hỏi thử agent "liệt kê quy tắc và workflow bạn đang thấy".
 - Claude Code: `CLAUDE.md` nhúng `AGENTS.md`; workflow và skill được chép sang `.claude/` bằng `node scripts/sync-agent-files.mjs` (chạy lại mỗi khi sửa `.agents/`). Kiểm tra bằng `/memory` (thấy `AGENTS.md`) và gõ `/` (thấy `/plan-us`…).
-- Antigravity: chưa kiểm chứng bản đang dùng đọc `.agents/` hay `.agent/` (số ít), và có đọc `AGENTS.md` không. Nếu câu hỏi kiểm tra ở trên cho thấy thiếu, đổi tên thư mục cho khớp hoặc tạo `GEMINI.md` trỏ tới `AGENTS.md`.
+- Antigravity, theo tài liệu chính thức (đọc ngày 2026-11-16):
+  - Rules: đọc `AGENTS.md` (hoặc `GEMINI.md`) ở gốc repo, không có frontmatter; giới hạn 24 KB mỗi file, tổng 20.000 token. Không đọc `CLAUDE.md`. Nguồn: https://antigravity.google/docs/rules.md
+  - Skills: `.agents/skills/<tên>/SKILL.md`, bắt buộc `description`; `.agent/skills` (số ít) vẫn nhận nhưng là cách cũ. Nguồn: https://antigravity.google/docs/skills.md
+  - Workflows: trang tài liệu chính thức không mở được (404), nên CHƯA kiểm chứng thư mục `.agents/workflows/`. Vài hướng dẫn bên ngoài ghi `.agent/workflows/` (số ít). Thử trong Antigravity: gõ `/` xem có `/plan-us` không. Nếu không có, đổi tên thư mục thành `.agent/workflows/` và sửa `scripts/sync-agent-files.mjs` cho khớp.
+  - Không tạo `GEMINI.md` nếu không cần: Antigravity ưu tiên nó hơn `AGENTS.md`, hai file dễ lệch nhau.

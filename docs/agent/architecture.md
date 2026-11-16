@@ -28,7 +28,6 @@ Tìm lại: `grep -rnE "export const [A-Z_]+ = '[A-Z_]+'" extension/src` (hằng
 | `CONTEXT_MENU_ANALYZE` | background → content (menu chuột phải) | `src/lib/grammar/types.ts` |
 | `CONTEXT_MENU_LOOKUP` | background → content | `src/lib/selection/messages.ts` |
 | `CLEAR_CHAT_HIGHLIGHT` | side panel → content | chuỗi trong `content.ts` |
-| `TRIGGER_CHECK` | → content | chuỗi trong `content.ts` (chưa thấy nơi gửi) |
 | `OFFSCREEN_PLAY_AUDIO` | background → offscreen | `src/lib/audio-messages.ts` |
 | `NO_OFFSCREEN` | mã lỗi trả về (không phải message) | `src/lib/audio-messages.ts` |
 

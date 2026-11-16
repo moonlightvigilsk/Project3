@@ -1770,13 +1770,6 @@ export default defineContentScript({
         clearContextHighlight();
         return;
       }
-      if (message.type === "TRIGGER_CHECK") {
-        if (googleDocsHandler.isGoogleDocs()) {
-          googleDocsHandler.triggerManualCheck();
-        } else {
-          void runManualCheck();
-        }
-      }
     });
 
     // Setup event listeners
