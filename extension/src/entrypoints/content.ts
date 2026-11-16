@@ -26,7 +26,7 @@ import { savedEntries } from "@/lib/vocabulary/model";
 import { OVERLAY_THEME_CSS, setThemeAttribute } from "@/lib/theme";
 import { captureFocusOrigin, containsFocus, deepActiveElement, focusInto, trapFocus, type FocusOrigin } from "@/lib/focus";
 import { COMMANDS, RUN_COMMAND, type AssistantCommandReply } from "@/lib/commands";
-import { nextSuggestion, suggestionAtCaret } from "@/lib/suggestions/navigation";
+import { nextSuggestion, suggestionAtCaret } from "@project3/core/suggestions";
 import { GRAMMAR_RULE, type GrammarRuleReply } from "@/lib/grammar/rule";
 import { PRACTICE_SUBMIT, type PracticeReply } from "@/lib/grammar/practice";
 import { ANALYZE_GRAMMAR, CONTEXT_MENU_ANALYZE, OPEN_OPTIONS, type AnalyzeGrammarReply } from "@/lib/grammar/types";

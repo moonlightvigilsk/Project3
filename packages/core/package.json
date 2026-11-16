@@ -6,7 +6,9 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./checker": "./src/checker/index.ts",
     "./ports": "./src/ports/index.ts",
+    "./suggestions": "./src/suggestions/index.ts",
     "./types": "./src/types/index.ts",
     "./package.json": "./package.json"
   },

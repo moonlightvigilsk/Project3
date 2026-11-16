@@ -1,4 +1,4 @@
-import type { GrammarSuggestion } from '@project3/core/types';
+import type { GrammarSuggestion } from '../types';
 import { replacementFor } from './case';
 
 /**

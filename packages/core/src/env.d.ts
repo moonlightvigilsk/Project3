@@ -7,3 +7,9 @@
 interface AbortSignal {
   readonly aborted: boolean;
 }
+
+/** Diagnostics only (suggestions/resolve.ts warns about suggestions it cannot place). */
+interface Console {
+  warn(...data: unknown[]): void;
+}
+declare var console: Console;

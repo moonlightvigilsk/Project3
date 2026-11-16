@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { resolveSuggestions } from '../resolve';
-import type { GrammarSuggestion } from '@project3/core/types';
+import type { GrammarSuggestion } from '../../types';
 
 function createSuggestion(
   partial: Partial<GrammarSuggestion> & { original: string; replacement: string; startIndex: number; endIndex: number }

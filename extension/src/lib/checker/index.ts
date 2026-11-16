@@ -1,13 +1,10 @@
 import { ENABLE_AI } from '@/lib/config';
-import type { GrammarChecker } from './types';
-import { MockChecker } from './mock-checker';
-import { AIChecker } from './ai-checker';
+import { MockChecker, type GrammarChecker } from '@project3/core/checker';
+import { AIChecker, type AICheckerOptions } from './ai-checker';
 
-export * from './types';
-export * from './mock-checker';
 export * from './ai-checker';
 
-export function getGrammarChecker(): GrammarChecker {
+export function getGrammarChecker(): GrammarChecker<AICheckerOptions> {
   if (ENABLE_AI) {
     return new AIChecker();
   }
