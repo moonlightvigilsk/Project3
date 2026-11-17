@@ -146,7 +146,8 @@ export class VocabularyStore {
     return this.serialize(async () => {
       const { state } = await this.load();
       const entries: VocabularyState['entries'] = {};
-      for (const [id, entry] of Object.entries(state.entries)) entries[id] = { ...entry };
+      // definitions is the only array in an entry; the other fields are plain values.
+      for (const [id, entry] of Object.entries(state.entries)) entries[id] = { ...entry, definitions: [...entry.definitions] };
       return { ...state, entries };
     });
   }

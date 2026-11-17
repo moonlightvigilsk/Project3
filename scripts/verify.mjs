@@ -119,7 +119,8 @@ for (const s of steps) {
     shell: true,
     encoding: 'utf8',
     maxBuffer: 256 * 1024 * 1024,
-    env: { ...process.env, CI: '1', FORCE_COLOR: '0', NO_COLOR: '1' },
+    // CI=true like GitHub Actions: the Tauri CLI reads CI as its --ci flag and rejects "1".
+    env: { ...process.env, CI: 'true', FORCE_COLOR: '0', NO_COLOR: '1' },
   });
   const ms = Date.now() - t0;
   // Bỏ mã màu ANSI (vitest vẫn in màu dù FORCE_COLOR=0) để log dễ đọc và đếm test đúng.

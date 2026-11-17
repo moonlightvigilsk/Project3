@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Main window: core APIs, open http(s) links in the default browser (Wiktionary), the store plugin.",
+  "description": "Main window: core APIs, open http(s) links in the default browser (Wiktionary), and the store commands used by desktop/src/platform/tauri-store.ts.",
   "windows": [
     "main"
   ],
@@ -9,6 +9,10 @@
     "core:default",
     "opener:allow-open-url",
     "opener:allow-default-urls",
-    "store:default"
+    "store:allow-load",
+    "store:allow-get",
+    "store:allow-set",
+    "store:allow-delete",
+    "store:allow-save"
   ]
 }

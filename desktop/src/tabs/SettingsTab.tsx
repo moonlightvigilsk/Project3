@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { UILanguage } from '@project3/core/types';
 import { useApp } from '../app-context';
 import { LANGUAGE_NAMES } from '../i18n';
@@ -9,25 +10,35 @@ const THEMES: ThemePreference[] = ['system', 'light', 'dark'];
 /** Settings tab (US-21): interface language and theme, saved at once. */
 export function SettingsTab() {
   const { t, settings, updateSettings } = useApp();
+  const [failed, setFailed] = useState(false);
+  const save = (patch: Parameters<typeof updateSettings>[0]) => {
+    setFailed(false);
+    updateSettings(patch).catch(() => setFailed(true));
+  };
   const themeName: Record<ThemePreference, string> = { system: t.themeSystem, light: t.themeLight, dark: t.themeDark };
 
   return (
     <div className="space-y-8">
       <h2 className="font-serif text-xl font-bold">{t.settingsTitle}</h2>
+      {failed && (
+        <p role="alert" className="text-sm text-ink-700">
+          {t.settingsSaveFailed}
+        </p>
+      )}
 
       <Choice
         legend={t.languageSelect}
         name="uiLanguage"
         options={LANGUAGES.map((lang) => ({ value: lang, label: LANGUAGE_NAMES[lang] }))}
         value={settings.uiLanguage}
-        onChange={(uiLanguage) => void updateSettings({ uiLanguage })}
+        onChange={(uiLanguage) => save({ uiLanguage })}
       />
       <Choice
         legend={t.themeLabel}
         name="theme"
         options={THEMES.map((theme) => ({ value: theme, label: themeName[theme] }))}
         value={settings.theme}
-        onChange={(theme) => void updateSettings({ theme })}
+        onChange={(theme) => save({ theme })}
       />
 
       <section>

@@ -8,7 +8,9 @@ import { VocabularyStore } from '@project3/core/vocabulary';
 import { createLookup } from './lookup/service';
 import { desktopFetch } from './platform/http';
 import { openTauriStore } from './platform/tauri-store';
-import { DEFAULT_SETTINGS, loadSettings, saveSettings, type DesktopSettings } from './settings';
+import { loadSettings, saveSettings, type DesktopSettings } from './settings';
+import { tabShortcutIndex } from './shortcuts';
+import { browserPrefsStorage, readStartupPrefs, rememberStartupPrefs } from './startup-prefs';
 import { applyTheme } from './theme';
 import { CheckTab } from './tabs/CheckTab';
 import { LookupTab } from './tabs/LookupTab';
@@ -44,13 +46,17 @@ export function App() {
     openServices().then(setLoaded, (e: unknown) => setError(e instanceof Error ? e.message : String(e)));
   }, []);
 
-  const settings = loaded?.settings ?? DEFAULT_SETTINGS;
+  // Until local.json is open: the language and theme of the last run (start-up screen).
+  const startup = useMemo(() => readStartupPrefs(browserPrefsStorage()), []);
+  const settings = loaded?.settings ?? startup;
   useEffect(() => {
     applyTheme(settings.theme);
     document.documentElement.lang = settings.uiLanguage;
-  }, [settings.theme, settings.uiLanguage]);
+    if (loaded) rememberStartupPrefs(browserPrefsStorage(), settings);
+  }, [loaded, settings]);
 
   const updateSettings = useCallback(
+    // Rejects when local.json cannot be written: the Settings tab says so.
     async (patch: Partial<DesktopSettings>) => {
       if (!loaded) return;
       const next = await saveSettings(loaded.services.local, patch);
@@ -97,12 +103,10 @@ function Shell() {
   // Ctrl+1…4 from anywhere in the window.
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (!e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return;
-      const index = Number(e.key) - 1;
-      if (Number.isInteger(index) && index >= 0 && index < TABS.length) {
-        e.preventDefault();
-        select(TABS[index], true);
-      }
+      const index = tabShortcutIndex(e, TABS.length);
+      if (index === null) return;
+      e.preventDefault();
+      select(TABS[index], true);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

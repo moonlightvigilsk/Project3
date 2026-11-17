@@ -104,6 +104,7 @@ function ResponseView(props: { response: LookupResponse; onRetry: () => void; on
 
 function ResultCard({ result, onLookup }: { result: LookupResult; onLookup: (word: string) => void }) {
   const { t } = useApp();
+  const [openFailed, setOpenFailed] = useState(false);
   const first = result.entries[0];
   const meta = [first?.pos, result.ipa ? `/${result.ipa}/` : null, first?.gender ? GENDER_LABEL[first.gender] : null].filter(Boolean);
 
@@ -151,10 +152,22 @@ function ResultCard({ result, onLookup }: { result: LookupResult; onLookup: (wor
         </Section>
       )}
 
-      <footer>
-        <button type="button" onClick={() => void openUrl(result.sourceUrl)} className="text-sm font-medium text-french-bordeaux hover:underline">
+      <footer className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => {
+            setOpenFailed(false);
+            openUrl(result.sourceUrl).catch(() => setOpenFailed(true));
+          }}
+          className="text-sm font-medium text-french-bordeaux hover:underline"
+        >
           {t.lookupMore} ↗
         </button>
+        {openFailed && (
+          <span role="alert" className="text-xs text-ink-700">
+            {t.lookupOpenFailed}
+          </span>
+        )}
       </footer>
     </article>
   );

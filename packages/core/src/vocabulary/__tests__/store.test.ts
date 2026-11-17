@@ -183,9 +183,10 @@ describe('VocabularyStore.snapshot (US-21)', () => {
     expect(Object.keys(snap.entries)).toEqual(['ami']);
     expect(snap.entries.ami).toMatchObject({ word: 'ami', saved: true, definitions: ['friend'] });
 
+    snap.entries.ami.definitions.push('changed in the copy');
     snap.entries.ami.status = 'known';
     delete snap.entries.ami;
-    expect((await store.snapshot()).entries.ami).toMatchObject({ status: 'new' });
+    expect((await store.snapshot()).entries.ami).toMatchObject({ status: 'new', definitions: ['friend'] });
   });
 
   it('is empty for a new notebook and writes nothing more than ensureReady', async () => {

@@ -25,6 +25,7 @@ export interface Strings {
   shortcutsTitle: string;
   shortcutTabs: string;
   dataLocation: string;
+  settingsSaveFailed: string;
 
   // Look up
   lookupLabel: string;
@@ -40,6 +41,7 @@ export interface Strings {
   cardEtymology: string;
   cardTranslations: string;
   lookupMore: string;
+  lookupOpenFailed: string;
 
   // Vocabulary
   vocabSave: string;
@@ -102,6 +104,7 @@ export const STRINGS: Record<UILanguage, Strings> = {
     shortcutsTitle: 'Phím tắt',
     shortcutTabs: 'Chuyển giữa các phần',
     dataLocation: 'Dữ liệu (sổ từ, cài đặt) lưu trên máy này, trong thư mục %APPDATA%\\com.textchecker.desktop.',
+    settingsSaveFailed: 'Không lưu được cài đặt.',
 
     lookupLabel: 'Từ cần tra',
     lookupPlaceholder: 'Nhập hoặc dán một từ tiếng Pháp…',
@@ -116,6 +119,7 @@ export const STRINGS: Record<UILanguage, Strings> = {
     cardEtymology: 'Từ nguyên',
     cardTranslations: 'Dịch',
     lookupMore: 'Xem đầy đủ trên Wiktionary',
+    lookupOpenFailed: 'Không mở được trình duyệt.',
 
     vocabSave: 'Lưu vào sổ từ vựng',
     vocabSaved: 'Đã lưu',
@@ -172,6 +176,7 @@ export const STRINGS: Record<UILanguage, Strings> = {
     shortcutsTitle: 'Keyboard shortcuts',
     shortcutTabs: 'Switch between sections',
     dataLocation: 'Your data (vocabulary, settings) stays on this computer, in %APPDATA%\\com.textchecker.desktop.',
+    settingsSaveFailed: 'Could not save the settings.',
 
     lookupLabel: 'Word to look up',
     lookupPlaceholder: 'Type or paste a French word…',
@@ -186,6 +191,7 @@ export const STRINGS: Record<UILanguage, Strings> = {
     cardEtymology: 'Etymology',
     cardTranslations: 'Translations',
     lookupMore: 'Full entry on Wiktionary',
+    lookupOpenFailed: 'Could not open the browser.',
 
     vocabSave: 'Save to vocabulary',
     vocabSaved: 'Saved',
@@ -242,6 +248,7 @@ export const STRINGS: Record<UILanguage, Strings> = {
     shortcutsTitle: 'Raccourcis clavier',
     shortcutTabs: 'Passer d’une section à l’autre',
     dataLocation: 'Vos données (vocabulaire, paramètres) restent sur cet ordinateur, dans %APPDATA%\\com.textchecker.desktop.',
+    settingsSaveFailed: 'Impossible d’enregistrer les paramètres.',
 
     lookupLabel: 'Mot à chercher',
     lookupPlaceholder: 'Tapez ou collez un mot français…',
@@ -256,6 +263,7 @@ export const STRINGS: Record<UILanguage, Strings> = {
     cardEtymology: 'Étymologie',
     cardTranslations: 'Traductions',
     lookupMore: 'Article complet sur le Wiktionnaire',
+    lookupOpenFailed: 'Impossible d’ouvrir le navigateur.',
 
     vocabSave: 'Ajouter au vocabulaire',
     vocabSaved: 'Enregistré',

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { VocabEntry, VocabStatus } from '@project3/core/types';
 import {
   browseVocabulary,
@@ -29,21 +29,41 @@ export function VocabularyTab() {
   const [status, setStatus] = useState<StatusFilter>('all');
   const [sort, setSort] = useState<VocabSort>('recent');
   const [error, setError] = useState<string | null>(null);
+  // After a removal the pressed ✕ is gone: focus the ✕ of the row that takes its place, the
+  // search field when no row matches, or the heading when the notebook is empty.
+  const focusAfterRemove = useRef<number | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
 
   const saved = useMemo(() => (notebook ? savedEntries(notebook) : []), [notebook]);
   const counts = useMemo(() => countByStatus(saved), [saved]);
   const shown = useMemo(() => browseVocabulary(saved, { query, status, sort }), [saved, query, status, sort]);
 
+  useEffect(() => {
+    const index = focusAfterRemove.current;
+    if (index === null) return;
+    focusAfterRemove.current = null;
+    const buttons = listRef.current?.querySelectorAll<HTMLButtonElement>('[data-remove]') ?? [];
+    const target = buttons[Math.min(index, buttons.length - 1)] ?? (saved.length > 0 ? searchRef.current : headingRef.current);
+    target?.focus();
+  }, [shown, saved.length]);
+
   const run = (op: Promise<unknown>) => {
     setError(null);
-    op.catch(() => setError(t.vocabSaveFailed));
+    op.catch(() => {
+      focusAfterRemove.current = null;
+      setError(t.vocabSaveFailed);
+    });
   };
 
   if (!notebook) return <p className="text-sm text-ink-500">{t.loading}</p>;
 
   return (
     <div className="space-y-5">
-      <h2 className="font-serif text-xl font-bold">{t.vocabTitle(saved.length)}</h2>
+      <h2 ref={headingRef} tabIndex={-1} className="font-serif text-xl font-bold focus:outline-none">
+        {t.vocabTitle(saved.length)}
+      </h2>
 
       {saved.length === 0 ? (
         <div className="rounded-xl border border-dashed border-stone-border p-8 text-center">
@@ -54,6 +74,7 @@ export function VocabularyTab() {
         <>
           <div className="flex flex-wrap items-center gap-3">
             <input
+              ref={searchRef}
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -100,14 +121,17 @@ export function VocabularyTab() {
           {shown.length === 0 ? (
             <p className="text-sm text-ink-500">{t.vocabNoMatch}</p>
           ) : (
-            <ul className="divide-y divide-stone-border rounded-xl border border-stone-border bg-parchment-50">
-              {shown.map((entry) => (
+            <ul ref={listRef} className="divide-y divide-stone-border rounded-xl border border-stone-border bg-parchment-50">
+              {shown.map((entry, index) => (
                 <Row
                   key={entry.id}
                   entry={entry}
                   onLookUp={() => lookUp(entry.lemma)}
                   onStatus={(next) => run(services.vocabulary.apply({ op: 'update', id: entry.id, patch: { status: next } }))}
-                  onRemove={() => run(services.vocabulary.apply({ op: 'unsave', id: entry.id }))}
+                  onRemove={() => {
+                    focusAfterRemove.current = index;
+                    run(services.vocabulary.apply({ op: 'unsave', id: entry.id }));
+                  }}
                 />
               ))}
             </ul>
@@ -150,6 +174,7 @@ function Row(props: { entry: VocabEntry; onLookUp: () => void; onStatus: (status
       <button
         type="button"
         onClick={props.onRemove}
+        data-remove
         aria-label={t.vocabRemove(entry.lemma)}
         title={t.vocabRemove(entry.lemma)}
         className="rounded px-1.5 text-ink-400 hover:bg-parchment-200 hover:text-ink-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"

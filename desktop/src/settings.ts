@@ -31,11 +31,21 @@ export async function loadSettings(store: KeyValueStore): Promise<DesktopSetting
   return parseSettings(await readKey(store, SETTINGS_KEY));
 }
 
-/** Saves a change and returns the new settings. Fields this version does not know are kept. */
-export async function saveSettings(store: KeyValueStore, patch: Partial<DesktopSettings>): Promise<DesktopSettings> {
-  const stored = await readKey(store, SETTINGS_KEY);
-  const base = stored && typeof stored === 'object' ? (stored as Record<string, unknown>) : {};
-  const next = parseSettings({ ...base, ...patch });
-  await store.set({ [SETTINGS_KEY]: { ...base, ...next } });
-  return next;
+/** Pending saves per store: each one reads the result of the previous one. */
+const saving = new WeakMap<KeyValueStore, Promise<unknown>>();
+
+/**
+ * Saves a change and returns the new settings. Fields this version does not know are kept.
+ * Saves run one after the other, so two changes made at once (language and theme) are both kept.
+ */
+export function saveSettings(store: KeyValueStore, patch: Partial<DesktopSettings>): Promise<DesktopSettings> {
+  const run = (saving.get(store) ?? Promise.resolve()).then(async () => {
+    const stored = await readKey(store, SETTINGS_KEY);
+    const base = stored && typeof stored === 'object' ? (stored as Record<string, unknown>) : {};
+    const next = parseSettings({ ...base, ...patch });
+    await store.set({ [SETTINGS_KEY]: { ...base, ...next } });
+    return next;
+  });
+  saving.set(store, run.catch(() => undefined));
+  return run;
 }

@@ -19,6 +19,14 @@ describe('desktop settings', () => {
     expect(await loadSettings(store)).toEqual({ uiLanguage: 'vi', theme: 'light' });
   });
 
+  it('keeps both changes when two are saved at the same time (language and theme clicked together)', async () => {
+    const store = createMemoryStore({ [SETTINGS_KEY]: { uiLanguage: 'fr', theme: 'system' } });
+    const [a, b] = await Promise.all([saveSettings(store, { uiLanguage: 'en' }), saveSettings(store, { theme: 'dark' })]);
+    expect(store.data[SETTINGS_KEY]).toEqual({ uiLanguage: 'en', theme: 'dark' });
+    expect(a).toEqual({ uiLanguage: 'en', theme: 'system' });
+    expect(b).toEqual({ uiLanguage: 'en', theme: 'dark' });
+  });
+
   it('keeps fields saved by a newer version', async () => {
     const store = createMemoryStore({ [SETTINGS_KEY]: { uiLanguage: 'fr', futureOption: true } });
     await saveSettings(store, { theme: 'dark' });

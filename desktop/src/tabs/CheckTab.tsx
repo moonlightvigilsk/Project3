@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useApp } from '../app-context';
 import { applyAll, applySuggestion, pieces, type Checked } from '../check/model';
 
@@ -16,6 +16,10 @@ export function CheckTab() {
   const [status, setStatus] = useState<Status>('idle');
   const [selected, setSelected] = useState<string | null>(null);
   const latest = useRef(0);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  // Where the keyboard focus goes after a fix: the Apply button of the next issue, or the
+  // text field when none is left (the button that was pressed is gone from the page).
+  const focusAfterFix = useRef<{ index: number } | null>(null);
 
   const stale = checked !== null && checked.text !== text;
 
@@ -35,11 +39,21 @@ export function CheckTab() {
     }
   };
 
-  const update = (next: Checked) => {
+  const update = (next: Checked, fixedIndex: number) => {
     setChecked(next);
     setText(next.text);
     setSelected(null);
+    focusAfterFix.current = { index: fixedIndex };
   };
+
+  useEffect(() => {
+    const pending = focusAfterFix.current;
+    if (!pending || !checked) return;
+    focusAfterFix.current = null;
+    const next = checked.suggestions[Math.min(pending.index, checked.suggestions.length - 1)];
+    const button = next ? document.querySelector<HTMLButtonElement>(`[data-apply="${CSS.escape(next.id)}"]`) : null;
+    (button ?? inputRef.current)?.focus();
+  }, [checked]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && e.ctrlKey) {
@@ -60,6 +74,7 @@ export function CheckTab() {
           {t.checkLabel}
         </label>
         <textarea
+          ref={inputRef}
           id="check-input"
           lang="fr"
           rows={8}
@@ -97,7 +112,7 @@ export function CheckTab() {
                   <h2 className="text-sm font-semibold">{t.checkIssues(checked.suggestions.length)}</h2>
                   <button
                     type="button"
-                    onClick={() => update(applyAll(checked))}
+                    onClick={() => update(applyAll(checked), 0)}
                     className="rounded-lg border border-stone-border px-3 py-1.5 text-sm font-medium hover:bg-parchment-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     {t.applyAll}
@@ -126,7 +141,7 @@ export function CheckTab() {
                 </p>
 
                 <ul className="space-y-2">
-                  {checked.suggestions.map((s) => (
+                  {checked.suggestions.map((s, index) => (
                     <li
                       key={s.id}
                       id={`issue-${s.id}`}
@@ -144,7 +159,8 @@ export function CheckTab() {
                       </div>
                       <button
                         type="button"
-                        onClick={() => update(applySuggestion(checked, s.id))}
+                        data-apply={s.id}
+                        onClick={() => update(applySuggestion(checked, s.id), index)}
                         className="shrink-0 rounded-lg bg-ink-900 px-3 py-1.5 text-xs font-medium text-parchment-50 hover:bg-ink-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                       >
                         {t.applyCorrection}
