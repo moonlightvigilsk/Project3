@@ -17,3 +17,4 @@
 - Dữ liệu đã lưu: sinh kết quả mong đợi từ code *trước* thay đổi (tag `pre-…`, bundle bằng esbuild) chứ không từ code mới, nếu không test chỉ so code mới với chính nó.
 - Zip mã nguồn Firefox phải có `extension/.gitignore`: WXT bỏ file ẩn, và thiếu nó thì Tailwind quét `.output/` (background.js build trước CSS) nên CSS build lại khác bản phát hành. Kiểm bằng cách giải nén vào thư mục trống, `npm ci`, build, so sha256 từng file.
 - Vitest của `frontend/` lỗi "Cannot read properties of undefined (reading 'config')" khi thư mục hiện tại có chữ ổ đĩa viết thường (`c:\…`, mặc định của VS Code). `verify.mjs` tự viết hoa; chạy tay thì `cd C:\…` trước.
+- rustup và cargo không đọc proxy của Windows (máy công ty: `ProxyServer` trong Internet Settings): lỗi `tcp connect error ... os error 10060`. Đặt `HTTPS_PROXY`/`HTTP_PROXY` cho lệnh đó. WebView2 và `Invoke-WebRequest` thì tự dùng proxy hệ thống.

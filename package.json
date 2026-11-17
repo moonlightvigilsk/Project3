@@ -1,10 +1,11 @@
 {
   "name": "project3",
   "private": true,
-  "description": "npm workspaces: the browser extension and the logic shared with the desktop app (packages/core). frontend/ and backend/ are installed on their own.",
+  "description": "npm workspaces: the browser extension, the desktop app (desktop/, Tauri) and the logic they share (packages/core). frontend/ and backend/ are installed on their own.",
   "workspaces": [
     "packages/*",
-    "extension"
+    "extension",
+    "desktop"
   ],
   "engines": {
     "node": "^22.12.0 || ^24.0.0 || >=26.0.0"

@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Cổng kiểm tra một lệnh cho Project3. Mức L1–L4: docs/agent/testing.md.
-// Dùng: node scripts/verify.mjs --scope <extension|core|frontend|backend|all>
+// Dùng: node scripts/verify.mjs --scope <extension|core|desktop|frontend|backend|all>
 //         [--tests a,b]        chỉ chạy các file/thư mục vitest này (mặc định: toàn bộ)
 //         [--e2e]              chạy mọi e2e của extension
 //         [--e2e-files a,b]    chỉ chạy các file e2e có tên chứa a hoặc b (ngầm bật --e2e)
 //         [--firefox]          thêm build Firefox
+//         [--tauri]            thêm build app desktop bằng Tauri (Rust, bộ cài .msi/.exe)
 //         [--no-build]         bỏ bước build (e2e dùng bản build có sẵn trong .output/)
 //         [--keep-going]       chạy tiếp sau bước lỗi
 import { spawnSync } from 'node:child_process';
@@ -26,7 +27,7 @@ const opt = (n) => {
 const list = (n) => (opt(n) ?? '').split(',').map((x) => x.trim()).filter(Boolean);
 
 const scope = opt('scope') ?? 'all';
-const valid = ['extension', 'core', 'frontend', 'backend', 'all'];
+const valid = ['extension', 'core', 'desktop', 'frontend', 'backend', 'all'];
 if (!valid.includes(scope)) {
   console.error(`--scope phải là một trong: ${valid.join(', ')}`);
   process.exit(2);
@@ -59,6 +60,12 @@ if (want('extension') && existsSync('extension/package.json')) {
   if (has('firefox')) add('extension', 'build:firefox', 'extension', 'npm run build:firefox');
   // Bước build ở trên đã tạo .output/chrome-mv3 (hoặc --no-build: dùng bản có sẵn), nên không build lại.
   if (e2e) add('extension', 'e2e', 'extension', `npm run e2e:nobuild${e2eFiles.length ? ` -- ${quote(e2eFiles)}` : ''}`);
+}
+if (want('desktop') && existsSync('desktop/package.json')) {
+  add('desktop', 'typecheck', 'desktop', 'npm run typecheck');
+  if (!has('no-build')) add('desktop', 'build', 'desktop', 'npx vite build');
+  // --tauri: build Rust + bộ cài .msi/.exe (chậm; cần Rust và VS Build Tools, desktop/README.md).
+  if (has('tauri')) add('desktop', 'tauri-build', 'desktop', 'npm run tauri build');
 }
 if (want('frontend') && existsSync('frontend/package.json')) {
   add('frontend', 'test', 'frontend', vitest('npm test'));
