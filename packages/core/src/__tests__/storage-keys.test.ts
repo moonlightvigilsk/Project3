@@ -13,30 +13,38 @@ import { VocabularyStore } from '../vocabulary';
  */
 const keyShape = (key: string) => key.replace(/^vocab:.*/, 'vocab:<id>').replace(/^lookup:.*/, 'lookup:<query>');
 
-function recording(store: KeyValueStore, written: Set<string>, removed: Set<string>): KeyValueStore {
+interface Recorded {
+  written: Set<string>;
+  removed: Set<string>;
+}
+
+function recording(store: KeyValueStore): KeyValueStore & { log: Recorded } {
+  const log: Recorded = { written: new Set(), removed: new Set() };
   return {
     ...store,
+    log,
     set: async (items) => {
-      for (const key of Object.keys(items)) written.add(keyShape(key));
+      for (const key of Object.keys(items)) log.written.add(keyShape(key));
       await store.set(items);
     },
     remove: async (keys) => {
-      for (const key of keys) removed.add(keyShape(key));
+      for (const key of keys) log.removed.add(keyShape(key));
       await store.remove(keys);
     },
   };
 }
 
+const sorted = (keys: Set<string>) => [...keys].sort();
+
 describe('storage keys (US-20)', () => {
-  it('core writes and removes only the released keys', async () => {
-    const written = new Set<string>();
-    const removed = new Set<string>();
+  it('core writes and removes only the released keys, each in its own storage area', async () => {
     const fixture = JSON.parse(
       readFileSync(new URL('../vocabulary/__tests__/fixtures/legacy/b-bookmarks.json', import.meta.url), 'utf8')
     );
-    const local = recording(createMemoryStore({ ...fixture.local, lookupCache: { old: true } }), written, removed);
-    const sync = recording(createMemoryStore(fixture.sync), written, removed);
-    const session = recording(createMemoryStore(), written, removed);
+    // The extension passes storage.local, storage.sync (legacy vocabulary only) and storage.session.
+    const local = recording(createMemoryStore({ ...fixture.local, lookupCache: { old: true } }));
+    const sync = recording(createMemoryStore(fixture.sync));
+    const session = recording(createMemoryStore());
 
     const vocabulary = new VocabularyStore({ local, legacy: sync }, () => 1);
     await vocabulary.apply({ op: 'save', draft: { word: 'chat' } });
@@ -58,15 +66,19 @@ describe('storage keys (US-20)', () => {
 
     await new AnalysisCache(session).set('http://127.0.0.1:8000', 'Je vais partir.', { sentence: 'Je vais partir.', structures: [] });
 
-    expect([...written].sort()).toEqual([
+    expect(sorted(local.log.written)).toEqual([
       'bookmarks',
-      'grammarAnalysisCache',
       'lookup:<query>',
       'lookupIndex',
       'practiceHistory',
       'vocab:<id>',
       'vocabulary',
     ]);
-    expect([...removed].sort()).toEqual(['lookupCache', 'practiceHistory', 'vocab:<id>']);
+    expect(sorted(local.log.removed)).toEqual(['lookupCache', 'practiceHistory', 'vocab:<id>']);
+    // storage.sync is only read (legacy data is copied, never changed in place).
+    expect(sorted(sync.log.written)).toEqual([]);
+    expect(sorted(sync.log.removed)).toEqual([]);
+    expect(sorted(session.log.written)).toEqual(['grammarAnalysisCache']);
+    expect(sorted(session.log.removed)).toEqual([]);
   });
 });

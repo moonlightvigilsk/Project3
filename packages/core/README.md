@@ -67,6 +67,6 @@ npm test               # vitest, môi trường node
 
 - Test đặt cạnh module trong `__tests__/` và dùng `createMemoryStore()` thay cho storage thật.
 - [legacy-data.test.ts](src/vocabulary/__tests__/legacy-data.test.ts) chạy dữ liệu của các bản cũ (`dictionary` cũ, bookmarks cũ, sổ từ v1, v2) và so với `fixtures/legacy/*.expected.json`. Các file đó do code trước US-20 sinh ra; không sinh lại chúng từ code hiện tại.
-- [storage-keys.test.ts](src/__tests__/storage-keys.test.ts) chốt danh sách key mà core ghi hoặc xoá.
+- [storage-keys.test.ts](src/__tests__/storage-keys.test.ts) chốt danh sách key mà core ghi hoặc xoá ở từng vùng (local, sync, session).
 
 Cổng kiểm tra của cả repo: `node scripts/verify.mjs --scope core` (hoặc `--scope all`).

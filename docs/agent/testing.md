@@ -22,7 +22,7 @@ Nguyên tắc: mỗi US chỉ chạy test liên quan; chạy toàn bộ khi xong
 
 ## Quy ước
 - Unit test: vitest, đặt cạnh module ở `__tests__/`. Test cần DOM dùng `linkedom`. Test của `packages/core` chạy môi trường `node`, dùng `createMemoryStore()` thay cho storage thật.
-- Dữ liệu đã lưu: `packages/core/src/vocabulary/__tests__/legacy-data.test.ts` so dữ liệu của các bản cũ với `fixtures/legacy/*.expected.json` (sinh từ code trước US-20, không sinh lại từ code hiện tại); `packages/core/src/__tests__/storage-keys.test.ts` chốt danh sách key được ghi. Hai test này đỏ nghĩa là định dạng lưu đã đổi: dùng skill `storage-migration`.
+- Dữ liệu đã lưu: `packages/core/src/vocabulary/__tests__/legacy-data.test.ts` so dữ liệu của các bản cũ với `fixtures/legacy/*.expected.json` (sinh từ code trước US-20, không sinh lại từ code hiện tại); `packages/core/src/__tests__/storage-keys.test.ts` chốt danh sách key được ghi hoặc xoá ở từng vùng (local, sync, session). Hai test này đỏ nghĩa là định dạng lưu đã đổi: dùng skill `storage-migration`.
 - E2E: `extension/e2e/*.e2e.mjs`, `node:test` + `puppeteer-core`, có backend giả `e2e/fake-backend.mjs`. `E2E_HEADFUL=1` để xem trình duyệt, `CHROME_PATH` để chọn Chrome. Lọc theo tên: `npm run e2e:nobuild -- lookup`.
 - Trang thử thủ công: `test/index.html`. Thủ công thêm: reload extension trong `chrome://extensions`, thử trên Gmail, Messenger, Google Translate, Wikipedia FR.
 

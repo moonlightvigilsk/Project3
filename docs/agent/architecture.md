@@ -32,7 +32,7 @@ Tìm lại: `grep -rnE "export const [A-Z_]+ = '[A-Z_]+'" extension/src` (hằng
 | `NO_OFFSCREEN` | mã lỗi trả về (không phải message) | `src/lib/audio-messages.ts` |
 
 ## Storage (key là bất biến)
-Tìm lại: `grep -rnE "_KEY = '|KEY = '|PREFIX = '" extension/src packages/core/src`. Các key mà store của core ghi hoặc xoá được cố định trong `packages/core/src/__tests__/storage-keys.test.ts`; dữ liệu của các bản cũ được kiểm bằng `packages/core/src/vocabulary/__tests__/legacy-data.test.ts`.
+Tìm lại: `grep -rnE "_KEY = '|KEY = '|PREFIX = '" extension/src packages/core/src`. Các key mà store của core ghi hoặc xoá, theo từng vùng, được cố định trong `packages/core/src/__tests__/storage-keys.test.ts`; dữ liệu của các bản cũ được kiểm bằng `packages/core/src/vocabulary/__tests__/legacy-data.test.ts`.
 - `storage.local`:
   - `vocabulary` (`{ version: 2, index, importedLegacy, rev }`) + `vocab:<id>` mỗi từ một key (`id` = lemma chuẩn hóa NFC, chữ thường). Chỉ background ghi (`VocabularyStore` trong `packages/core/src/vocabulary/store.ts`, tuần tự theo lệnh, qua adapter `extension/src/lib/platform/browser-store.ts`); nơi khác đọc trực tiếp, ghi qua `VOCAB_COMMAND`.
   - `bookmarks` (thẻ ngữ pháp, tài liệu; từ cũ được chuyển sang sổ từ ở US-05; `packages/core/src/bookmarks/bookmarks.ts`, content script và side panel ghi trực tiếp qua adapter `browser-store.ts`).
