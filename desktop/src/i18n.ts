@@ -25,6 +25,21 @@ export interface Strings {
   shortcutsTitle: string;
   shortcutTabs: string;
   dataLocation: string;
+
+  // Look up
+  lookupLabel: string;
+  lookupPlaceholder: string;
+  lookupButton: string;
+  lookupHint: string;
+  lookupLoading: string;
+  lookupNotFound: (word: string) => string;
+  lookupError: string;
+  lookupRetry: string;
+  lookupFormOf: string;
+  cardDefinition: string;
+  cardEtymology: string;
+  cardTranslations: string;
+  lookupMore: string;
 }
 
 export const LANGUAGE_NAMES: Record<UILanguage, string> = { vi: 'Tiếng Việt', en: 'English', fr: 'Français' };
@@ -49,6 +64,20 @@ export const STRINGS: Record<UILanguage, Strings> = {
     shortcutsTitle: 'Phím tắt',
     shortcutTabs: 'Chuyển giữa các phần',
     dataLocation: 'Dữ liệu (sổ từ, cài đặt) lưu trên máy này, trong thư mục %APPDATA%\\com.textchecker.app.',
+
+    lookupLabel: 'Từ cần tra',
+    lookupPlaceholder: 'Nhập hoặc dán một từ tiếng Pháp…',
+    lookupButton: 'Tra',
+    lookupHint: 'Gõ một từ rồi nhấn Enter. Kết quả lấy từ Wiktionary và được nhớ trên máy.',
+    lookupLoading: 'Đang tra từ…',
+    lookupNotFound: (w) => `Không tìm thấy « ${w} » trong Wiktionary.`,
+    lookupError: 'Không kết nối được tới Wiktionary.',
+    lookupRetry: 'Thử lại',
+    lookupFormOf: 'Dạng của',
+    cardDefinition: 'Định nghĩa',
+    cardEtymology: 'Từ nguyên',
+    cardTranslations: 'Dịch',
+    lookupMore: 'Xem đầy đủ trên Wiktionary',
   },
   en: {
     appName: 'TextChecker',
@@ -69,6 +98,20 @@ export const STRINGS: Record<UILanguage, Strings> = {
     shortcutsTitle: 'Keyboard shortcuts',
     shortcutTabs: 'Switch between sections',
     dataLocation: 'Your data (vocabulary, settings) stays on this computer, in %APPDATA%\\com.textchecker.app.',
+
+    lookupLabel: 'Word to look up',
+    lookupPlaceholder: 'Type or paste a French word…',
+    lookupButton: 'Look up',
+    lookupHint: 'Type a word and press Enter. Results come from Wiktionary and are kept on this computer.',
+    lookupLoading: 'Looking up…',
+    lookupNotFound: (w) => `No entry for « ${w} » on Wiktionary.`,
+    lookupError: 'Could not reach Wiktionary.',
+    lookupRetry: 'Retry',
+    lookupFormOf: 'Form of',
+    cardDefinition: 'Definition',
+    cardEtymology: 'Etymology',
+    cardTranslations: 'Translations',
+    lookupMore: 'Full entry on Wiktionary',
   },
   fr: {
     appName: 'TextChecker',
@@ -89,6 +132,20 @@ export const STRINGS: Record<UILanguage, Strings> = {
     shortcutsTitle: 'Raccourcis clavier',
     shortcutTabs: 'Passer d’une section à l’autre',
     dataLocation: 'Vos données (vocabulaire, paramètres) restent sur cet ordinateur, dans %APPDATA%\\com.textchecker.app.',
+
+    lookupLabel: 'Mot à chercher',
+    lookupPlaceholder: 'Tapez ou collez un mot français…',
+    lookupButton: 'Chercher',
+    lookupHint: 'Tapez un mot puis Entrée. Les résultats viennent du Wiktionnaire et sont gardés sur cet ordinateur.',
+    lookupLoading: 'Recherche…',
+    lookupNotFound: (w) => `Aucune entrée pour « ${w} » dans le Wiktionnaire.`,
+    lookupError: 'Impossible de joindre le Wiktionnaire.',
+    lookupRetry: 'Réessayer',
+    lookupFormOf: 'Forme de',
+    cardDefinition: 'Définition',
+    cardEtymology: 'Étymologie',
+    cardTranslations: 'Traductions',
+    lookupMore: 'Article complet sur le Wiktionnaire',
   },
 };
 

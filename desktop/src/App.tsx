@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { AppContext, useApp, type AppServices, type AppState } from './app-context';
 import { strings, type Strings } from './i18n';
+import { LookupCache } from '@project3/core/dictionary';
+import { createLookup } from './lookup/service';
+import { desktopFetch } from './platform/http';
 import { openTauriStore } from './platform/tauri-store';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type DesktopSettings } from './settings';
 import { applyTheme } from './theme';
+import { LookupTab } from './tabs/LookupTab';
 import { SettingsTab } from './tabs/SettingsTab';
 
 /** Main window (US-21): four sections as tabs. Ctrl+1…4 or the arrow keys switch between them. */
@@ -19,7 +23,8 @@ const TAB_LABEL: Record<TabId, (t: Strings) => string> = {
 
 async function openServices(): Promise<{ services: AppServices; settings: DesktopSettings }> {
   const local = await openTauriStore('local.json');
-  return { services: { local }, settings: await loadSettings(local) };
+  const lookup = createLookup(new LookupCache(local), desktopFetch);
+  return { services: { local, lookup }, settings: await loadSettings(local) };
 }
 
 export function App() {
@@ -130,6 +135,7 @@ function Shell() {
         {TABS.map((id) => (
           // Panels stay mounted so a tab keeps its state (text being checked, search…).
           <section key={id} id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} hidden={active !== id} className="mx-auto max-w-4xl px-6 py-8">
+            {id === 'lookup' && <LookupTab />}
             {id === 'settings' && <SettingsTab />}
           </section>
         ))}
