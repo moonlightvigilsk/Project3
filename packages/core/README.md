@@ -1,6 +1,6 @@
 # @project3/core
 
-Logic TypeScript dùng chung cho extension (`extension/`) và app desktop (`desktop/`, từ US-21): sổ từ vựng, tra từ Wiktionary, gợi ý sửa lỗi, tách câu, client của backend ngữ pháp, bookmarks, lịch sử luyện tập.
+Logic TypeScript dùng chung cho extension (`extension/`) và app desktop (`desktop/`, US-21): sổ từ vựng, tra từ Wiktionary, gợi ý sửa lỗi, tách câu, client của backend ngữ pháp, bookmarks, lịch sử luyện tập.
 
 ## Nguyên tắc: core không biết trình duyệt
 
@@ -25,33 +25,30 @@ Logic TypeScript dùng chung cho extension (`extension/`) và app desktop (`desk
 | `@project3/core/chat` | Prompt của trợ lý, đọc thẻ ngữ pháp, danh sách nguồn tin cậy |
 | `@project3/core/grammar` | Client backend (`analyzeWithBackend`, `fetchRule`, `submitPractice`…), `AnalysisCache`, rule, kết quả luyện tập, `PracticeHistoryStore` |
 | `@project3/core/bookmarks` | Bookmarks (thẻ ngữ pháp, tài liệu) |
+| `@project3/core/testing` | Chỉ cho test: `keyValueStoreContract`, các phép kiểm hợp đồng `KeyValueStore` mà mọi adapter phải qua |
 
 Package xuất thẳng file `.ts`, không có bước build: Vite/WXT của app dùng nó sẽ bundle. `sideEffects: false` để phần không dùng bị bỏ khỏi bundle.
 
 ## Viết adapter cho một môi trường mới
 
-Một adapter là một object thoả interface trong `src/ports/`, đặt ở app dùng nó, không đặt trong core. Ví dụ ở extension: [browser-store.ts](../../extension/src/lib/platform/browser-store.ts) và [http.ts](../../extension/src/lib/platform/http.ts).
+Một adapter là một object thoả interface trong `src/ports/`, đặt ở app dùng nó, không đặt trong core. Hiện có:
+
+- Extension: [browser-store.ts](../../extension/src/lib/platform/browser-store.ts) (`browser.storage.local/sync/session`) và [http.ts](../../extension/src/lib/platform/http.ts).
+- Desktop (US-21): [tauri-store.ts](../../desktop/src/platform/tauri-store.ts) (file JSON của `tauri-plugin-store` trong thư mục dữ liệu của app) và [http.ts](../../desktop/src/platform/http.ts) (`fetch` của WebView2).
 
 `KeyValueStore` theo đúng hợp đồng của `chrome.storage`, vì dữ liệu cũ được ghi bằng nó:
 
 - `get(keys)` trả về giá trị của các key có dữ liệu; key không có thì vắng mặt trong kết quả.
 - `set(items)` ghi mọi item trong một lần và báo một lần thay đổi. `VocabularyStore` dựa vào điều này: bản ghi `vocabulary` và các `vocab:<id>` phải được ghi cùng lúc.
 - Giá trị là dữ liệu JSON (không có hàm, `Date`, `Map`; `undefined` bị bỏ).
-- `watch(callback)` báo mọi thay đổi, kể cả thay đổi do cửa sổ hoặc tiến trình khác. Hàm trả về dùng để ngừng theo dõi.
+- `watch(callback)` báo mọi thay đổi, kể cả thay đổi do cửa sổ hoặc tiến trình khác. Hàm trả về dùng để ngừng theo dõi. Adapter của desktop hiện chỉ báo thay đổi trong cùng cửa sổ (app có một cửa sổ); US-22 thêm cửa sổ popup thì phải báo cả thay đổi từ cửa sổ khác.
 
-Phác thảo cho app desktop (US-21):
+Adapter mới chạy [`keyValueStoreContract`](src/testing/key-value-store-contract.ts) trong test của nó (ví dụ [tauri-store.test.ts](../../desktop/src/platform/__tests__/tauri-store.test.ts)): mỗi mục là một hàm, chạy bằng một `it()`.
 
 ```ts
-import type { KeyValueStore } from '@project3/core/ports';
-import { VocabularyStore } from '@project3/core/vocabulary';
+import { keyValueStoreContract } from '@project3/core/testing';
 
-const local: KeyValueStore = {
-  get: async (keys) => { /* đọc các key từ Tauri store / SQLite */ },
-  set: async (items) => { /* ghi tất cả trong một transaction, rồi báo cho các watcher */ },
-  remove: async (keys) => { /* xoá rồi báo cho các watcher */ },
-  watch: (callback) => { /* đăng ký; trả về hàm huỷ đăng ký */ },
-};
-const vocabulary = new VocabularyStore({ local, legacy: emptyStore });
+for (const c of keyValueStoreContract) it(c.name, () => c.run(() => makeEmptyStore()));
 ```
 
 `HttpFetch` là phần nhỏ của `fetch` mà core cần (`method`, `headers`, `body` dạng chuỗi, `signal`, `credentials`; response có `ok`, `status`, `statusText`, `json()`, `text()`). `fetch` của trình duyệt và Node gán được thẳng cho nó.

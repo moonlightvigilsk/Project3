@@ -19,6 +19,7 @@ tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+tauri-plugin-store = "2"
 
 # Size settings from https://tauri.app/concept/size/#cargo-configuration
 [profile.release]

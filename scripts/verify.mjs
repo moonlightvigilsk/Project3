@@ -63,6 +63,7 @@ if (want('extension') && existsSync('extension/package.json')) {
 }
 if (want('desktop') && existsSync('desktop/package.json')) {
   add('desktop', 'typecheck', 'desktop', 'npm run typecheck');
+  add('desktop', 'test', 'desktop', vitest('npm test'));
   if (!has('no-build')) add('desktop', 'build', 'desktop', 'npx vite build');
   // --tauri: build Rust + bộ cài .msi/.exe (chậm; cần Rust và VS Build Tools, desktop/README.md).
   if (has('tauri')) add('desktop', 'tauri-build', 'desktop', 'npm run tauri build');

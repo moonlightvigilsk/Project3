@@ -13,6 +13,7 @@
     "./grammar": "./src/grammar/index.ts",
     "./ports": "./src/ports/index.ts",
     "./suggestions": "./src/suggestions/index.ts",
+    "./testing": "./src/testing/index.ts",
     "./text": "./src/text/index.ts",
     "./types": "./src/types/index.ts",
     "./vocabulary": "./src/vocabulary/index.ts",

@@ -1,8 +1,9 @@
 /**
  * Asynchronous key-value storage, the only way core reaches persistent data.
  * Adapters: `browser.storage.{local,sync,session}` in the extension
- * (extension/src/lib/platform/browser-store.ts), a Tauri store or SQLite in the desktop
- * app (US-21), `createMemoryStore()` in tests.
+ * (extension/src/lib/platform/browser-store.ts), the Tauri plugin-store in the desktop app
+ * (desktop/src/platform/tauri-store.ts, US-21), `createMemoryStore()` in tests. Every adapter
+ * runs `keyValueStoreContract` (src/testing/) in its tests.
  *
  * The contract follows `chrome.storage`, which the extension data was written with:
  * - values are JSON data (no functions, Dates, Maps; `undefined` is dropped);
