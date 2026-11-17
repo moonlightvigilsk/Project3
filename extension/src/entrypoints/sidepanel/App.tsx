@@ -32,7 +32,7 @@ import {
   toggleBookmark,
   watchBookmarks,
   type Bookmark,
-} from '@/lib/bookmarks';
+} from '@project3/core/bookmarks';
 import { getVocabulary, unsaveWord, watchVocabulary } from '@/lib/vocabulary/client';
 import { savedEntries } from '@project3/core/vocabulary';
 import { wiktionaryPageUrl } from '@project3/core/dictionary';
@@ -40,8 +40,12 @@ import type { VocabEntry } from '@project3/core/types';
 import { GrammarCardView } from './GrammarCardView';
 import { isMacPlatform, panelKeyLabel, panelMenuItemForKey, type PanelMenuItem } from '@/lib/commands';
 import { SourcePreviewView } from './SourcePreviewView';
+import { browserStore } from '@/lib/platform/browser-store';
 
 type View = 'chat' | 'bookmarks' | 'history' | 'vocab' | 'resources';
+
+/** Bookmarks are read and written from the side panel directly (storage.local). */
+const bookmarkStore = browserStore('local');
 
 function newId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -113,10 +117,10 @@ export default function App() {
 
   useEffect(() => {
     void settingsStorage.getValue().then(setSettings);
-    void getBookmarks().then(setBookmarks);
+    void getBookmarks(bookmarkStore).then(setBookmarks);
     void getVocabulary().then((state) => setVocab(savedEntries(state)));
     const unwatchSettings = settingsStorage.watch(setSettings);
-    const unwatchBookmarks = watchBookmarks(setBookmarks);
+    const unwatchBookmarks = watchBookmarks(bookmarkStore, setBookmarks);
     const unwatchVocab = watchVocabulary((state) => setVocab(savedEntries(state)));
     return () => {
       unwatchSettings();
@@ -230,7 +234,7 @@ export default function App() {
   }
 
   function toggleCardSave(card: GrammarCard) {
-    void toggleBookmark({
+    void toggleBookmark(bookmarkStore, {
       id: bookmarkId('grammar', card.id),
       kind: 'grammar',
       title: card.title,
@@ -242,7 +246,7 @@ export default function App() {
 
   function toggleSourceSave(card: GrammarCard) {
     if (!card.source) return;
-    void toggleBookmark({
+    void toggleBookmark(bookmarkStore, {
       id: bookmarkId('resource', card.source.url),
       kind: 'resource',
       title: card.source.title,
@@ -373,7 +377,7 @@ export default function App() {
           savedIds={savedIds}
           onToggleCardSave={toggleCardSave}
           onToggleSourceSave={toggleSourceSave}
-          onRemove={(id) => void (vocab.some((v) => v.id === id) ? unsaveWord(id) : removeBookmark(id))}
+          onRemove={(id) => void (vocab.some((v) => v.id === id) ? unsaveWord(id) : removeBookmark(bookmarkStore, id))}
         />
       )}
       {view === 'vocab' && (
@@ -709,7 +713,7 @@ function BookmarkList({
   savedIds,
   onToggleCardSave,
   onToggleSourceSave,
-  onRemove = (id) => void removeBookmark(id),
+  onRemove = (id) => void removeBookmark(bookmarkStore, id),
 }: {
   t: Translations;
   items: Bookmark[];

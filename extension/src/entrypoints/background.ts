@@ -29,10 +29,8 @@ import {
   RuleCatalog,
   RuleDetailCache,
   submitPractice,
-  addAttempt,
   attemptFromResult,
-  parseHistory,
-  PRACTICE_HISTORY_KEY,
+  PracticeHistoryStore,
   type PracticeReply,
   type PracticeRequest,
   type GrammarRuleReply,
@@ -134,24 +132,19 @@ async function grammarRule(ruleId: string): Promise<GrammarRuleReply> {
   return reply;
 }
 
-/** Practice history writes are chained so two quick attempts never overwrite each other. */
-let historyWrites: Promise<void> = Promise.resolve();
+/** Practice history; its writes are chained so two quick attempts never overwrite each other. */
+const practiceHistory = new PracticeHistoryStore(localStore);
 
 /** US-19: grade a sentence on the backend, then keep the attempt in storage.local. */
 async function practice(req: PracticeRequest): Promise<PracticeReply> {
   const baseUrl = backendUrlOrDefault((await settingsStorage.getValue()).backendUrl);
   const reply = await submitPractice(baseUrl, req, (input, init) => fetch(input, init));
   if (reply.status === 'ok') {
-    const attempt = attemptFromResult(reply.result, req);
-    historyWrites = historyWrites.then(async () => {
-      try {
-        const history = parseHistory((await browser.storage.local.get(PRACTICE_HISTORY_KEY))[PRACTICE_HISTORY_KEY]);
-        await browser.storage.local.set({ [PRACTICE_HISTORY_KEY]: addAttempt(history, attempt) });
-      } catch (error) {
-        console.warn('TextChecker: could not save the practice attempt', error);
-      }
-    });
-    await historyWrites;
+    try {
+      await practiceHistory.add(attemptFromResult(reply.result, req));
+    } catch (error) {
+      console.warn('TextChecker: could not save the practice attempt', error);
+    }
   }
   return reply;
 }

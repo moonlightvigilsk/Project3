@@ -3,7 +3,8 @@ import { Check, CircleAlert, PenLine, X } from 'lucide-react';
 import type { UILanguage } from '@project3/core/types';
 import type { Translations } from '@/lib/i18n';
 import { formatDate } from '@/components/vocab';
-import { historyRules, parseHistory, PRACTICE_HISTORY_KEY, type PracticeAttempt } from '@project3/core/grammar';
+import { historyRules, PracticeHistoryStore, type PracticeAttempt } from '@project3/core/grammar';
+import { browserStore } from '@/lib/platform/browser-store';
 
 const FILTER_KEY = 'tc-practice-filter';
 
@@ -28,14 +29,12 @@ export function PopupPractice({ t, lang }: { t: Translations; lang: UILanguage }
   const [history, setHistory] = useState<PracticeAttempt[] | null>(null);
   const [filter, setFilter] = useState(readFilter);
 
+  const store = useMemo(() => new PracticeHistoryStore(browserStore('local')), []);
+
   useEffect(() => {
-    void browser.storage.local.get(PRACTICE_HISTORY_KEY).then((v) => setHistory(parseHistory(v[PRACTICE_HISTORY_KEY])));
-    const listener = (changes: Record<string, { newValue?: unknown }>, area: string) => {
-      if (area === 'local' && changes[PRACTICE_HISTORY_KEY]) setHistory(parseHistory(changes[PRACTICE_HISTORY_KEY].newValue));
-    };
-    browser.storage.onChanged.addListener(listener);
-    return () => browser.storage.onChanged.removeListener(listener);
-  }, []);
+    void store.list().then(setHistory);
+    return store.watch(setHistory);
+  }, [store]);
 
   const rules = useMemo(() => historyRules(history ?? []), [history]);
   // A filter on a structure no longer in the history shows everything.
@@ -53,7 +52,7 @@ export function PopupPractice({ t, lang }: { t: Translations; lang: UILanguage }
 
   async function clear() {
     if (!window.confirm(t.historyClearConfirm)) return;
-    await browser.storage.local.remove(PRACTICE_HISTORY_KEY);
+    await store.clear();
   }
 
   if (history === null) {

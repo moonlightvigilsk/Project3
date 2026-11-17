@@ -1,0 +1,13 @@
+{
+  "about": "Before US-05: personal dictionary as a string[] in storage.sync (duplicates, other case, decomposed accents, junk), nothing in storage.local but the grammar check cache.",
+  "now": 1763337600000,
+  "local": {
+    "cache": {
+      "k1": { "result": { "suggestions": [], "language": "fr" }, "timestamp": 1700000000000 }
+    }
+  },
+  "sync": {
+    "settings": { "uiLanguage": "vi", "checkMode": "manual", "enabled": true },
+    "dictionary": ["TextChecker", "côté", "Hanoï", "côté", "  ", 42, "COTÉ", "café", null]
+  }
+}

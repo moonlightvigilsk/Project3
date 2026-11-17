@@ -1,0 +1,56 @@
+{
+  "about": "Before US-05: ☆ word bookmarks mixed with grammar cards and resources in storage.local `bookmarks`, a dictionary word that is also a bookmark.",
+  "now": 1763337600000,
+  "local": {
+    "bookmarks": [
+      {
+        "id": "word:manger",
+        "kind": "word",
+        "title": "manger",
+        "subtitle": "verbe · /mɑ̃.ʒe/ · Mâcher et avaler un aliment.",
+        "url": "https://fr.wiktionary.org/wiki/manger",
+        "createdAt": 1760000000000
+      },
+      {
+        "id": "grammar:futur_proche",
+        "kind": "grammar",
+        "title": "Futur proche",
+        "subtitle": "aller (présent) + infinitif",
+        "url": "https://www.lawlessfrench.com/grammar/near-future/",
+        "card": {
+          "id": "futur_proche",
+          "title": "Futur proche",
+          "form": "aller (présent) + infinitif",
+          "patterns": ["Sujet + aller + infinitif"],
+          "uses": ["Hành động sắp xảy ra"],
+          "examples": ["Nous allons visiter Hanoi. (Chúng tôi sắp đi thăm Hà Nội.)"],
+          "source": { "title": "Near future", "url": "https://www.lawlessfrench.com/grammar/near-future/" }
+        },
+        "createdAt": 1760000100000
+      },
+      {
+        "id": "word:ami",
+        "kind": "word",
+        "title": "ami",
+        "subtitle": "nom · Personne avec qui l’on est lié d’amitié.",
+        "createdAt": 1760000200000
+      },
+      {
+        "id": "resource:https://www.lawlessfrench.com/grammar/near-future/",
+        "kind": "resource",
+        "title": "Near future",
+        "subtitle": "Futur proche",
+        "url": "https://www.lawlessfrench.com/grammar/near-future/",
+        "createdAt": 1760000300000
+      },
+      { "id": "word:hanoï", "kind": "word", "title": "Hanoï", "createdAt": 1760000400000 },
+      { "id": "word:", "kind": "word", "title": "  ", "createdAt": 1760000500000 },
+      { "id": "word:sans-date", "kind": "word", "title": "nom propre", "subtitle": "nom propre · Nom d’une personne." }
+    ],
+    "chatSessions": [{ "id": "s1", "context": null, "messages": [], "updatedAt": 1760000000000 }]
+  },
+  "sync": {
+    "settings": { "uiLanguage": "fr" },
+    "dictionary": ["ami", "TextChecker"]
+  }
+}

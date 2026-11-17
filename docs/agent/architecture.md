@@ -32,11 +32,11 @@ Tìm lại: `grep -rnE "export const [A-Z_]+ = '[A-Z_]+'" extension/src` (hằng
 | `NO_OFFSCREEN` | mã lỗi trả về (không phải message) | `src/lib/audio-messages.ts` |
 
 ## Storage (key là bất biến)
-Tìm lại: `grep -rnE "_KEY = '|KEY = '|PREFIX = '" extension/src packages/core/src`.
+Tìm lại: `grep -rnE "_KEY = '|KEY = '|PREFIX = '" extension/src packages/core/src`. Các key mà store của core ghi hoặc xoá được cố định trong `packages/core/src/__tests__/storage-keys.test.ts`; dữ liệu của các bản cũ được kiểm bằng `packages/core/src/vocabulary/__tests__/legacy-data.test.ts`.
 - `storage.local`:
   - `vocabulary` (`{ version: 2, index, importedLegacy, rev }`) + `vocab:<id>` mỗi từ một key (`id` = lemma chuẩn hóa NFC, chữ thường). Chỉ background ghi (`VocabularyStore` trong `packages/core/src/vocabulary/store.ts`, tuần tự theo lệnh, qua adapter `extension/src/lib/platform/browser-store.ts`); nơi khác đọc trực tiếp, ghi qua `VOCAB_COMMAND`.
-  - `bookmarks` (từ, thẻ ngữ pháp, tài liệu; `src/lib/bookmarks.ts`).
-  - `practiceHistory` (tối đa 500; định dạng và `PRACTICE_HISTORY_KEY` trong `packages/core/src/grammar/practice.ts`).
+  - `bookmarks` (thẻ ngữ pháp, tài liệu; từ cũ được chuyển sang sổ từ ở US-05; `packages/core/src/bookmarks/bookmarks.ts`, content script và side panel ghi trực tiếp qua adapter `browser-store.ts`).
+  - `practiceHistory` (tối đa 500; định dạng trong `packages/core/src/grammar/practice.ts`, `PracticeHistoryStore` trong `practice-history.ts`: background thêm, popup đọc và xoá).
   - `chatSessions` (`src/lib/chat/storage.ts`).
   - `lookupIndex` + `lookup:<từ>` (cache tra từ, LRU 500; `LookupCache` trong `packages/core/src/dictionary/cache.ts`, ghi từ background qua adapter `browser-store.ts`). `lookupCache` là key cũ, bị xoá ở lần dùng đầu.
   - `cache` (cache kiểm tra ngữ pháp, hết hạn sau 1 giờ; `src/lib/storage.ts`).

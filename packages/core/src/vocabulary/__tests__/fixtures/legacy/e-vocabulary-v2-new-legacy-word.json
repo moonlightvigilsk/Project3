@@ -1,0 +1,37 @@
+{
+  "about": "Version 2 while another computer, still on a version before US-05, added a word to the storage.sync dictionary: only that word is imported (rev + 1).",
+  "now": 1763337600000,
+  "local": {
+    "vocabulary": {
+      "version": 2,
+      "index": { "textchecker": 1760000000000 },
+      "importedLegacy": ["textchecker"],
+      "rev": 3
+    },
+    "vocab:textchecker": {
+      "id": "textchecker",
+      "word": "textchecker",
+      "lemma": "textchecker",
+      "pos": null,
+      "gender": null,
+      "ipa": null,
+      "definitions": [],
+      "note": "",
+      "contextSentence": null,
+      "sourceUrl": null,
+      "sourceTitle": null,
+      "status": "new",
+      "saved": false,
+      "ignoreSpelling": true,
+      "createdAt": 1760000000000,
+      "updatedAt": 1760000000000,
+      "reviewCount": 0,
+      "dueAt": 0,
+      "ease": 2.5,
+      "intervalDays": 0
+    }
+  },
+  "sync": {
+    "dictionary": ["textchecker", "Bonjour"]
+  }
+}

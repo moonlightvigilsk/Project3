@@ -1,0 +1,116 @@
+{
+  "generatedBy": "VocabularyStore of tag pre-us-20 (extension/src/lib/vocabulary/store.ts), before the move to core",
+  "firstLoad": {
+    "set": [
+      [
+        "vocab:manger",
+        "vocab:textchecker",
+        "vocab:maison",
+        "vocabulary"
+      ]
+    ],
+    "remove": []
+  },
+  "restart": {
+    "set": [],
+    "remove": []
+  },
+  "local": {
+    "vocabulary": {
+      "version": 2,
+      "index": {
+        "manger": 1761500000000,
+        "textchecker": 1760000000000,
+        "maison": 1760500000000
+      },
+      "importedLegacy": [
+        "textchecker"
+      ],
+      "rev": 1
+    },
+    "bookmarks": [
+      {
+        "id": "resource:https://www.lawlessfrench.com/",
+        "kind": "resource",
+        "title": "Lawless French",
+        "url": "https://www.lawlessfrench.com/",
+        "createdAt": 1760000300000
+      }
+    ],
+    "vocab:manger": {
+      "id": "manger",
+      "word": "mangeons",
+      "lemma": "manger",
+      "pos": "verbe",
+      "gender": null,
+      "ipa": "mɑ̃.ʒe",
+      "definitions": [
+        "Mâcher et avaler un aliment."
+      ],
+      "note": "nous mangeons à midi",
+      "contextSentence": "Nous mangeons au restaurant ce soir.",
+      "sourceUrl": "https://fr.wikipedia.org/wiki/Restaurant",
+      "sourceTitle": "Restaurant — Wikipédia",
+      "status": "learning",
+      "saved": true,
+      "ignoreSpelling": false,
+      "createdAt": 1761000000000,
+      "updatedAt": 1761500000000,
+      "reviewCount": 3,
+      "dueAt": 1762000000000,
+      "ease": 2.36,
+      "intervalDays": 6
+    },
+    "vocab:textchecker": {
+      "id": "textchecker",
+      "word": "textchecker",
+      "lemma": "textchecker",
+      "pos": null,
+      "gender": null,
+      "ipa": null,
+      "definitions": [],
+      "note": "",
+      "contextSentence": null,
+      "sourceUrl": null,
+      "sourceTitle": null,
+      "status": "new",
+      "saved": false,
+      "ignoreSpelling": true,
+      "createdAt": 1760000000000,
+      "updatedAt": 1760000000000,
+      "reviewCount": 0,
+      "dueAt": 0,
+      "ease": 2.5,
+      "intervalDays": 0
+    },
+    "vocab:maison": {
+      "id": "maison",
+      "word": "Maison",
+      "lemma": "Maison",
+      "pos": "nom",
+      "gender": "f",
+      "ipa": null,
+      "definitions": [
+        "Bâtiment d’habitation."
+      ],
+      "note": "",
+      "contextSentence": null,
+      "sourceUrl": null,
+      "sourceTitle": null,
+      "status": "known",
+      "saved": true,
+      "ignoreSpelling": false,
+      "createdAt": 1760500000000,
+      "updatedAt": 1760500000000,
+      "reviewCount": 0,
+      "dueAt": 0,
+      "ease": 2.5,
+      "intervalDays": 0
+    }
+  },
+  "sync": {
+    "dictionary": [
+      "textchecker"
+    ]
+  }
+}

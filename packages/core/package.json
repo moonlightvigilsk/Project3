@@ -6,6 +6,7 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./bookmarks": "./src/bookmarks/index.ts",
     "./chat": "./src/chat/index.ts",
     "./checker": "./src/checker/index.ts",
     "./dictionary": "./src/dictionary/index.ts",

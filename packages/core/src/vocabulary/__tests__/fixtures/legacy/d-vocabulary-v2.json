@@ -1,0 +1,82 @@
+{
+  "about": "Current layout (version 2): meta record + one `vocab:<id>` key per word, with the other storage keys of the extension. Loading must not write anything.",
+  "now": 1763337600000,
+  "local": {
+    "vocabulary": {
+      "version": 2,
+      "index": { "manger": 1761500000000, "textchecker": 1760000000000 },
+      "importedLegacy": ["textchecker"],
+      "rev": 7
+    },
+    "vocab:manger": {
+      "id": "manger",
+      "word": "mangeons",
+      "lemma": "manger",
+      "pos": "verbe",
+      "gender": null,
+      "ipa": "mɑ̃.ʒe",
+      "definitions": ["Mâcher et avaler un aliment."],
+      "note": "",
+      "contextSentence": "Nous mangeons au restaurant ce soir.",
+      "sourceUrl": "https://fr.wikipedia.org/wiki/Restaurant",
+      "sourceTitle": "Restaurant — Wikipédia",
+      "status": "learning",
+      "saved": true,
+      "ignoreSpelling": false,
+      "createdAt": 1761000000000,
+      "updatedAt": 1761500000000,
+      "reviewCount": 3,
+      "dueAt": 1762000000000,
+      "ease": 2.36,
+      "intervalDays": 6
+    },
+    "vocab:textchecker": {
+      "id": "textchecker",
+      "word": "textchecker",
+      "lemma": "textchecker",
+      "pos": null,
+      "gender": null,
+      "ipa": null,
+      "definitions": [],
+      "note": "",
+      "contextSentence": null,
+      "sourceUrl": null,
+      "sourceTitle": null,
+      "status": "new",
+      "saved": false,
+      "ignoreSpelling": true,
+      "createdAt": 1760000000000,
+      "updatedAt": 1760000000000,
+      "reviewCount": 0,
+      "dueAt": 0,
+      "ease": 2.5,
+      "intervalDays": 0
+    },
+    "bookmarks": [
+      { "id": "grammar:negation", "kind": "grammar", "title": "Négation", "subtitle": "ne … pas", "createdAt": 1762000000000 }
+    ],
+    "practiceHistory": [
+      {
+        "id": "m1-abc123",
+        "createdAt": 1762100000000,
+        "ruleId": "futur_proche",
+        "ruleName": "Futur proche",
+        "sentence": "Je vais partir demain.",
+        "isCorrect": true,
+        "usesConstruct": true,
+        "corrected": null,
+        "comment": "",
+        "errors": [],
+        "aiFeedback": false,
+        "sourceUrl": null,
+        "sourceTitle": null
+      }
+    ],
+    "lookupIndex": { "manger": 1762200000000 },
+    "lookup:manger": { "at": 1762200000000, "response": { "status": "ok" } }
+  },
+  "sync": {
+    "settings": { "uiLanguage": "en" },
+    "dictionary": ["textchecker"]
+  }
+}

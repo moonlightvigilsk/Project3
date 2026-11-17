@@ -28,7 +28,8 @@ import {
 import { clearGrammarHighlight, highlightGrammar, spanRanges } from '@/lib/grammar/page-highlight';
 import { spansOf, ruleToGrammarCard, type GrammarRuleDetail, type GrammarRuleReply } from '@project3/core/grammar';
 import { createRuleCard, ensureRuleStyles, renderRuleLoading, renderRuleReply, setRuleStar } from '@/lib/grammar/rule-ui';
-import { bookmarkId, isBookmarked, toggleBookmark } from '@/lib/bookmarks';
+import { bookmarkId, isBookmarked, toggleBookmark } from '@project3/core/bookmarks';
+import { browserStore } from '@/lib/platform/browser-store';
 import { isExtensionContextInvalidated } from '@/lib/extension-context';
 import { ENABLE_AI } from '@/lib/config';
 import { ensurePracticeStyles, showPractice } from '@/lib/grammar/practice-ui';
@@ -93,6 +94,8 @@ const KEYBOARD_DELAY = 300;
 /** A scroll this soon after wheel/touch/scroll-key input is treated as the user's own. */
 const USER_SCROLL_WINDOW = 1000;
 const SCROLL_KEYS = new Set(['PageUp', 'PageDown', 'Home', 'End', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+/** Grammar cards are starred from the content script directly (storage.local). */
+const bookmarkStore = browserStore('local');
 
 /**
  * US-01: shows a lookup button (or opens the lookup card directly, depending on
@@ -354,7 +357,7 @@ export class SelectionLookupController {
     if (this.cardAnchor) positionLookupCard(card, this.cardAnchor);
     if (keepFocus && !containsFocus(card)) card.focus({ preventScroll: true });
     if (reply.status === 'ok') {
-      const saved = await isBookmarked(bookmarkId('grammar', reply.rule.id)).catch(() => false);
+      const saved = await isBookmarked(bookmarkStore, bookmarkId('grammar', reply.rule.id)).catch(() => false);
       if (this.card === card) setRuleStar(card, saved, this.t());
     }
   }
@@ -386,7 +389,7 @@ export class SelectionLookupController {
     const lang = this.opts.getSettings().uiLanguage || 'vi';
     const grammarCard = ruleToGrammarCard(rule, lang);
     try {
-      const saved = await toggleBookmark({
+      const saved = await toggleBookmark(bookmarkStore, {
         id: bookmarkId('grammar', grammarCard.id),
         kind: 'grammar',
         title: grammarCard.title,

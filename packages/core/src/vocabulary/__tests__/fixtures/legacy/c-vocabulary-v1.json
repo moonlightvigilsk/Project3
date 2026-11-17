@@ -1,0 +1,74 @@
+{
+  "about": "US-05 version 1: the whole notebook in one `vocabulary` key ({ version: 1, entries }), with an entry from before US-10 (no review fields) and malformed entries.",
+  "now": 1763337600000,
+  "local": {
+    "vocabulary": {
+      "version": 1,
+      "entries": {
+        "manger": {
+          "id": "manger",
+          "word": "mangeons",
+          "lemma": "manger",
+          "pos": "verbe",
+          "gender": null,
+          "ipa": "mɑ̃.ʒe",
+          "definitions": ["Mâcher et avaler un aliment."],
+          "note": "nous mangeons à midi",
+          "contextSentence": "Nous mangeons au restaurant ce soir.",
+          "sourceUrl": "https://fr.wikipedia.org/wiki/Restaurant",
+          "sourceTitle": "Restaurant — Wikipédia",
+          "status": "learning",
+          "saved": true,
+          "ignoreSpelling": false,
+          "createdAt": 1761000000000,
+          "updatedAt": 1761500000000,
+          "reviewCount": 3,
+          "dueAt": 1762000000000,
+          "ease": 2.36,
+          "intervalDays": 6
+        },
+        "textchecker": {
+          "id": "textchecker",
+          "word": "textchecker",
+          "lemma": "textchecker",
+          "pos": null,
+          "gender": null,
+          "ipa": null,
+          "definitions": [],
+          "note": "",
+          "contextSentence": null,
+          "sourceUrl": null,
+          "sourceTitle": null,
+          "status": "new",
+          "saved": false,
+          "ignoreSpelling": true,
+          "createdAt": 1760000000000,
+          "updatedAt": 1760000000000
+        },
+        "maison": {
+          "word": "Maison",
+          "pos": "nom",
+          "gender": "f",
+          "definitions": ["Bâtiment d’habitation.", 7],
+          "status": "known",
+          "saved": true,
+          "createdAt": 1760500000000
+        },
+        "vide": { "word": "" },
+        "nombre": 5
+      }
+    },
+    "bookmarks": [
+      {
+        "id": "resource:https://www.lawlessfrench.com/",
+        "kind": "resource",
+        "title": "Lawless French",
+        "url": "https://www.lawlessfrench.com/",
+        "createdAt": 1760000300000
+      }
+    ]
+  },
+  "sync": {
+    "dictionary": ["textchecker"]
+  }
+}

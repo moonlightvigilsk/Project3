@@ -1,5 +1,6 @@
 import type { VocabEntry } from '../types';
 import { readKey, type Clock, type KeyValueStore } from '../ports';
+import { BOOKMARKS_KEY } from '../bookmarks';
 import {
   clearFlag,
   emptyMeta,
@@ -37,7 +38,6 @@ export interface VocabularyStorage {
   legacy: KeyValueStore;
 }
 
-const BOOKMARKS_KEY = 'bookmarks';
 /** Old personal dictionary (string[]) in storage.sync, kept as a backup (US-05). */
 export const LEGACY_DICTIONARY_KEY = 'dictionary';
 

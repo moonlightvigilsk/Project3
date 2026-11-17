@@ -1,0 +1,209 @@
+{
+  "generatedBy": "VocabularyStore of tag pre-us-20 (extension/src/lib/vocabulary/store.ts), before the move to core",
+  "firstLoad": {
+    "set": [
+      [
+        "bookmarks"
+      ],
+      [
+        "vocab:manger",
+        "vocab:ami",
+        "vocab:hanoï",
+        "vocab:nom propre",
+        "vocab:textchecker",
+        "vocabulary"
+      ]
+    ],
+    "remove": []
+  },
+  "restart": {
+    "set": [],
+    "remove": []
+  },
+  "local": {
+    "bookmarks": [
+      {
+        "id": "grammar:futur_proche",
+        "kind": "grammar",
+        "title": "Futur proche",
+        "subtitle": "aller (présent) + infinitif",
+        "url": "https://www.lawlessfrench.com/grammar/near-future/",
+        "card": {
+          "id": "futur_proche",
+          "title": "Futur proche",
+          "form": "aller (présent) + infinitif",
+          "patterns": [
+            "Sujet + aller + infinitif"
+          ],
+          "uses": [
+            "Hành động sắp xảy ra"
+          ],
+          "examples": [
+            "Nous allons visiter Hanoi. (Chúng tôi sắp đi thăm Hà Nội.)"
+          ],
+          "source": {
+            "title": "Near future",
+            "url": "https://www.lawlessfrench.com/grammar/near-future/"
+          }
+        },
+        "createdAt": 1760000100000
+      },
+      {
+        "id": "resource:https://www.lawlessfrench.com/grammar/near-future/",
+        "kind": "resource",
+        "title": "Near future",
+        "subtitle": "Futur proche",
+        "url": "https://www.lawlessfrench.com/grammar/near-future/",
+        "createdAt": 1760000300000
+      }
+    ],
+    "chatSessions": [
+      {
+        "id": "s1",
+        "context": null,
+        "messages": [],
+        "updatedAt": 1760000000000
+      }
+    ],
+    "vocab:manger": {
+      "id": "manger",
+      "word": "manger",
+      "lemma": "manger",
+      "pos": "verbe",
+      "gender": null,
+      "ipa": "mɑ̃.ʒe",
+      "definitions": [
+        "Mâcher et avaler un aliment."
+      ],
+      "note": "",
+      "contextSentence": null,
+      "sourceUrl": null,
+      "sourceTitle": null,
+      "status": "new",
+      "saved": true,
+      "ignoreSpelling": false,
+      "createdAt": 1760000000000,
+      "updatedAt": 1760000000000,
+      "reviewCount": 0,
+      "dueAt": 0,
+      "ease": 2.5,
+      "intervalDays": 0
+    },
+    "vocab:ami": {
+      "id": "ami",
+      "word": "ami",
+      "lemma": "ami",
+      "pos": "nom",
+      "gender": null,
+      "ipa": null,
+      "definitions": [
+        "Personne avec qui l’on est lié d’amitié."
+      ],
+      "note": "",
+      "contextSentence": null,
+      "sourceUrl": null,
+      "sourceTitle": null,
+      "status": "new",
+      "saved": true,
+      "ignoreSpelling": true,
+      "createdAt": 1760000200000,
+      "updatedAt": 1763337600000,
+      "reviewCount": 0,
+      "dueAt": 0,
+      "ease": 2.5,
+      "intervalDays": 0
+    },
+    "vocab:hanoï": {
+      "id": "hanoï",
+      "word": "Hanoï",
+      "lemma": "Hanoï",
+      "pos": null,
+      "gender": null,
+      "ipa": null,
+      "definitions": [],
+      "note": "",
+      "contextSentence": null,
+      "sourceUrl": null,
+      "sourceTitle": null,
+      "status": "new",
+      "saved": true,
+      "ignoreSpelling": false,
+      "createdAt": 1760000400000,
+      "updatedAt": 1760000400000,
+      "reviewCount": 0,
+      "dueAt": 0,
+      "ease": 2.5,
+      "intervalDays": 0
+    },
+    "vocab:nom propre": {
+      "id": "nom propre",
+      "word": "nom propre",
+      "lemma": "nom propre",
+      "pos": "nom propre",
+      "gender": null,
+      "ipa": null,
+      "definitions": [
+        "Nom d’une personne."
+      ],
+      "note": "",
+      "contextSentence": null,
+      "sourceUrl": null,
+      "sourceTitle": null,
+      "status": "new",
+      "saved": true,
+      "ignoreSpelling": false,
+      "createdAt": 1763337600000,
+      "updatedAt": 1763337600000,
+      "reviewCount": 0,
+      "dueAt": 0,
+      "ease": 2.5,
+      "intervalDays": 0
+    },
+    "vocab:textchecker": {
+      "id": "textchecker",
+      "word": "TextChecker",
+      "lemma": "TextChecker",
+      "pos": null,
+      "gender": null,
+      "ipa": null,
+      "definitions": [],
+      "note": "",
+      "contextSentence": null,
+      "sourceUrl": null,
+      "sourceTitle": null,
+      "status": "new",
+      "saved": false,
+      "ignoreSpelling": true,
+      "createdAt": 1763337600000,
+      "updatedAt": 1763337600000,
+      "reviewCount": 0,
+      "dueAt": 0,
+      "ease": 2.5,
+      "intervalDays": 0
+    },
+    "vocabulary": {
+      "version": 2,
+      "index": {
+        "manger": 1760000000000,
+        "ami": 1763337600000,
+        "hanoï": 1760000400000,
+        "nom propre": 1763337600000,
+        "textchecker": 1763337600000
+      },
+      "importedLegacy": [
+        "ami",
+        "textchecker"
+      ],
+      "rev": 1
+    }
+  },
+  "sync": {
+    "settings": {
+      "uiLanguage": "fr"
+    },
+    "dictionary": [
+      "ami",
+      "TextChecker"
+    ]
+  }
+}

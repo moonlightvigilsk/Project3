@@ -1,0 +1,177 @@
+{
+  "generatedBy": "VocabularyStore of tag pre-us-20 (extension/src/lib/vocabulary/store.ts), before the move to core",
+  "firstLoad": {
+    "set": [
+      [
+        "vocab:textchecker",
+        "vocab:côté",
+        "vocab:hanoï",
+        "vocab:coté",
+        "vocab:café",
+        "vocabulary"
+      ]
+    ],
+    "remove": []
+  },
+  "restart": {
+    "set": [],
+    "remove": []
+  },
+  "local": {
+    "cache": {
+      "k1": {
+        "result": {
+          "suggestions": [],
+          "language": "fr"
+        },
+        "timestamp": 1700000000000
+      }
+    },
+    "vocab:textchecker": {
+      "id": "textchecker",
+      "word": "TextChecker",
+      "lemma": "TextChecker",
+      "pos": null,
+      "gender": null,
+      "ipa": null,
+      "definitions": [],
+      "note": "",
+      "contextSentence": null,
+      "sourceUrl": null,
+      "sourceTitle": null,
+      "status": "new",
+      "saved": false,
+      "ignoreSpelling": true,
+      "createdAt": 1763337600000,
+      "updatedAt": 1763337600000,
+      "reviewCount": 0,
+      "dueAt": 0,
+      "ease": 2.5,
+      "intervalDays": 0
+    },
+    "vocab:côté": {
+      "id": "côté",
+      "word": "côté",
+      "lemma": "côté",
+      "pos": null,
+      "gender": null,
+      "ipa": null,
+      "definitions": [],
+      "note": "",
+      "contextSentence": null,
+      "sourceUrl": null,
+      "sourceTitle": null,
+      "status": "new",
+      "saved": false,
+      "ignoreSpelling": true,
+      "createdAt": 1763337600000,
+      "updatedAt": 1763337600000,
+      "reviewCount": 0,
+      "dueAt": 0,
+      "ease": 2.5,
+      "intervalDays": 0
+    },
+    "vocab:hanoï": {
+      "id": "hanoï",
+      "word": "Hanoï",
+      "lemma": "Hanoï",
+      "pos": null,
+      "gender": null,
+      "ipa": null,
+      "definitions": [],
+      "note": "",
+      "contextSentence": null,
+      "sourceUrl": null,
+      "sourceTitle": null,
+      "status": "new",
+      "saved": false,
+      "ignoreSpelling": true,
+      "createdAt": 1763337600000,
+      "updatedAt": 1763337600000,
+      "reviewCount": 0,
+      "dueAt": 0,
+      "ease": 2.5,
+      "intervalDays": 0
+    },
+    "vocab:coté": {
+      "id": "coté",
+      "word": "COTÉ",
+      "lemma": "COTÉ",
+      "pos": null,
+      "gender": null,
+      "ipa": null,
+      "definitions": [],
+      "note": "",
+      "contextSentence": null,
+      "sourceUrl": null,
+      "sourceTitle": null,
+      "status": "new",
+      "saved": false,
+      "ignoreSpelling": true,
+      "createdAt": 1763337600000,
+      "updatedAt": 1763337600000,
+      "reviewCount": 0,
+      "dueAt": 0,
+      "ease": 2.5,
+      "intervalDays": 0
+    },
+    "vocab:café": {
+      "id": "café",
+      "word": "café",
+      "lemma": "café",
+      "pos": null,
+      "gender": null,
+      "ipa": null,
+      "definitions": [],
+      "note": "",
+      "contextSentence": null,
+      "sourceUrl": null,
+      "sourceTitle": null,
+      "status": "new",
+      "saved": false,
+      "ignoreSpelling": true,
+      "createdAt": 1763337600000,
+      "updatedAt": 1763337600000,
+      "reviewCount": 0,
+      "dueAt": 0,
+      "ease": 2.5,
+      "intervalDays": 0
+    },
+    "vocabulary": {
+      "version": 2,
+      "index": {
+        "textchecker": 1763337600000,
+        "côté": 1763337600000,
+        "hanoï": 1763337600000,
+        "coté": 1763337600000,
+        "café": 1763337600000
+      },
+      "importedLegacy": [
+        "textchecker",
+        "côté",
+        "hanoï",
+        "coté",
+        "café"
+      ],
+      "rev": 1
+    }
+  },
+  "sync": {
+    "settings": {
+      "uiLanguage": "vi",
+      "checkMode": "manual",
+      "enabled": true
+    },
+    "dictionary": [
+      "TextChecker",
+      "côté",
+      "Hanoï",
+      "côté",
+      "  ",
+      42,
+      "COTÉ",
+      "café",
+      null
+    ]
+  }
+}
