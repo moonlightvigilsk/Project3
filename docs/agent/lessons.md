@@ -16,3 +16,4 @@
 - `git mv` rồi sửa nhiều trong cùng commit: nếu file mới giống file cũ dưới 50%, git không coi là đổi tên và `git log --follow` mất lịch sử. Kiểm bằng `git show -M --summary HEAD`; giữ phần sửa tối thiểu (US-20: `bookmarks.ts` 41% → 52%).
 - Dữ liệu đã lưu: sinh kết quả mong đợi từ code *trước* thay đổi (tag `pre-…`, bundle bằng esbuild) chứ không từ code mới, nếu không test chỉ so code mới với chính nó.
 - Zip mã nguồn Firefox phải có `extension/.gitignore`: WXT bỏ file ẩn, và thiếu nó thì Tailwind quét `.output/` (background.js build trước CSS) nên CSS build lại khác bản phát hành. Kiểm bằng cách giải nén vào thư mục trống, `npm ci`, build, so sha256 từng file.
+- Vitest của `frontend/` lỗi "Cannot read properties of undefined (reading 'config')" khi thư mục hiện tại có chữ ổ đĩa viết thường (`c:\…`, mặc định của VS Code). `verify.mjs` tự viết hoa; chạy tay thì `cd C:\…` trước.

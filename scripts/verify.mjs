@@ -13,7 +13,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Đường dẫn bên dưới tính từ gốc repo, dù lệnh được gọi từ thư mục nào.
-process.chdir(fileURLToPath(new URL('..', import.meta.url)));
+// Chữ ổ đĩa viết hoa: chạy với thư mục hiện tại dạng `c:\…` (VS Code, Git Bash) thì vitest của
+// frontend lỗi "Cannot read properties of undefined (reading 'config')"; với `C:\…` thì chạy bình thường.
+process.chdir(fileURLToPath(new URL('..', import.meta.url)).replace(/^[a-z]:/, (d) => d.toUpperCase()));
 
 const args = process.argv.slice(2);
 const has = (n) => args.includes(`--${n}`);
