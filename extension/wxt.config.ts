@@ -8,9 +8,12 @@ export default defineConfig({
   // root package.json, package-lock.json and README.md. Every other root folder and file is left
   // out (including untracked ones). WXT already drops hidden folders, node_modules and tests.
   // No pattern may start with "!": WXT reads it as a negation that would override its defaults.
+  // extension/.gitignore is added back (WXT drops hidden files): Tailwind skips the paths it
+  // ignores, and without it the reviewer's build scans .output/ (background.js is built before
+  // the CSS) and produces a different stylesheet.
   zip: {
     sourcesRoot: '..',
-    includeSources: ['package.json', 'package-lock.json', 'README.md'],
+    includeSources: ['package.json', 'package-lock.json', 'README.md', 'extension/.gitignore'],
     excludeSources: ['@(!(extension|packages))/**', '*'],
   },
   manifest: ({ browser }) => ({

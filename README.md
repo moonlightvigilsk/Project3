@@ -21,7 +21,7 @@ Lộ trình chi tiết và trạng thái từng user story: [docs/user-stories.m
 
 ## Yêu cầu
 
-- Node.js 20+
+- Node.js 22.12+ hoặc 24 (vitest 5 cần `^22.12 || ^24 || >=26`, không chạy trên Node 20)
 - Python 3.11 – 3.14 và [uv](https://docs.astral.sh/uv/getting-started/installation/)
 - Chrome, Edge, Brave hoặc Firefox
 
