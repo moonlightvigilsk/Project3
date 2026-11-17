@@ -29,7 +29,7 @@ Tách AC thành các mục nhỏ, mỗi mục kiểm tra được độc lập. 
 
 - TypeScript strict, không có `any` thừa, không `@ts-ignore` mới.
 - Bất biến trong `AGENTS.md` không bị chạm ngoài phạm vi US: key storage và cấu trúc dữ liệu lưu (đổi thì phải có migration, xem skill `storage-migration`), tên message, quyền và phím tắt trong manifest, đường dẫn và tên trường API `/api/...`, `ENABLE_AI`.
-- Giao diện theo Figma (US-15): dùng token màu trong `extension/src/styles.css` và biến `--tc-*` trong `src/lib/theme.ts`, không mã màu cứng, màu mới có bản tối. Không gamification.
+- Giao diện theo Figma (US-15): dùng token màu trong `packages/theme/theme.css` (extension và desktop dùng chung) và biến `--tc-*` trong `src/lib/theme.ts`, không mã màu cứng, màu mới có bản tối. Không gamification.
 - Bàn phím: Tab/Shift+Tab chạy vòng trong thẻ, Esc đóng và trả focus về chỗ cũ, Enter chọn, nút chỉ có icon có `aria-label`.
 - i18n đủ 3 ngôn ngữ VI/EN/FR trong `extension/src/lib/i18n.ts`: mọi chuỗi hiển thị mới đều có key, và key có ở cả 3 ngôn ngữ.
 - Setting mới: có trong kiểu `Settings` (`extension/src/types/index.ts`), có giá trị mặc định, đọc được setting cũ chưa có trường mới, có UI trong options nếu AC yêu cầu.

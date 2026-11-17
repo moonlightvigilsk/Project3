@@ -1,0 +1,41 @@
+import type { UILanguage } from '@project3/core/types';
+import { readKey, type KeyValueStore } from '@project3/core/ports';
+
+/** "system" leaves the choice to Windows (prefers-color-scheme), like the extension (US-15). */
+export type ThemePreference = 'system' | 'light' | 'dark';
+
+/** Desktop settings (US-21). New fields need a default here so older saved settings still load. */
+export interface DesktopSettings {
+  uiLanguage: UILanguage;
+  theme: ThemePreference;
+}
+
+/** Key in the desktop store (local.json). The extension's settings live in its own storage. */
+export const SETTINGS_KEY = 'settings';
+
+export const DEFAULT_SETTINGS: DesktopSettings = { uiLanguage: 'vi', theme: 'system' };
+
+const LANGUAGES: readonly UILanguage[] = ['vi', 'en', 'fr'];
+const THEMES: readonly ThemePreference[] = ['system', 'light', 'dark'];
+
+/** Saved settings with defaults for missing or unknown values. */
+export function parseSettings(stored: unknown): DesktopSettings {
+  const s = (stored && typeof stored === 'object' ? stored : {}) as Partial<Record<keyof DesktopSettings, unknown>>;
+  return {
+    uiLanguage: LANGUAGES.includes(s.uiLanguage as UILanguage) ? (s.uiLanguage as UILanguage) : DEFAULT_SETTINGS.uiLanguage,
+    theme: THEMES.includes(s.theme as ThemePreference) ? (s.theme as ThemePreference) : DEFAULT_SETTINGS.theme,
+  };
+}
+
+export async function loadSettings(store: KeyValueStore): Promise<DesktopSettings> {
+  return parseSettings(await readKey(store, SETTINGS_KEY));
+}
+
+/** Saves a change and returns the new settings. Fields this version does not know are kept. */
+export async function saveSettings(store: KeyValueStore, patch: Partial<DesktopSettings>): Promise<DesktopSettings> {
+  const stored = await readKey(store, SETTINGS_KEY);
+  const base = stored && typeof stored === 'object' ? (stored as Record<string, unknown>) : {};
+  const next = parseSettings({ ...base, ...patch });
+  await store.set({ [SETTINGS_KEY]: { ...base, ...next } });
+  return next;
+}

@@ -41,6 +41,7 @@
   },
   "dependencies": {
     "@project3/core": "*",
+    "@project3/theme": "*",
     "@ai-sdk/anthropic": "^3.0.2",
     "@ai-sdk/google": "^3.0.2",
     "@ai-sdk/openai": "^3.0.2",

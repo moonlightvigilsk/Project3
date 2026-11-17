@@ -37,7 +37,7 @@ Bản đồ chi tiết (message, storage key, API): `docs/agent/architecture.md`
 ## Quy ước theo thư mục
 **Extension**
 - Logic đặt trong `src/lib/<module>/`, không nhồi vào `src/entrypoints/content.ts` hay `background.ts`.
-- Màu: chỉ dùng token trong `src/styles.css` (tên cũ `parchment-*`, `ink-*` vẫn giữ nhưng giá trị đã đổi) và biến `--tc-*` trong `src/lib/theme.ts` cho phần chèn vào trang. Không mã màu cứng; màu mới phải có bản tối.
+- Màu: chỉ dùng token trong `packages/theme/theme.css` (dùng chung với desktop; tên cũ `parchment-*`, `ink-*` vẫn giữ nhưng giá trị đã đổi) và biến `--tc-*` trong `src/lib/theme.ts` cho phần chèn vào trang. Không mã màu cứng; màu mới phải có bản tối.
 - Setting mới: thêm vào kiểu `Settings` (`src/types/index.ts`) kèm giá trị mặc định, đọc được dữ liệu cũ chưa có trường đó.
 - Permission mới khai báo trong `wxt.config.ts`. Không thêm thư viện nặng.
 

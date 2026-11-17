@@ -14,7 +14,7 @@ description: Dùng khi thêm hoặc sửa tính năng của extension WXT (messa
 - Bàn phím: Tab/Shift+Tab chạy vòng trong thẻ, Esc đóng và trả focus về chỗ cũ, nút chỉ có icon phải có `aria-label`. Phím gõ trong ô nhập không được lọt ra phím tắt của trang.
 
 **i18n và giao diện**
-- Mọi chuỗi mới thêm đủ VI/EN/FR trong `src/lib/i18n.ts`. Chỉ dùng token màu trong `src/styles.css`. Không gamification.
+- Mọi chuỗi mới thêm đủ VI/EN/FR trong `src/lib/i18n.ts`. Chỉ dùng token màu trong `packages/theme/theme.css`. Không gamification.
 
 **Quyền và quyền riêng tư**
 - Không thêm permission nếu chưa thật sự cần; mỗi quyền mới phải có lý do trong `extension/store/listing.md`. Dữ liệu mới gửi ra ngoài thì cập nhật `extension/PRIVACY.md`.

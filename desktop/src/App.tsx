@@ -1,8 +1,139 @@
-// Skeleton window (US-21, slice 1). The tabs come in the next slices.
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { AppContext, useApp, type AppServices, type AppState } from './app-context';
+import { strings, type Strings } from './i18n';
+import { openTauriStore } from './platform/tauri-store';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, type DesktopSettings } from './settings';
+import { applyTheme } from './theme';
+import { SettingsTab } from './tabs/SettingsTab';
+
+/** Main window (US-21): four sections as tabs. Ctrl+1…4 or the arrow keys switch between them. */
+const TABS = ['check', 'lookup', 'vocabulary', 'settings'] as const;
+type TabId = (typeof TABS)[number];
+
+const TAB_LABEL: Record<TabId, (t: Strings) => string> = {
+  check: (t) => t.tabCheck,
+  lookup: (t) => t.tabLookup,
+  vocabulary: (t) => t.tabVocabulary,
+  settings: (t) => t.tabSettings,
+};
+
+async function openServices(): Promise<{ services: AppServices; settings: DesktopSettings }> {
+  const local = await openTauriStore('local.json');
+  return { services: { local }, settings: await loadSettings(local) };
+}
+
 export function App() {
+  const [loaded, setLoaded] = useState<{ services: AppServices; settings: DesktopSettings } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    openServices().then(setLoaded, (e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+  }, []);
+
+  const settings = loaded?.settings ?? DEFAULT_SETTINGS;
+  useEffect(() => {
+    applyTheme(settings.theme);
+    document.documentElement.lang = settings.uiLanguage;
+  }, [settings.theme, settings.uiLanguage]);
+
+  const updateSettings = useCallback(
+    async (patch: Partial<DesktopSettings>) => {
+      if (!loaded) return;
+      const next = await saveSettings(loaded.services.local, patch);
+      setLoaded((prev) => (prev ? { ...prev, settings: next } : prev));
+    },
+    [loaded]
+  );
+
+  const state = useMemo<AppState | null>(
+    () => (loaded ? { services: loaded.services, settings, t: strings(settings.uiLanguage), updateSettings } : null),
+    [loaded, settings, updateSettings]
+  );
+
+  const t = strings(settings.uiLanguage);
+  if (error) return <p className="p-8 text-sm text-ink-700">{t.loadFailed(error)}</p>;
+  if (!state) return <p className="p-8 text-sm text-ink-500">{t.loading}</p>;
   return (
-    <main>
-      <h1>TextChecker</h1>
-    </main>
+    <AppContext.Provider value={state}>
+      <Shell />
+    </AppContext.Provider>
+  );
+}
+
+function Shell() {
+  const { t } = useApp();
+  const [active, setActive] = useState<TabId>('check');
+  const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
+
+  const select = useCallback((id: TabId, focus = false) => {
+    setActive(id);
+    if (focus) tabRefs.current[id]?.focus();
+  }, []);
+
+  // Ctrl+1…4 from anywhere in the window.
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (!e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return;
+      const index = Number(e.key) - 1;
+      if (Number.isInteger(index) && index >= 0 && index < TABS.length) {
+        e.preventDefault();
+        select(TABS[index], true);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [select]);
+
+  // Arrow keys, Home and End inside the tab list (WAI-ARIA tabs pattern).
+  const onTabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const i = TABS.indexOf(active);
+    const next =
+      e.key === 'ArrowRight' ? (i + 1) % TABS.length
+      : e.key === 'ArrowLeft' ? (i - 1 + TABS.length) % TABS.length
+      : e.key === 'Home' ? 0
+      : e.key === 'End' ? TABS.length - 1
+      : -1;
+    if (next < 0) return;
+    e.preventDefault();
+    select(TABS[next], true);
+  };
+
+  return (
+    <div className="min-h-screen bg-parchment-100 text-ink-900 font-sans flex flex-col">
+      <header className="flex items-center gap-6 border-b border-stone-border bg-parchment-50 px-6 py-3">
+        <h1 className="font-serif text-lg font-bold tracking-tight">{t.appName}</h1>
+        <nav role="tablist" aria-label={t.tabsLabel} className="flex gap-1">
+          {TABS.map((id) => (
+            <button
+              key={id}
+              ref={(el) => {
+                tabRefs.current[id] = el;
+              }}
+              id={`tab-${id}`}
+              role="tab"
+              type="button"
+              aria-selected={active === id}
+              aria-controls={`panel-${id}`}
+              tabIndex={active === id ? 0 : -1}
+              onClick={() => select(id)}
+              onKeyDown={onTabKey}
+              className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                active === id ? 'bg-ink-900 text-parchment-50' : 'text-ink-600 hover:bg-parchment-200 hover:text-ink-900'
+              }`}
+            >
+              {TAB_LABEL[id](t)}
+            </button>
+          ))}
+        </nav>
+      </header>
+      <main className="flex-1 overflow-auto">
+        {TABS.map((id) => (
+          // Panels stay mounted so a tab keeps its state (text being checked, search…).
+          <section key={id} id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} hidden={active !== id} className="mx-auto max-w-4xl px-6 py-8">
+            {id === 'settings' && <SettingsTab />}
+          </section>
+        ))}
+      </main>
+    </div>
   );
 }

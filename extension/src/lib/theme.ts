@@ -1,8 +1,8 @@
 /**
  * Light / dark theme (US-15).
  *
- * Extension pages (popup, options, side panel) get `data-theme` on <html>; `src/styles.css`
- * swaps the colour tokens for it. The overlay on web pages (lookup card, grammar popover…)
+ * Extension pages (popup, options, side panel) get `data-theme` on <html>; `packages/theme/theme.css`
+ * (imported by `src/styles.css`) swaps the colour tokens for it. The overlay on web pages (lookup card, grammar popover…)
  * lives in a shadow root: its host gets the same attribute and `OVERLAY_THEME_CSS` defines
  * the `--tc-*` variables used by the overlay styles.
  *
