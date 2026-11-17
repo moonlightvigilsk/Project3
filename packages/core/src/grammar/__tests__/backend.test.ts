@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createMemoryStore, type KeyValueStore } from '@project3/core/ports';
+import { createMemoryStore, type HttpFetch, type KeyValueStore } from '../../ports';
 import {
   AnalysisCache,
   analyzeWithBackend,
@@ -10,7 +10,6 @@ import {
   normalizeSentence,
   parseRules,
   RuleCatalog,
-  type FetchFn,
 } from '../backend';
 import { sentenceSegments, spansOf } from '../segments';
 import type { GrammarAnalysis } from '../types';
@@ -107,7 +106,7 @@ describe('buildAnalysis', () => {
 describe('analyzeWithBackend', () => {
   it('posts the sentence and returns the analysis', async () => {
     const calls: { url: string; init?: RequestInit }[] = [];
-    const fetchFn: FetchFn = async (url, init) => {
+    const fetchFn: HttpFetch = async (url, init) => {
       calls.push({ url, init });
       return url.endsWith('/rules') ? json([{ id: 'negation', name: 'Négation', level: 'A1' }]) : json(RAW);
     };
@@ -122,13 +121,13 @@ describe('analyzeWithBackend', () => {
   });
 
   it('still answers when the rule list fails', async () => {
-    const fetchFn: FetchFn = async (url) => (url.endsWith('/rules') ? json({ detail: 'x' }, 500) : json(RAW));
+    const fetchFn: HttpFetch = async (url) => (url.endsWith('/rules') ? json({ detail: 'x' }, 500) : json(RAW));
     const reply = await analyzeWithBackend('http://b', SENTENCE, fetchFn, new RuleCatalog(fetchFn));
     expect(reply.status).toBe('ok');
   });
 
   it('reports a backend that is not running', async () => {
-    const fetchFn: FetchFn = async () => {
+    const fetchFn: HttpFetch = async () => {
       throw new TypeError('Failed to fetch');
     };
     expect(await analyzeWithBackend('http://127.0.0.1:8000', SENTENCE, fetchFn)).toEqual({
@@ -149,7 +148,7 @@ describe('analyzeWithBackend', () => {
   it('times out', async () => {
     vi.useFakeTimers();
     try {
-      const fetchFn: FetchFn = (_url, init) =>
+      const fetchFn: HttpFetch = (_url, init) =>
         new Promise((_resolve, reject) => {
           init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
         });

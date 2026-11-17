@@ -1,4 +1,4 @@
-import type { GrammarSpan } from './types';
+import type { GrammarSpan } from '@project3/core/grammar';
 
 /**
  * Soft highlight of the words of a grammar structure in the page (US-17), with the CSS

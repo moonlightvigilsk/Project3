@@ -11,7 +11,8 @@ import {
   parsePracticeResponse,
   type PracticeAttempt,
 } from '../practice';
-import { submitPractice, type FetchFn } from '../backend';
+import type { HttpFetch } from '../../ports';
+import { submitPractice } from '../backend';
 
 /** Backend reply for "Tu va partir demain." (rule check only: LLM unavailable). */
 const RULES_ONLY = {
@@ -128,7 +129,7 @@ describe('submitPractice', () => {
 
   it('posts user_sentence and target_rule_id', async () => {
     let body = '';
-    const fetchFn: FetchFn = async (url, init) => {
+    const fetchFn: HttpFetch = async (url, init) => {
       expect(url).toBe('http://b/api/practice/submit');
       body = String(init?.body);
       return new Response(JSON.stringify(RULES_ONLY));

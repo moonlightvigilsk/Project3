@@ -1,6 +1,6 @@
-import type { UILanguage } from '@project3/core/types';
-import type { GrammarCard } from '@/lib/chat/types';
-import { isTrustedSourceUrl } from '@/lib/chat/prompts';
+import type { UILanguage } from '../types';
+import type { GrammarCard } from '../chat/types';
+import { isTrustedSourceUrl } from '../chat/prompts';
 
 /**
  * Grammar card of one rule (US-18), read from the backend catalog
@@ -40,9 +40,6 @@ export type GrammarRuleReply =
   | { status: 'not_found'; ruleId: string }
   | { status: 'unreachable'; backendUrl: string }
   | { status: 'error'; backendUrl: string; httpStatus: number | null; message: string };
-
-/** Content script -> background: `{ ruleId }`. Reply `{ success, reply: GrammarRuleReply }`. */
-export const GRAMMAR_RULE = 'GRAMMAR_RULE';
 
 /** Examples shown at first, and added by each "More examples". */
 export const EXAMPLES_PER_PAGE = 3;

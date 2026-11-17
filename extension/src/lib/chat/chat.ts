@@ -1,8 +1,8 @@
 import { generateText } from 'ai';
 import { getModel } from '@/lib/ai/providers';
 import type { AIProvider } from '@/types';
-import { chatSystemPrompt, explainCardInstruction, parseGrammarCard } from './prompts';
-import type { ChatReply, ChatRequest } from './types';
+import { chatSystemPrompt, explainCardInstruction, parseGrammarCard } from '@project3/core/chat';
+import type { ChatReply, ChatRequest } from '@project3/core/chat';
 
 /** Keeps the request small: only the last turns matter for a short tutoring exchange. */
 const MAX_TURNS = 12;

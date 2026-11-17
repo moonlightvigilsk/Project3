@@ -1,4 +1,4 @@
-import type { GrammarCard } from '@/lib/chat/types';
+import type { GrammarCard } from '@project3/core/chat';
 
 /**
  * Starred items (☆ on the word card, the grammar card and its source link).

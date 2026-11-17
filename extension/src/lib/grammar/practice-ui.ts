@@ -3,8 +3,15 @@ import type { UILanguage } from '@project3/core/types';
 import { getSuggestionColor } from '@/lib/utils';
 import { isExtensionContextInvalidated } from '@/lib/extension-context';
 import { extensionInvalidatedNotice } from '@/lib/selection/lookup-ui';
-import { BACKEND_START_COMMAND } from './types';
-import { errorSegments, errorSuggestionType, MAX_PRACTICE_CHARS, type PracticeError, type PracticeReply, type PracticeResult } from './practice';
+import {
+  BACKEND_START_COMMAND,
+  errorSegments,
+  errorSuggestionType,
+  MAX_PRACTICE_CHARS,
+  type PracticeError,
+  type PracticeReply,
+  type PracticeResult,
+} from '@project3/core/grammar';
 
 /**
  * "Write a sentence" inside the grammar card (US-19): a field (Enter sends), then the

@@ -1,4 +1,4 @@
-import type { UILanguage } from '@project3/core/types';
+import type { UILanguage } from '../types';
 import type { ChatAction, ChatContext, GrammarCard } from './types';
 
 const LANGUAGE_NAMES: Record<UILanguage, string> = {

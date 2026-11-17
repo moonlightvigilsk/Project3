@@ -17,7 +17,7 @@ import { runChat } from '@/lib/chat/chat';
 import { setPendingContext } from '@/lib/chat/storage';
 import { COMMANDS, RUN_COMMAND, type AssistantCommandReply } from '@/lib/commands';
 import { openAssistantPanel } from '@/lib/side-panel';
-import type { ChatContext, ChatReply, ChatRequest } from '@/lib/chat/types';
+import type { ChatContext, ChatReply, ChatRequest } from '@project3/core/chat';
 import {
   AnalysisCache,
   analyzeWithBackend,
@@ -29,25 +29,24 @@ import {
   RuleCatalog,
   RuleDetailCache,
   submitPractice,
-} from '@/lib/grammar/backend';
-import {
   addAttempt,
   attemptFromResult,
   parseHistory,
   PRACTICE_HISTORY_KEY,
-  PRACTICE_SUBMIT,
   type PracticeReply,
   type PracticeRequest,
-} from '@/lib/grammar/practice';
-import { GRAMMAR_RULE, type GrammarRuleReply } from '@/lib/grammar/rule';
+  type GrammarRuleReply,
+  type AnalyzeGrammarReply,
+  type BackendCheckReply,
+} from '@project3/core/grammar';
 import {
   ANALYZE_GRAMMAR,
   CHECK_BACKEND,
   CONTEXT_MENU_ANALYZE,
+  GRAMMAR_RULE,
   OPEN_OPTIONS,
-  type AnalyzeGrammarReply,
-  type BackendCheckReply,
-} from '@/lib/grammar/types';
+  PRACTICE_SUBMIT,
+} from '@/lib/grammar/messages';
 
 const localStore = browserStore('local');
 

@@ -1,4 +1,4 @@
-import type { ChatContext, ChatSession } from './types';
+import type { ChatContext, ChatSession } from '@project3/core/chat';
 
 /**
  * Pending context sent from a page ("Ask about this sentence"). Lives in storage.session:

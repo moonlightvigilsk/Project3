@@ -1,4 +1,4 @@
-import { readKey, type KeyValueStore } from '@project3/core/ports';
+import { readKey, type HttpFetch, type HttpRequestInit, type HttpResponse, type KeyValueStore } from '../ports';
 import {
   DEFAULT_BACKEND_URL,
   type AnalyzeGrammarReply,
@@ -16,7 +16,13 @@ import { MAX_PRACTICE_CHARS, parsePracticeResponse, type PracticeReply, type Pra
  * subject to CORS (the backend also accepts extension origins, see backend config).
  */
 
-export type FetchFn = (input: string, init?: RequestInit) => Promise<Response>;
+/**
+ * Request cancelled by `withTimeout`: fetch rejects with a DOMException named "AbortError".
+ * Checked by name, since core has no DOMException type.
+ */
+function isAbortError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && (error as { name?: unknown }).name === 'AbortError';
+}
 
 /** Longest text the backend accepts (`AnalyzeSentenceRequest.sentence`). */
 export const MAX_ANALYZE_CHARS = 2000;
@@ -145,7 +151,7 @@ export function parseRules(raw: unknown): Map<string, RuleInfo> {
   return map;
 }
 
-async function withTimeout(fetchFn: FetchFn, url: string, init: RequestInit = {}, timeoutMs = TIMEOUT_MS): Promise<Response> {
+async function withTimeout(fetchFn: HttpFetch, url: string, init: HttpRequestInit = {}, timeoutMs = TIMEOUT_MS): Promise<HttpResponse> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -156,7 +162,7 @@ async function withTimeout(fetchFn: FetchFn, url: string, init: RequestInit = {}
 }
 
 /** Error text of a FastAPI reply (`{ detail }`), or the start of the body. */
-async function errorMessage(response: Response): Promise<string> {
+async function errorMessage(response: HttpResponse): Promise<string> {
   const body = await response.text().catch(() => '');
   try {
     const detail = (JSON.parse(body) as { detail?: unknown }).detail;
@@ -172,7 +178,7 @@ async function errorMessage(response: Response): Promise<string> {
 export class RuleCatalog {
   private cache = new Map<string, { at: number; rules: Map<string, RuleInfo> }>();
   constructor(
-    private readonly fetchFn: FetchFn,
+    private readonly fetchFn: HttpFetch,
     private readonly ttlMs = 10 * 60_000
   ) {}
 
@@ -195,11 +201,11 @@ export class RuleCatalog {
 export async function analyzeWithBackend(
   baseUrl: string,
   sentence: string,
-  fetchFn: FetchFn,
+  fetchFn: HttpFetch,
   catalog?: RuleCatalog
 ): Promise<AnalyzeGrammarReply> {
   const rulesPromise = catalog ? catalog.get(baseUrl) : Promise.resolve(new Map<string, RuleInfo>());
-  let response: Response;
+  let response: HttpResponse;
   try {
     response = await withTimeout(fetchFn, `${baseUrl}/api/grammar/analyze`, {
       method: 'POST',
@@ -207,7 +213,7 @@ export async function analyzeWithBackend(
       body: JSON.stringify({ sentence }),
     });
   } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') {
+    if (isAbortError(error)) {
       return { status: 'error', backendUrl: baseUrl, httpStatus: null, message: 'timeout' };
     }
     return { status: 'unreachable', backendUrl: baseUrl };
@@ -228,8 +234,8 @@ export async function analyzeWithBackend(
 }
 
 /** Options "Test connection": reads the rule list. Never throws. */
-export async function checkBackend(baseUrl: string, fetchFn: FetchFn): Promise<BackendCheckReply> {
-  let response: Response;
+export async function checkBackend(baseUrl: string, fetchFn: HttpFetch): Promise<BackendCheckReply> {
+  let response: HttpResponse;
   try {
     response = await withTimeout(fetchFn, `${baseUrl}/api/grammar/rules`, {}, 5_000);
   } catch {
@@ -310,12 +316,12 @@ export class AnalysisCache {
 // --- Grammar card of one rule (US-18) ------------------------------------------
 
 /** `GET /api/grammar/rules/{id}`. Never throws. */
-export async function fetchRule(baseUrl: string, ruleId: string, fetchFn: FetchFn): Promise<GrammarRuleReply> {
-  let response: Response;
+export async function fetchRule(baseUrl: string, ruleId: string, fetchFn: HttpFetch): Promise<GrammarRuleReply> {
+  let response: HttpResponse;
   try {
     response = await withTimeout(fetchFn, `${baseUrl}/api/grammar/rules/${encodeURIComponent(ruleId)}`, {}, 10_000);
   } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') {
+    if (isAbortError(error)) {
       return { status: 'error', backendUrl: baseUrl, httpStatus: null, message: 'timeout' };
     }
     return { status: 'unreachable', backendUrl: baseUrl };
@@ -352,9 +358,9 @@ export class RuleDetailCache {
 // --- Practice (US-19) -------------------------------------------------------------
 
 /** `POST /api/practice/submit`. Never throws. The backend also stores the attempt (SQLite). */
-export async function submitPractice(baseUrl: string, req: PracticeRequest, fetchFn: FetchFn): Promise<PracticeReply> {
+export async function submitPractice(baseUrl: string, req: PracticeRequest, fetchFn: HttpFetch): Promise<PracticeReply> {
   const sentence = req.sentence.replace(/\s+/g, ' ').trim().slice(0, MAX_PRACTICE_CHARS);
-  let response: Response;
+  let response: HttpResponse;
   try {
     response = await withTimeout(
       fetchFn,
@@ -368,7 +374,7 @@ export async function submitPractice(baseUrl: string, req: PracticeRequest, fetc
       45_000
     );
   } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') {
+    if (isAbortError(error)) {
       return { status: 'error', backendUrl: baseUrl, httpStatus: null, message: 'timeout' };
     }
     return { status: 'unreachable', backendUrl: baseUrl };

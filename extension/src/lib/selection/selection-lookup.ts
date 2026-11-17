@@ -16,7 +16,7 @@ import {
   type SentenceSelection,
 } from './selection-info';
 import { MAX_LOOKUP_WORDS, toLookupText } from '@project3/core/text';
-import type { AnalyzeGrammarReply } from '@/lib/grammar/types';
+import type { AnalyzeGrammarReply, DetectedStructure, PracticeReply, PracticeRequest } from '@project3/core/grammar';
 import {
   createAnalysisCard,
   ensureAnalysisStyles,
@@ -26,14 +26,11 @@ import {
   type AnalysisCardHandlers,
 } from '@/lib/grammar/analysis-ui';
 import { clearGrammarHighlight, highlightGrammar, spanRanges } from '@/lib/grammar/page-highlight';
-import { spansOf } from '@/lib/grammar/segments';
-import type { DetectedStructure } from '@/lib/grammar/types';
-import { ruleToGrammarCard, type GrammarRuleDetail, type GrammarRuleReply } from '@/lib/grammar/rule';
+import { spansOf, ruleToGrammarCard, type GrammarRuleDetail, type GrammarRuleReply } from '@project3/core/grammar';
 import { createRuleCard, ensureRuleStyles, renderRuleLoading, renderRuleReply, setRuleStar } from '@/lib/grammar/rule-ui';
 import { bookmarkId, isBookmarked, toggleBookmark } from '@/lib/bookmarks';
 import { isExtensionContextInvalidated } from '@/lib/extension-context';
 import { ENABLE_AI } from '@/lib/config';
-import type { PracticeReply, PracticeRequest } from '@/lib/grammar/practice';
 import { ensurePracticeStyles, showPractice } from '@/lib/grammar/practice-ui';
 import {
   createAnalyzeButton,

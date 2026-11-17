@@ -35,22 +35,11 @@ export type AnalyzeGrammarReply =
   /** The backend answered with an error, or with something that is not an analysis. */
   | { status: 'error'; backendUrl: string; httpStatus: number | null; message: string };
 
-/** Content script / pages -> background: analyze `{ sentence }`. Reply: `AnalyzeGrammarReply`. */
-export const ANALYZE_GRAMMAR = 'ANALYZE_GRAMMAR';
-
-/** Options page -> background: `{ backendUrl }`, is a grammar backend there? Reply: `BackendCheckReply`. */
-export const CHECK_BACKEND = 'CHECK_BACKEND';
-
+/** Reply of the background to `CHECK_BACKEND` (options "Test connection"). */
 export type BackendCheckReply =
   | { status: 'ok'; rules: number }
   | { status: 'unreachable' }
   | { status: 'error'; httpStatus: number | null; message: string };
-
-/** Background -> content script: context menu "Analyze grammar" on `{ text }`. Reply `{ handled }`. */
-export const CONTEXT_MENU_ANALYZE = 'CONTEXT_MENU_ANALYZE';
-
-/** Content script -> background: open the options page (link in the "backend not running" card). */
-export const OPEN_OPTIONS = 'OPEN_OPTIONS';
 
 export const DEFAULT_BACKEND_URL = 'http://127.0.0.1:8000';
 

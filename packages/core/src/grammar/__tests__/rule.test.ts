@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalogExamples, explanationFor, parseRule, ruleToGrammarCard } from '../rule';
-import { fetchRule, RuleDetailCache, type FetchFn } from '../backend';
+import type { HttpFetch } from '../../ports';
+import { fetchRule, RuleDetailCache } from '../backend';
 
 /** Rule as returned by GET /api/grammar/rules/aller_infinitif (loaded from YAML). */
 const YAML_RULE = {
@@ -109,7 +110,7 @@ describe('fetchRule', () => {
 
   it('reads the rule, encodes the id', async () => {
     let called = '';
-    const fetchFn: FetchFn = async (url) => {
+    const fetchFn: HttpFetch = async (url) => {
       called = url;
       return json(YAML_RULE);
     };

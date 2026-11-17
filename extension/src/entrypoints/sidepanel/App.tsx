@@ -15,7 +15,7 @@ import {
 import { getT, type Translations } from '@/lib/i18n';
 import { settingsStorage } from '@/lib/storage';
 import { DEFAULT_SETTINGS, type Settings } from '@/types';
-import { actionPrompt } from '@/lib/chat/prompts';
+import { actionPrompt, isTrustedSourceUrl } from '@project3/core/chat';
 import {
   deleteChatSession,
   getChatSessions,
@@ -24,7 +24,7 @@ import {
   watchPendingContext,
   type PendingChatContext,
 } from '@/lib/chat/storage';
-import type { ChatAction, ChatMessage, ChatReply, ChatRequest, ChatSession, GrammarCard } from '@/lib/chat/types';
+import type { ChatAction, ChatMessage, ChatReply, ChatRequest, ChatSession, GrammarCard } from '@project3/core/chat';
 import {
   bookmarkId,
   getBookmarks,
@@ -40,7 +40,6 @@ import type { VocabEntry } from '@project3/core/types';
 import { GrammarCardView } from './GrammarCardView';
 import { isMacPlatform, panelKeyLabel, panelMenuItemForKey, type PanelMenuItem } from '@/lib/commands';
 import { SourcePreviewView } from './SourcePreviewView';
-import { isTrustedSourceUrl } from '@/lib/chat/prompts';
 
 type View = 'chat' | 'bookmarks' | 'history' | 'vocab' | 'resources';
 

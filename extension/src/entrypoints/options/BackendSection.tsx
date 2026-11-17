@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Server } from 'lucide-react';
 import type { Translations } from '@/lib/i18n';
 import type { Settings } from '@/types';
-import { normalizeBackendUrl } from '@/lib/grammar/backend';
-import { BACKEND_START_COMMAND, CHECK_BACKEND, DEFAULT_BACKEND_URL, type BackendCheckReply } from '@/lib/grammar/types';
+import { BACKEND_START_COMMAND, DEFAULT_BACKEND_URL, normalizeBackendUrl, type BackendCheckReply } from '@project3/core/grammar';
+import { CHECK_BACKEND } from '@/lib/grammar/messages';
 
 type Status = { kind: 'idle' } | { kind: 'testing' } | { kind: 'done'; reply: BackendCheckReply } | { kind: 'invalid' };
 

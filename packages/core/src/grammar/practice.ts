@@ -1,4 +1,4 @@
-import type { SuggestionType } from '@project3/core/types';
+import type { SuggestionType } from '../types';
 
 /**
  * "Write a sentence" (US-19): the learner writes a sentence with the structure of the
@@ -39,9 +39,7 @@ export type PracticeReply =
   | { status: 'unreachable'; backendUrl: string }
   | { status: 'error'; backendUrl: string; httpStatus: number | null; message: string };
 
-/** Content script -> background. Payload `PracticeRequest`, reply `{ success, reply: PracticeReply }`. */
-export const PRACTICE_SUBMIT = 'PRACTICE_SUBMIT';
-
+/** Payload of the extension's `PRACTICE_SUBMIT` message. */
 export interface PracticeRequest {
   sentence: string;
   ruleId: string;

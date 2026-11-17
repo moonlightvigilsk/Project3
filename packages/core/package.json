@@ -6,8 +6,10 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./chat": "./src/chat/index.ts",
     "./checker": "./src/checker/index.ts",
     "./dictionary": "./src/dictionary/index.ts",
+    "./grammar": "./src/grammar/index.ts",
     "./ports": "./src/ports/index.ts",
     "./suggestions": "./src/suggestions/index.ts",
     "./text": "./src/text/index.ts",

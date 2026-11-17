@@ -1,7 +1,11 @@
 import type { Translations } from '@/lib/i18n';
 import { createCardBar } from '@/lib/selection/lookup-ui';
-import { sentenceSegments } from './segments';
-import { BACKEND_START_COMMAND, type AnalyzeGrammarReply, type DetectedStructure } from './types';
+import {
+  sentenceSegments,
+  BACKEND_START_COMMAND,
+  type AnalyzeGrammarReply,
+  type DetectedStructure,
+} from '@project3/core/grammar';
 
 /**
  * Grammar analysis card (US-17): same frame as the word card (lookup-ui.ts), with the

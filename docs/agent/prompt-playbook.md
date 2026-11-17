@@ -40,7 +40,7 @@ DỪNG VÀ HỎI NẾU: <điều kiện>
 Ví dụ:
 ```
 MỤC TIÊU: Nút "Thêm ví dụ" trong thẻ ngữ pháp lấy thêm 3 câu mỗi lần bấm.
-NGỮ CẢNH: US-18, src/lib/grammar/rule.ts. Dữ liệu từ catalog, chưa dùng AI.
+NGỮ CẢNH: US-18, packages/core/src/grammar/rule.ts. Dữ liệu từ catalog, chưa dùng AI.
 PHẠM VI: làm logic và UI nút. KHÔNG làm tạo ví dụ bằng AI.
 XONG KHI: có test cho logic lấy ví dụ; verify --scope extension xanh.
 DỪNG VÀ HỎI NẾU: cần đổi tên trường trong API backend.

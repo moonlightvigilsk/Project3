@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Eye, EyeOff, Star } from 'lucide-react';
-import { isTrustedSourceUrl } from '@/lib/chat/prompts';
+import { isTrustedSourceUrl } from '@project3/core/chat';
 import { SourcePreviewView } from './SourcePreviewView';
 import type { Translations } from '@/lib/i18n';
-import type { GrammarCard } from '@/lib/chat/types';
+import type { GrammarCard } from '@project3/core/chat';
 
 interface Props {
   card: GrammarCard;

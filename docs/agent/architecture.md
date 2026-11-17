@@ -20,28 +20,28 @@ Tìm lại: `grep -rnE "export const [A-Z_]+ = '[A-Z_]+'" extension/src` (hằng
 | Message | Hướng | Khai báo |
 |---|---|---|
 | `CHECK_GRAMMAR`, `REWRITE_TEXT`, `ADD_TO_DICTIONARY`, `CORRECTION_APPLIED`, `GET_SETTINGS`, `LOOKUP_WORD`, `PLAY_AUDIO`, `OPEN_CHAT`, `CHAT_SEND` | content / trang extension → background | chuỗi trong `case` của `background.ts` |
-| `ANALYZE_GRAMMAR`, `CHECK_BACKEND`, `OPEN_OPTIONS` | content / options → background | `src/lib/grammar/types.ts` |
-| `GRAMMAR_RULE` | content → background | `src/lib/grammar/rule.ts` |
-| `PRACTICE_SUBMIT` | content → background | `src/lib/grammar/practice.ts` |
+| `ANALYZE_GRAMMAR`, `CHECK_BACKEND`, `OPEN_OPTIONS` | content / options → background | `src/lib/grammar/messages.ts` |
+| `GRAMMAR_RULE` | content → background | `src/lib/grammar/messages.ts` |
+| `PRACTICE_SUBMIT` | content → background | `src/lib/grammar/messages.ts` |
 | `VOCAB_COMMAND`, `VOCAB_ENSURE`, `VOCAB_IMPORT` | content / popup / options → background (nơi duy nhất ghi sổ từ) | `src/lib/vocabulary/client.ts` |
 | `RUN_COMMAND` | background → content (phím tắt) | `src/lib/commands.ts` |
-| `CONTEXT_MENU_ANALYZE` | background → content (menu chuột phải) | `src/lib/grammar/types.ts` |
+| `CONTEXT_MENU_ANALYZE` | background → content (menu chuột phải) | `src/lib/grammar/messages.ts` |
 | `CONTEXT_MENU_LOOKUP` | background → content | `src/lib/selection/messages.ts` |
 | `CLEAR_CHAT_HIGHLIGHT` | side panel → content | chuỗi trong `content.ts` |
 | `OFFSCREEN_PLAY_AUDIO` | background → offscreen | `src/lib/audio-messages.ts` |
 | `NO_OFFSCREEN` | mã lỗi trả về (không phải message) | `src/lib/audio-messages.ts` |
 
 ## Storage (key là bất biến)
-Tìm lại: `grep -rnE "_KEY = '|KEY = '|PREFIX = '" extension/src`.
+Tìm lại: `grep -rnE "_KEY = '|KEY = '|PREFIX = '" extension/src packages/core/src`.
 - `storage.local`:
   - `vocabulary` (`{ version: 2, index, importedLegacy, rev }`) + `vocab:<id>` mỗi từ một key (`id` = lemma chuẩn hóa NFC, chữ thường). Chỉ background ghi (`VocabularyStore` trong `packages/core/src/vocabulary/store.ts`, tuần tự theo lệnh, qua adapter `extension/src/lib/platform/browser-store.ts`); nơi khác đọc trực tiếp, ghi qua `VOCAB_COMMAND`.
   - `bookmarks` (từ, thẻ ngữ pháp, tài liệu; `src/lib/bookmarks.ts`).
-  - `practiceHistory` (tối đa 500; `src/lib/grammar/practice.ts`).
+  - `practiceHistory` (tối đa 500; định dạng và `PRACTICE_HISTORY_KEY` trong `packages/core/src/grammar/practice.ts`).
   - `chatSessions` (`src/lib/chat/storage.ts`).
   - `lookupIndex` + `lookup:<từ>` (cache tra từ, LRU 500; `LookupCache` trong `packages/core/src/dictionary/cache.ts`, ghi từ background qua adapter `browser-store.ts`). `lookupCache` là key cũ, bị xoá ở lần dùng đầu.
   - `cache` (cache kiểm tra ngữ pháp, hết hạn sau 1 giờ; `src/lib/storage.ts`).
 - `storage.sync`: `settings` (kiểu `Settings`); `dictionary` cũ giữ làm bản sao lưu (US-05).
-- `storage.session`: `grammarAnalysisCache` (cache phân tích câu, tối đa 100; `src/lib/grammar/backend.ts`), `chatContext` (câu gửi kèm side panel).
+- `storage.session`: `grammarAnalysisCache` (cache phân tích câu, tối đa 100; `AnalysisCache` trong `packages/core/src/grammar/backend.ts`, qua adapter `browser-store.ts`), `chatContext` (câu gửi kèm side panel).
 - `localStorage` của trang extension (chỉ tiện ích hiển thị): `tc-theme`, `tc-popup-tab`, `tc-practice-filter`, `tc-vocab-sort`.
 - `VocabEntry` ánh xạ sang bảng `vocabulary_items` của backend qua `toBackendVocabulary()`.
 

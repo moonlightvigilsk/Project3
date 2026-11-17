@@ -1,9 +1,16 @@
 import type { Translations } from '@/lib/i18n';
 import type { UILanguage } from '@project3/core/types';
 import { createCardBar } from '@/lib/selection/lookup-ui';
-import { sentenceSegments } from './segments';
-import { BACKEND_START_COMMAND, type DetectedStructure } from './types';
-import { catalogExamples, EXAMPLES_PER_PAGE, explanationFor, type GrammarRuleReply, type RuleExample } from './rule';
+import {
+  sentenceSegments,
+  BACKEND_START_COMMAND,
+  type DetectedStructure,
+  catalogExamples,
+  EXAMPLES_PER_PAGE,
+  explanationFor,
+  type GrammarRuleReply,
+  type RuleExample,
+} from '@project3/core/grammar';
 
 /**
  * Grammar card of one structure (US-18), opened from the analysis card: same frame as

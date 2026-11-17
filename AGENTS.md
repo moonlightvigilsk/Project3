@@ -45,7 +45,7 @@ Bản đồ chi tiết (message, storage key, API): `docs/agent/architecture.md`
 - Cài và chạy bằng `uv` (`uv sync`, `uv run …`). Thêm thư viện bằng `uv add`, commit cả `uv.lock` (CI dùng `uv sync --locked`).
 - Test không được gọi mạng hay cần API key.
 - Catalog ngữ pháp: `backend/grammar/<mã ngôn ngữ>/*.yaml`. Ngôn ngữ mới: kế thừa `BaseLanguageEngine`, đăng ký qua `get_language_registry()`.
-- Đổi cách khởi động backend thì sửa cả `BACKEND_START_COMMAND` trong `extension/src/lib/grammar/types.ts`.
+- Đổi cách khởi động backend thì sửa cả `BACKEND_START_COMMAND` trong `packages/core/src/grammar/types.ts`.
 
 ## Quy trình mặc định
 1. **Đọc** yêu cầu, tài liệu liên quan và code liên quan. Chưa đọc thì chưa viết code.

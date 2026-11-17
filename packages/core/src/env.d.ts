@@ -11,6 +11,26 @@ declare var AbortSignal: {
   timeout(milliseconds: number): AbortSignal;
 };
 
+/** Backend request timeouts (grammar/backend.ts). */
+declare class AbortController {
+  readonly signal: AbortSignal;
+  abort(): void;
+}
+/** The handle is a number in browsers and an object in Node: only passed back to clearTimeout. */
+declare function setTimeout(handler: () => void, timeout?: number): unknown;
+declare function clearTimeout(handle: unknown): void;
+
+/** Parsing URLs: trusted sources (chat/prompts.ts), link titles (grammar/rule.ts), backend address (grammar/backend.ts). */
+declare class URL {
+  constructor(url: string);
+  readonly protocol: string;
+  readonly host: string;
+  readonly hostname: string;
+  readonly pathname: string;
+  readonly username: string;
+  readonly password: string;
+}
+
 /** Query strings (dictionary/wiktionary.ts). */
 declare class URLSearchParams {
   constructor(init?: Record<string, string>);

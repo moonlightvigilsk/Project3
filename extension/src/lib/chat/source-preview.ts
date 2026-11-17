@@ -7,7 +7,7 @@
  * paragraphs, list items. The result is plain data rendered as React text — no page HTML,
  * script or style ever reaches the extension.
  */
-import { isTrustedSourceUrl } from './prompts';
+import { isTrustedSourceUrl } from '@project3/core/chat';
 
 export type PreviewBlockKind = 'h1' | 'h2' | 'h3' | 'p' | 'li' | 'quote';
 
