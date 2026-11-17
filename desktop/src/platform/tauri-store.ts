@@ -82,7 +82,7 @@ export function tauriKeyValueStore(store: StoreLike): KeyValueStore {
 
 /**
  * Opens (or creates) a store file in the app data folder
- * (%APPDATA%\com.textchecker.app\ on Windows). The file is written on the first change.
+ * (%APPDATA%\com.textchecker.desktop\ on Windows). The file is written on the first change.
  */
 export async function openTauriStore(path: string): Promise<KeyValueStore> {
   return tauriKeyValueStore(await load(path, { autoSave: false, defaults: {} }));

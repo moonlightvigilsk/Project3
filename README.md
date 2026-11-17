@@ -14,7 +14,9 @@ Lộ trình chi tiết và trạng thái từng user story: [docs/user-stories.m
 |---|---|---|
 | [extension/](extension/) | **TextChecker** – extension Chrome/Edge/Brave/Firefox (WXT, React 19, TypeScript, Tailwind 4): tra từ Wiktionary, sổ từ vựng, phân tích ngữ pháp câu, thẻ ngữ pháp, luyện đặt câu, kiểm tra chính tả trong ô nhập, side panel trợ lý. | Giai đoạn 1 – xong US-01 → US-19 |
 | [backend/](backend/) | API FastAPI + spaCy (`fr_core_news_md`) + SQLite: catalog ngữ pháp, phân tích câu, chấm bài luyện tập, đọc PDF/EPUB/TXT, sổ từ vựng. LLM: `mock` (mặc định, offline), OpenAI, Gemini, Ollama. | Dùng chung cho extension và web app |
+| [desktop/](desktop/) | **TextChecker cho Windows** – app Tauri 2 (React 19, TypeScript, Tailwind 4): kiểm tra đoạn văn dán vào, tra từ Wiktionary, sổ từ vựng, cài đặt. Bộ cài `.msi` và `.exe`. | Giai đoạn 2 – khung app (US-21) |
 | [packages/core/](packages/core/) | `@project3/core` – logic TypeScript dùng chung, không phụ thuộc trình duyệt: sổ từ vựng, tra từ Wiktionary, gợi ý sửa lỗi, tách câu, client backend ngữ pháp, bookmarks, lịch sử luyện tập. Storage và mạng đi qua interface, mỗi app tự cài đặt. | Dùng chung cho extension và app desktop (US-20) |
+| [packages/theme/](packages/theme/) | `@project3/theme` – token màu, chế độ tối và style nền (CSS), dùng chung cho extension và app desktop. | US-21 |
 | [frontend/](frontend/) | Web app đọc sách (React 19, Vite): Reader từng câu, giải thích ngữ pháp, luyện viết, Notebook. | Sẽ nhúng vào app desktop (US-26) |
 | [test/](test/) | Trang thử nghiệm thủ công cho extension (`test/index.html`). | |
 | [docs/](docs/) | User stories, thiết kế Figma (`docs/design/`). | |
@@ -24,6 +26,7 @@ Lộ trình chi tiết và trạng thái từng user story: [docs/user-stories.m
 - Node.js 22.12+ hoặc 24 (vitest 5 cần `^22.12 || ^24 || >=26`, không chạy trên Node 20)
 - Python 3.11 – 3.14 và [uv](https://docs.astral.sh/uv/getting-started/installation/)
 - Chrome, Edge, Brave hoặc Firefox
+- App desktop: Rust và Visual Studio Build Tools 2022 (C++), xem [desktop/README.md](desktop/README.md)
 
 ## Chạy nhanh
 
@@ -59,7 +62,7 @@ Volume `/app/data` giữ database SQLite, file tải lên và cache. Đổi LLM 
 ### 2. Extension
 
 ```bash
-npm install              # ở gốc repo: cài extension và packages/core (npm workspaces)
+npm install              # ở gốc repo: cài extension, desktop và packages/* (npm workspaces)
 cd extension
 npm run dev              # mở trình duyệt với extension, hot reload
 ```
@@ -72,7 +75,17 @@ Phân tích ngữ pháp, thẻ ngữ pháp và luyện tập cần backend đang
 
 Phím tắt mặc định: `Alt+Shift+D` tra từ, `Alt+Shift+G` kiểm tra / phân tích ngữ pháp, `Alt+Shift+K` mở trợ lý, `Alt+Shift+V` mở sổ từ. Chi tiết: [extension/README.md](extension/README.md).
 
-### 3. Web app (cổng 5173, tuỳ chọn)
+### 3. App desktop (Windows)
+
+```bash
+cd desktop
+npm run tauri dev        # mở cửa sổ app; giao diện tự nạp lại khi sửa code
+npm run tauri build      # bộ cài .msi và .exe trong desktop/src-tauri/target/release/bundle/
+```
+
+Phím tắt trong app: `Ctrl+1…4` chuyển tab, `Ctrl+Enter` kiểm tra văn bản. Dữ liệu lưu ở `%APPDATA%\com.textchecker.desktop\`, tách riêng dữ liệu của extension.
+
+### 4. Web app (cổng 5173, tuỳ chọn)
 
 ```bash
 cd frontend
@@ -88,6 +101,7 @@ Phím tắt trong Reader: `j`/`k` chuyển câu, `e` giải thích, `p` luyện 
 npm install                                    # ở gốc repo, một lần
 cd extension     && npx tsc --noEmit && npm test && npm run e2e
 cd packages/core && npm run typecheck && npm test
+cd desktop       && npm run typecheck && npm test && npx vite build
 cd backend       && uv run pytest
 cd frontend      && npm test && npm run build
 ```
@@ -98,8 +112,8 @@ Quy ước: mỗi user story chỉ chạy test liên quan; hết một epic thì
 
 ## CI / Release
 
-- [.github/workflows/ci.yml](.github/workflows/ci.yml) (push và PR vào `master`): `npm ci` ở gốc repo; extension (type check, build Chrome + Firefox, tải bản build lên làm artifact, unit test, e2e); `packages/core` (type check không có kiểu DOM, unit test); backend (`uv sync --locked`, `pytest`); build image Docker và kiểm tra `/api/health`.
-- [.github/workflows/release.yml](.github/workflows/release.yml): đẩy tag trùng `version` trong `extension/package.json` (vd. `v1.0.1`) → chạy test (cả `packages/core`), build zip, tạo GitHub Release. Zip mã nguồn cho Firefox lấy từ gốc repo, gồm `extension/` và `packages/core/`; người duyệt build lại bằng `npm ci && npm run build:firefox -w extension`.
+- [.github/workflows/ci.yml](.github/workflows/ci.yml) (push và PR vào `master`): `npm ci` ở gốc repo; extension (type check, build Chrome + Firefox, tải bản build lên làm artifact, unit test, e2e); `packages/core` (type check không có kiểu DOM, unit test); desktop (type check, unit test, build giao diện; chưa build Rust); backend (`uv sync --locked`, `pytest`); build image Docker và kiểm tra `/api/health`.
+- [.github/workflows/release.yml](.github/workflows/release.yml): đẩy tag trùng `version` trong `extension/package.json` (vd. `v1.0.1`) → chạy test (cả `packages/core`), build zip, tạo GitHub Release. Zip mã nguồn cho Firefox lấy từ gốc repo, gồm `extension/` và `packages/` (core, theme); người duyệt build lại bằng `npm ci && npm run build:firefox -w extension`.
 
 ## Thêm ngôn ngữ mới (backend)
 
@@ -109,7 +123,7 @@ Kế thừa `BaseLanguageEngine` (`backend/app/services/language_engine/base.py`
 
 - [x] Image Docker cho backend (`backend/Dockerfile`), CI build và kiểm tra `/api/health`.
 - [ ] Đẩy image lên registry (GHCR) khi merge vào `master`.
-- [ ] Giai đoạn 2: app Windows bằng Tauri 2 (US-20 → US-27).
+- [ ] Giai đoạn 2: app Windows bằng Tauri 2 (US-20 → US-27; đã xong US-20, US-21).
 
 ## Giấy phép
 

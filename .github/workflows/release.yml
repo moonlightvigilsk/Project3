@@ -32,7 +32,7 @@ jobs:
           cache: 'npm'
           cache-dependency-path: package-lock.json
 
-      # npm workspaces (extension, packages/core): one lockfile at the repo root (US-20).
+      # npm workspaces (extension, desktop, packages/*): one lockfile at the repo root (US-20).
       - name: Install dependencies
         working-directory: .
         run: npm ci

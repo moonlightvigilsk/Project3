@@ -101,7 +101,7 @@ export const STRINGS: Record<UILanguage, Strings> = {
     themeDark: 'Tối',
     shortcutsTitle: 'Phím tắt',
     shortcutTabs: 'Chuyển giữa các phần',
-    dataLocation: 'Dữ liệu (sổ từ, cài đặt) lưu trên máy này, trong thư mục %APPDATA%\\com.textchecker.app.',
+    dataLocation: 'Dữ liệu (sổ từ, cài đặt) lưu trên máy này, trong thư mục %APPDATA%\\com.textchecker.desktop.',
 
     lookupLabel: 'Từ cần tra',
     lookupPlaceholder: 'Nhập hoặc dán một từ tiếng Pháp…',
@@ -171,7 +171,7 @@ export const STRINGS: Record<UILanguage, Strings> = {
     themeDark: 'Dark',
     shortcutsTitle: 'Keyboard shortcuts',
     shortcutTabs: 'Switch between sections',
-    dataLocation: 'Your data (vocabulary, settings) stays on this computer, in %APPDATA%\\com.textchecker.app.',
+    dataLocation: 'Your data (vocabulary, settings) stays on this computer, in %APPDATA%\\com.textchecker.desktop.',
 
     lookupLabel: 'Word to look up',
     lookupPlaceholder: 'Type or paste a French word…',
@@ -241,7 +241,7 @@ export const STRINGS: Record<UILanguage, Strings> = {
     themeDark: 'Sombre',
     shortcutsTitle: 'Raccourcis clavier',
     shortcutTabs: 'Passer d’une section à l’autre',
-    dataLocation: 'Vos données (vocabulaire, paramètres) restent sur cet ordinateur, dans %APPDATA%\\com.textchecker.app.',
+    dataLocation: 'Vos données (vocabulaire, paramètres) restent sur cet ordinateur, dans %APPDATA%\\com.textchecker.desktop.',
 
     lookupLabel: 'Mot à chercher',
     lookupPlaceholder: 'Tapez ou collez un mot français…',

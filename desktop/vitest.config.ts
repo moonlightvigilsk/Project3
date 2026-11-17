@@ -2,7 +2,8 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    // Logic tests only (adapters, models). The UI is checked in the real app (desktop/e2e).
+    // Logic tests only (adapters, tab models, services). The UI is checked in the real app
+    // (WebView2 remote debugging, docs/agent/testing.md).
     environment: 'node',
     include: ['src/**/*.test.ts'],
   },

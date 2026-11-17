@@ -1,12 +1,14 @@
 # Kiến trúc (bản đồ cho agent)
 
-> Đối chiếu với code ngày 2026-11-17 (nhánh `refactor/us-20-core`, sau khi tách `packages/core`). Có thể đã cũ: khi nghi ngờ, kiểm tra bằng grep (lệnh ở từng mục). Đổi message, storage key hay API thì cập nhật file này trong cùng commit.
+> Đối chiếu với code ngày 2026-11-17 (nhánh `feat/us-21-tauri`, sau khi thêm app desktop). Có thể đã cũ: khi nghi ngờ, kiểm tra bằng grep (lệnh ở từng mục). Đổi message, storage key hay API thì cập nhật file này trong cùng commit.
 
 ## Thành phần
 - `extension/`: entrypoints `content.ts`, `background.ts`, `popup/`, `options/`, `sidepanel/`, `offscreen/` (phát audio, chỉ Chrome). Phần gắn với trình duyệt ở `src/lib/`: `platform` (adapter `browser.storage` và `fetch` cho các cổng của core), `checker` (chọn checker, checker AI), `ai`, `vocabulary/client.ts` (đọc sổ từ, gửi `VOCAB_*`), `vocab-highlight/highlighter.ts`, `selection` (vùng chọn, thẻ tra từ, phát âm), `grammar` (thẻ trên trang, tên message), `chat` (gọi AI, lưu hội thoại, xem trước trang nguồn), `commands`, `editable-text`, `i18n`, `theme`, `page-theme`, `focus`, `side-panel`, `storage` (Settings, API key, cache kiểm tra), `config`.
 - `backend/`: FastAPI. Catalog ngữ pháp `backend/grammar/fr/*.yaml`; engine ngôn ngữ kế thừa `BaseLanguageEngine`, đăng ký qua `get_language_registry()`; LLM mặc định `mock`; SQLite.
 - `frontend/`: web app đọc sách, gọi backend.
-- `packages/core/` (US-20): logic TS thuần, không biết trình duyệt; storage, `fetch` và đồng hồ đi qua các cổng (`./ports`: `KeyValueStore`, `HttpFetch`, `Clock`). Subpath: `types`, `ports`, `suggestions`, `checker` (mock + interface), `vocabulary` (mô hình, `VocabularyStore`, review, import/export, matcher), `text` (tách câu), `dictionary` (Wiktionary, `LookupCache`), `chat` (prompt, thẻ ngữ pháp), `grammar` (client backend, `AnalysisCache`, rule, luyện tập, `PracticeHistoryStore`), `bookmarks`. Extension import qua `@project3/core/<subpath>`; xem `packages/core/README.md`.
+- `packages/core/` (US-20): logic TS thuần, không biết trình duyệt; storage, `fetch` và đồng hồ đi qua các cổng (`./ports`: `KeyValueStore`, `HttpFetch`, `Clock`). Subpath: `types`, `ports`, `suggestions`, `checker` (mock + interface), `vocabulary` (mô hình, `VocabularyStore`, review, import/export, matcher), `text` (tách câu), `dictionary` (Wiktionary, `LookupCache`), `chat` (prompt, thẻ ngữ pháp), `grammar` (client backend, `AnalysisCache`, rule, luyện tập, `PracticeHistoryStore`), `bookmarks`, `testing` (chỉ cho test: `keyValueStoreContract`, các phép kiểm mọi adapter storage phải qua). Extension và desktop import qua `@project3/core/<subpath>`; xem `packages/core/README.md`.
+- `packages/theme/` (US-21): `theme.css`, token màu, bảng màu tối và style nền; `extension/src/styles.css` và `desktop/src/styles.css` import nó sau Tailwind.
+- `desktop/` (US-21): app Windows Tauri 2. `src/` là React (tab `CheckTab`, `LookupTab`, `VocabularyTab`, `SettingsTab`; `App.tsx` dựng các dịch vụ: store, `LookupCache`, `VocabularyStore`, `MockChecker`), `src/platform/` là adapter cho các cổng của core (`tauri-store.ts` trên `tauri-plugin-store`, `http.ts` là `fetch` của WebView2), `src/i18n.ts` chuỗi VI/EN/FR riêng của desktop. `src-tauri/` (Rust) chỉ mở cửa sổ và nạp plugin `opener`, `store`; quyền trong `capabilities/default.json`, CSP trong `tauri.conf.json`.
 
 ## Luồng chính
 1. Bôi đen từ → `LOOKUP_WORD` → background gọi Wiktionary → thẻ tra từ (lưu ☆ → `VOCAB_COMMAND` → sổ từ).
@@ -44,6 +46,7 @@ Tìm lại: `grep -rnE "_KEY = '|KEY = '|PREFIX = '" extension/src packages/core
 - `storage.session`: `grammarAnalysisCache` (cache phân tích câu, tối đa 100; `AnalysisCache` trong `packages/core/src/grammar/backend.ts`, qua adapter `browser-store.ts`), `chatContext` (câu gửi kèm side panel).
 - `localStorage` của trang extension (chỉ tiện ích hiển thị): `tc-theme`, `tc-popup-tab`, `tc-practice-filter`, `tc-vocab-sort`.
 - `VocabEntry` ánh xạ sang bảng `vocabulary_items` của backend qua `toBackendVocabulary()`.
+- Desktop (US-21): một file `%APPDATA%\com.textchecker.desktop\local.json` (`tauri-plugin-store`, adapter `desktop/src/platform/tauri-store.ts`), tách riêng dữ liệu của extension. Key: `settings` (kiểu `DesktopSettings` trong `desktop/src/settings.ts`: `uiLanguage`, `theme`), `vocabulary` + `vocab:<id>` và `lookupIndex` + `lookup:<từ>` cùng định dạng với extension (ghi bằng `VocabularyStore` và `LookupCache` của core). Không có vùng sync: `legacy` của `VocabularyStore` là store rỗng.
 
 ## API backend (đường dẫn là bất biến)
 Mọi route có tiền tố `/api` (`backend/app/api/__init__.py`). Tìm lại: `grep -rnE "@router\.(get|post|patch|delete)" backend/app/api/routes`.
@@ -53,4 +56,5 @@ Mọi route có tiền tố `/api` (`backend/app/api/__init__.py`). Tìm lại: 
 ## Ràng buộc đã biết
 - Gọi `localhost` từ content script trên trang HTTPS dễ bị chặn: gọi từ background hoặc side panel.
 - Firefox: dùng `sidebarAction` thay `sidePanel` (`src/lib/side-panel.ts`); permission `sidePanel`/`offscreen` chỉ khai báo cho Chrome.
-- Gói zip "sources" của Firefox phải chứa được `packages/core` sau US-20.
+- Gói zip "sources" của Firefox lấy cả `packages/` (core, theme).
+- Desktop: host mới mà app gọi tới phải thêm vào `connect-src` trong CSP (`desktop/src-tauri/tauri.conf.json`), nếu không WebView chặn. Adapter storage của desktop chỉ báo thay đổi trong cùng cửa sổ; cửa sổ thứ hai (US-22) phải báo được thay đổi của cửa sổ khác.

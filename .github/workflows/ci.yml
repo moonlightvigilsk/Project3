@@ -24,7 +24,7 @@ jobs:
           cache: 'npm'
           cache-dependency-path: package-lock.json
 
-      # npm workspaces (extension, packages/core): one lockfile at the repo root (US-20).
+      # npm workspaces (extension, desktop, packages/*): one lockfile at the repo root (US-20).
       - name: Install dependencies
         working-directory: .
         run: npm ci
@@ -78,7 +78,7 @@ jobs:
           cache: 'npm'
           cache-dependency-path: package-lock.json
 
-      # npm workspaces (extension, packages/core): one lockfile at the repo root (US-20).
+      # npm workspaces (extension, desktop, packages/*): one lockfile at the repo root (US-20).
       - name: Install dependencies
         working-directory: .
         run: npm ci
@@ -95,6 +95,38 @@ jobs:
         run: npm run e2e
         env:
           CHROME_PATH: /usr/bin/google-chrome
+
+  # Desktop app (US-21): the TypeScript part only. The Rust/Tauri build and the Windows
+  # installers need a Windows runner with Rust; they come with the release workflow (US-27).
+  desktop:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        working-directory: .
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build the interface
+        run: npx vite build
 
   backend:
     runs-on: ubuntu-latest

@@ -335,8 +335,21 @@ Kiến trúc:
   - Dọn: bỏ dependency `@webext-core/storage` không dùng; bỏ `extension/test/index.html` trùng với `test/index.html` (e2e dùng bản ở gốc); mô tả trong `extension/package.json` theo manifest; `scripts/verify.mjs --scope core` chạy type check và test của core.
   - Tài liệu: `README.md`, `packages/core/README.md`, `docs/agent/architecture.md`, `docs/agent/testing.md`.
 
-**US-21: Khung app Tauri**
+**US-21: Khung app Tauri** ✅ Đã xong
 - AC: `npm create tauri-app` (React-TS) trong `desktop/`. Cửa sổ chính gồm các tab Kiểm tra văn bản (dán chữ vào, gạch chân, Apply), Tra từ, Sổ từ vựng, Cài đặt. Build ra `.msi`/`.exe` (NSIS) bằng `npm run tauri build`. Cần cài Rust và WebView2.
+- Đã làm (nhánh `feat/us-21-tauri`, tách từ `refactor/us-20-core`):
+  - Khung tạo bằng `create-tauri-app` 4.7.5 (React-TS), chỉnh cho repo: workspace `@project3/desktop`, cùng React 19, Vite 7, TypeScript 5.9, Tailwind 4 với extension. Tauri 2.12; Rust chỉ mở cửa sổ và nạp plugin `opener` (mở link bằng trình duyệt), `store` (file dữ liệu). Tên app TextChecker, identifier `com.textchecker.desktop`, icon lấy từ icon extension. Quyền hẹp: `core:default`, `opener:allow-open-url` + `allow-default-urls`, `store:default`. CSP chỉ cho phép chính app, IPC của Tauri, Wiktionary và audio Commons.
+  - Adapter cho các cổng của core (`desktop/src/platform/`): `tauri-store.ts` (`KeyValueStore` trên `tauri-plugin-store`: mỗi lần ghi gọi `save()` một lần và báo thay đổi một lần cho mọi key, các thao tác chạy tuần tự), `http.ts` (`fetch` của WebView2; Wiktionary trả CORS nên không cần client HTTP của Rust). Dữ liệu ở `%APPDATA%\com.textchecker.desktop\local.json`, tách riêng dữ liệu của extension; sổ từ và cache tra từ cùng định dạng với extension (ghi bằng `VocabularyStore`, `LookupCache` của core) để US-25 đồng bộ. Adapter mới chỉ báo thay đổi trong cùng cửa sổ (US-22 thêm cửa sổ thứ hai).
+  - Core: `@project3/core/testing` có `keyValueStoreContract`, các phép kiểm hợp đồng `KeyValueStore` chạy cho `createMemoryStore` và adapter Tauri (đã thử: bắt được store báo từng key, dùng chung tham chiếu, không ngừng theo dõi). `VocabularyStore.snapshot()` để desktop đọc sổ qua store duy nhất của nó.
+  - `packages/theme` (`@project3/theme`): token màu, bảng màu tối, style nền chuyển nguyên từ `extension/src/styles.css`; extension và desktop cùng import. Bản build extension (Chrome, Firefox) giống từng byte bản trước khi chuyển.
+  - Cửa sổ chính: 4 tab theo mẫu tab WAI-ARIA (mũi tên, Home, End), `Ctrl+1…4` ở mọi nơi; tab giữ trạng thái khi chuyển. Chuỗi giao diện VI/EN/FR trong `desktop/src/i18n.ts` (lời giống extension khi cùng một việc), có test đủ key.
+    - Kiểm tra văn bản: dán chữ, `Ctrl+Enter`, `MockChecker` của core (AI vẫn tắt; app ghi rõ bộ kiểm tra chỉ biết vài lỗi thường gặp), gạch chân sóng, bấm chữ gạch chân thì tới thẻ lỗi (loại, sửa thành gì, giải thích, Áp dụng), "Sửa tất cả", báo kết quả cũ khi sửa chữ sau khi kiểm. Model chia đoạn và Apply trong `desktop/src/check/model.ts`.
+    - Tra từ: Wiktionary qua `LookupCache` (như background của extension), thẻ có từ, từ loại, IPA, giống, "Dạng của" (bấm để tra lemma), định nghĩa và ví dụ, từ nguyên, bản dịch tiếng Anh, link Wiktionary; ☆ lưu vào sổ / ★ bỏ lưu.
+    - Sổ từ vựng: danh sách từ đã lưu, tìm, lọc theo trạng thái (kèm số đếm), sắp xếp, đổi trạng thái, "Tra" (mở tab Tra từ), xoá khỏi sổ.
+    - Cài đặt: ngôn ngữ giao diện, giao diện sáng / tối / theo hệ thống (`data-theme` như extension), lưu ngay; đọc được cài đặt thiếu trường.
+  - Bộ cài: `npm run tauri build` ra `TextChecker_0.1.0_x64_en-US.msi` và `TextChecker_0.1.0_x64-setup.exe` (NSIS), chưa ký số (US-27).
+  - `scripts/verify.mjs --scope desktop` (typecheck, vitest, build giao diện), `--tauri` để build cả bộ cài; CI thêm job `desktop` (typecheck, test, build giao diện; chưa build Rust). Tài liệu: `desktop/README.md` (cài Rust, VS Build Tools 2022, proxy, lỗi NSIS khi build), `README.md`, `AGENTS.md`, `docs/agent/architecture.md`, `docs/agent/testing.md` (cách kiểm giao diện trong app thật bằng cổng gỡ lỗi của WebView2).
+  - Chưa làm (ngoài phạm vi): phát âm, liên kết từ điển khác, ôn tập và import/export trong desktop; e2e tự động cho giao diện desktop.
 
 **US-22: Phím tắt toàn hệ thống: tra từ ở mọi ứng dụng**
 Là người dùng, khi bôi đen chữ trong Word, Zalo PC, PDF reader… rồi nhấn `Ctrl+Shift+D`, tôi muốn một cửa sổ nhỏ hiện cạnh con trỏ chuột với thẻ tra từ.

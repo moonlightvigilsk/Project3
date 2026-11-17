@@ -12,7 +12,8 @@ Công cụ học ngữ pháp tiếng Pháp qua ngữ cảnh: đọc văn bản �
 | `backend/` | FastAPI + spaCy `fr_core_news_md` + SQLAlchemy/SQLite. Python 3.14 (`backend/.python-version`), quản lý bằng `uv` |
 | `frontend/` | Web app đọc sách (React 19 + Vite), sẽ nhúng vào app desktop (US-26) |
 | `packages/core/` | Logic TypeScript thuần dùng chung (US-20). KHÔNG import DOM, `chrome`, `browser`; storage và mạng đi qua cổng trong `src/ports/` |
-| `desktop/` | Tauri 2 (chưa có) |
+| `desktop/` | App Windows Tauri 2 (US-21): React + TypeScript trong `src/`, adapter cho các cổng của core trong `src/platform/`, Rust tối thiểu trong `src-tauri/`. Chuỗi VI/EN/FR ở `desktop/src/i18n.ts` |
+| `packages/theme/` | Token màu và chế độ tối (CSS) dùng chung cho extension và desktop |
 | `test/index.html` | Trang thử thủ công, e2e cũng dùng |
 | `docs/` | User story, thiết kế (`docs/design/`: ảnh và CSS xuất từ Figma), `docs/agent/` (tài liệu cho agent) |
 | `scripts/` | `verify.mjs` (cổng kiểm tra một lệnh), `sync-agent-files.mjs` |
@@ -20,7 +21,7 @@ Công cụ học ngữ pháp tiếng Pháp qua ngữ cảnh: đọc văn bản �
 Bản đồ chi tiết (message, storage key, API): `docs/agent/architecture.md`.
 
 ## Lệnh
-- Cổng kiểm tra: `node scripts/verify.mjs --scope <extension|core|frontend|backend|all> [--tests <đường dẫn,…>] [--e2e] [--e2e-files <tên,…>] [--firefox] [--no-build]`
+- Cổng kiểm tra: `node scripts/verify.mjs --scope <extension|core|desktop|frontend|backend|all> [--tests <đường dẫn,…>] [--e2e] [--e2e-files <tên,…>] [--firefox] [--tauri] [--no-build]`
 - Lệnh đơn lẻ và các mức kiểm tra L1–L4: `docs/agent/testing.md`.
 - Môi trường: Windows 11, PowerShell. Không dùng lệnh chỉ chạy được trên bash; ưu tiên `npm run`, `node`, `uv run`.
 - Mạng công ty kiểm tra HTTPS: thêm `--system-certs` cho `uv sync` và `uv run` (lỗi `invalid peer certificate: UnknownIssuer`).
@@ -30,7 +31,7 @@ Bản đồ chi tiết (message, storage key, API): `docs/agent/architecture.md`
 2. Tên message giữa content / background / sidepanel / popup / offscreen.
 3. Manifest: quyền (permissions) và phím tắt mặc định.
 4. Đường dẫn API backend `/api/...` và tên trường JSON.
-5. Chuỗi giao diện luôn đủ 3 ngôn ngữ VI/EN/FR (`extension/src/lib/i18n.ts`).
+5. Chuỗi giao diện luôn đủ 3 ngôn ngữ VI/EN/FR (`extension/src/lib/i18n.ts`, `desktop/src/i18n.ts`).
 6. AI/LLM đang TẮT (`ENABLE_AI = false` trong `extension/src/lib/config.ts`; backend mặc định `LLM_PROVIDER=mock`). Tính năng mới phải chạy được khi AI tắt. Không bật, không đổi model ID, không thêm provider. Muốn đổi thì ghi vào `docs/agent/decisions.md` và hỏi người dùng.
 7. UI: tối giản, chữ làm trọng tâm, không gamification (không điểm, chuỗi ngày, huy hiệu), ưu tiên desktop, chế độ tối, thao tác chính dùng được bằng bàn phím (Tab / Esc / Enter, phím tắt ở `src/lib/commands.ts`).
 
@@ -40,6 +41,11 @@ Bản đồ chi tiết (message, storage key, API): `docs/agent/architecture.md`
 - Màu: chỉ dùng token trong `packages/theme/theme.css` (dùng chung với desktop; tên cũ `parchment-*`, `ink-*` vẫn giữ nhưng giá trị đã đổi) và biến `--tc-*` trong `src/lib/theme.ts` cho phần chèn vào trang. Không mã màu cứng; màu mới phải có bản tối.
 - Setting mới: thêm vào kiểu `Settings` (`src/types/index.ts`) kèm giá trị mặc định, đọc được dữ liệu cũ chưa có trường đó.
 - Permission mới khai báo trong `wxt.config.ts`. Không thêm thư viện nặng.
+
+**Desktop**
+- Logic dùng được ở cả hai app đặt ở `packages/core`; `desktop/src/` chỉ chứa UI, adapter (`src/platform/`) và phần riêng của desktop.
+- Quyền Tauri mới khai báo trong `src-tauri/capabilities/default.json` (hẹp nhất có thể); host mạng mới thêm vào `connect-src` của CSP trong `src-tauri/tauri.conf.json`.
+- Màu chỉ dùng token của `packages/theme/theme.css`, như extension.
 
 **Backend**
 - Cài và chạy bằng `uv` (`uv sync`, `uv run …`). Thêm thư viện bằng `uv add`, commit cả `uv.lock` (CI dùng `uv sync --locked`).
