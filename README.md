@@ -14,6 +14,7 @@ Lộ trình chi tiết và trạng thái từng user story: [docs/user-stories.m
 |---|---|---|
 | [extension/](extension/) | **TextChecker** – extension Chrome/Edge/Brave/Firefox (WXT, React 19, TypeScript, Tailwind 4): tra từ Wiktionary, sổ từ vựng, phân tích ngữ pháp câu, thẻ ngữ pháp, luyện đặt câu, kiểm tra chính tả trong ô nhập, side panel trợ lý. | Giai đoạn 1 – xong US-01 → US-19 |
 | [backend/](backend/) | API FastAPI + spaCy (`fr_core_news_md`) + SQLite: catalog ngữ pháp, phân tích câu, chấm bài luyện tập, đọc PDF/EPUB/TXT, sổ từ vựng. LLM: `mock` (mặc định, offline), OpenAI, Gemini, Ollama. | Dùng chung cho extension và web app |
+| [packages/core/](packages/core/) | `@project3/core` – logic TypeScript dùng chung, không phụ thuộc trình duyệt: sổ từ vựng, tra từ Wiktionary, gợi ý sửa lỗi, tách câu, client backend ngữ pháp, bookmarks, lịch sử luyện tập. Storage và mạng đi qua interface, mỗi app tự cài đặt. | Dùng chung cho extension và app desktop (US-20) |
 | [frontend/](frontend/) | Web app đọc sách (React 19, Vite): Reader từng câu, giải thích ngữ pháp, luyện viết, Notebook. | Sẽ nhúng vào app desktop (US-26) |
 | [test/](test/) | Trang thử nghiệm thủ công cho extension (`test/index.html`). | |
 | [docs/](docs/) | User stories, thiết kế Figma (`docs/design/`). | |
@@ -58,8 +59,8 @@ Volume `/app/data` giữ database SQLite, file tải lên và cache. Đổi LLM 
 ### 2. Extension
 
 ```bash
+npm install              # ở gốc repo: cài extension và packages/core (npm workspaces)
 cd extension
-npm install
 npm run dev              # mở trình duyệt với extension, hot reload
 ```
 
@@ -84,17 +85,21 @@ Phím tắt trong Reader: `j`/`k` chuyển câu, `e` giải thích, `p` luyện 
 ## Kiểm thử
 
 ```bash
-cd extension && npx tsc --noEmit && npm test && npm run e2e
-cd backend   && uv run pytest
-cd frontend  && npm test && npm run build
+npm install                                    # ở gốc repo, một lần
+cd extension     && npx tsc --noEmit && npm test && npm run e2e
+cd packages/core && npm run typecheck && npm test
+cd backend       && uv run pytest
+cd frontend      && npm test && npm run build
 ```
+
+Hoặc chạy tất cả bằng một lệnh: `node scripts/verify.mjs --scope all --e2e --firefox` (chi tiết: [docs/agent/testing.md](docs/agent/testing.md)).
 
 Quy ước: mỗi user story chỉ chạy test liên quan; hết một epic thì chạy toàn bộ (xem mục *Kiểm thử* trong [docs/user-stories.md](docs/user-stories.md)).
 
 ## CI / Release
 
-- [.github/workflows/ci.yml](.github/workflows/ci.yml) (push và PR vào `master`): extension (type check, build Chrome + Firefox, unit test, e2e); backend (`uv sync --locked`, `pytest`); build image Docker và kiểm tra `/api/health`.
-- [.github/workflows/release.yml](.github/workflows/release.yml): đẩy tag trùng `version` trong `extension/package.json` (vd. `v1.0.1`) → chạy test, build zip, tạo GitHub Release.
+- [.github/workflows/ci.yml](.github/workflows/ci.yml) (push và PR vào `master`): `npm ci` ở gốc repo; extension (type check, build Chrome + Firefox, tải bản build lên làm artifact, unit test, e2e); `packages/core` (type check không có kiểu DOM, unit test); backend (`uv sync --locked`, `pytest`); build image Docker và kiểm tra `/api/health`.
+- [.github/workflows/release.yml](.github/workflows/release.yml): đẩy tag trùng `version` trong `extension/package.json` (vd. `v1.0.1`) → chạy test (cả `packages/core`), build zip, tạo GitHub Release. Zip mã nguồn cho Firefox lấy từ gốc repo, gồm `extension/` và `packages/core/`; người duyệt build lại bằng `npm ci && npm run build:firefox -w extension`.
 
 ## Thêm ngôn ngữ mới (backend)
 

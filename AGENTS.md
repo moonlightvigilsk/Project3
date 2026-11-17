@@ -11,7 +11,7 @@ Công cụ học ngữ pháp tiếng Pháp qua ngữ cảnh: đọc văn bản �
 | `extension/` | WXT (MV3) + React 19 + TypeScript strict + Tailwind 4 (Chrome/Edge/Firefox) |
 | `backend/` | FastAPI + spaCy `fr_core_news_md` + SQLAlchemy/SQLite. Python 3.14 (`backend/.python-version`), quản lý bằng `uv` |
 | `frontend/` | Web app đọc sách (React 19 + Vite), sẽ nhúng vào app desktop (US-26) |
-| `packages/core/` | Logic TypeScript thuần dùng chung (có sau US-20). KHÔNG import DOM, `chrome`, `browser` |
+| `packages/core/` | Logic TypeScript thuần dùng chung (US-20). KHÔNG import DOM, `chrome`, `browser`; storage và mạng đi qua cổng trong `src/ports/` |
 | `desktop/` | Tauri 2 (chưa có) |
 | `test/index.html` | Trang thử thủ công, e2e cũng dùng |
 | `docs/` | User story, thiết kế (`docs/design/`: ảnh và CSS xuất từ Figma), `docs/agent/` (tài liệu cho agent) |

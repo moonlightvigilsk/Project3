@@ -1,12 +1,12 @@
 # Kiến trúc (bản đồ cho agent)
 
-> Đối chiếu với code ngày 2026-11-16 (nhánh `master` sau khi merge `ui_update`). Có thể đã cũ: khi nghi ngờ, kiểm tra bằng grep (lệnh ở từng mục). Đổi message, storage key hay API thì cập nhật file này trong cùng commit.
+> Đối chiếu với code ngày 2026-11-17 (nhánh `refactor/us-20-core`, sau khi tách `packages/core`). Có thể đã cũ: khi nghi ngờ, kiểm tra bằng grep (lệnh ở từng mục). Đổi message, storage key hay API thì cập nhật file này trong cùng commit.
 
 ## Thành phần
-- `extension/`: entrypoints `content.ts`, `background.ts`, `popup/`, `options/`, `sidepanel/`, `offscreen/` (phát audio, chỉ Chrome). Logic ở `src/lib/`: `checker`, `suggestions`, `dictionary`, `vocabulary`, `vocab-highlight`, `selection`, `grammar`, `chat`, `bookmarks`, `commands`, `editable-text`, `i18n`, `theme`, `page-theme`, `focus`, `side-panel`, `storage`, `config`.
+- `extension/`: entrypoints `content.ts`, `background.ts`, `popup/`, `options/`, `sidepanel/`, `offscreen/` (phát audio, chỉ Chrome). Phần gắn với trình duyệt ở `src/lib/`: `platform` (adapter `browser.storage` và `fetch` cho các cổng của core), `checker` (chọn checker, checker AI), `ai`, `vocabulary/client.ts` (đọc sổ từ, gửi `VOCAB_*`), `vocab-highlight/highlighter.ts`, `selection` (vùng chọn, thẻ tra từ, phát âm), `grammar` (thẻ trên trang, tên message), `chat` (gọi AI, lưu hội thoại, xem trước trang nguồn), `commands`, `editable-text`, `i18n`, `theme`, `page-theme`, `focus`, `side-panel`, `storage` (Settings, API key, cache kiểm tra), `config`.
 - `backend/`: FastAPI. Catalog ngữ pháp `backend/grammar/fr/*.yaml`; engine ngôn ngữ kế thừa `BaseLanguageEngine`, đăng ký qua `get_language_registry()`; LLM mặc định `mock`; SQLite.
 - `frontend/`: web app đọc sách, gọi backend.
-- `packages/core/` (sau US-20): logic TS thuần, không biết trình duyệt; môi trường đi qua các "cổng" (ports).
+- `packages/core/` (US-20): logic TS thuần, không biết trình duyệt; storage, `fetch` và đồng hồ đi qua các cổng (`./ports`: `KeyValueStore`, `HttpFetch`, `Clock`). Subpath: `types`, `ports`, `suggestions`, `checker` (mock + interface), `vocabulary` (mô hình, `VocabularyStore`, review, import/export, matcher), `text` (tách câu), `dictionary` (Wiktionary, `LookupCache`), `chat` (prompt, thẻ ngữ pháp), `grammar` (client backend, `AnalysisCache`, rule, luyện tập, `PracticeHistoryStore`), `bookmarks`. Extension import qua `@project3/core/<subpath>`; xem `packages/core/README.md`.
 
 ## Luồng chính
 1. Bôi đen từ → `LOOKUP_WORD` → background gọi Wiktionary → thẻ tra từ (lưu ☆ → `VOCAB_COMMAND` → sổ từ).

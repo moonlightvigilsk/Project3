@@ -71,7 +71,7 @@ Mỗi lỗi ghi: mức độ (Nghiêm trọng / Nên sửa / Nhỏ), `file:dòng
 Theo mức trong `docs/agent/testing.md`:
 
 - Mặc định **L2**, chỉ test liên quan tới US này (file test mới hoặc bị sửa, và test của module mà US đụng tới):
-  `node scripts/verify.mjs --scope extension --tests <đường dẫn,…>` (đường dẫn tính từ `extension/`, ví dụ `src/lib/dictionary`). Thêm `--e2e-files <tên>` nếu US đổi UI trên trang, `--firefox` nếu đổi manifest hoặc API trình duyệt, `--scope backend` nếu đụng backend. Không chạy lại toàn bộ test của các US trước.
+  `node scripts/verify.mjs --scope extension --tests <đường dẫn,…>` (đường dẫn tính từ `extension/`, ví dụ `src/lib/selection`; code trong `packages/core` thì thêm `--scope core --tests <…>`, đường dẫn tính từ `packages/core/`, ví dụ `src/dictionary`). Thêm `--e2e-files <tên>` nếu US đổi UI trên trang, `--firefox` nếu đổi manifest hoặc API trình duyệt, `--scope backend` nếu đụng backend. Không chạy lại toàn bộ test của các US trước.
 - **L3** (`node scripts/verify.mjs --scope all --e2e --firefox`) khi US này là US cuối của một epic (các US còn lại trong epic đều đã ✅) hoặc là refactor/di chuyển code.
 
 Ghi lại kết quả thật của từng bước. Bước nào lỗi thì trích phần lỗi chính (log ở `.verify-logs/`), không tóm tắt chung chung là "có lỗi". SKIP không phải PASS.

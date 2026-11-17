@@ -105,7 +105,7 @@ async function lookupCached(text: string): Promise<LookupResponse> {
 
 // --- Grammar analysis (US-17) ---------------------------------------------------
 
-const ruleCatalog = new RuleCatalog((input, init) => fetch(input, init));
+const ruleCatalog = new RuleCatalog(browserFetch);
 // storage.session keeps analyses while the browser runs, across service-worker restarts.
 const analysisCache = new AnalysisCache(browserStore('session'));
 
@@ -115,7 +115,7 @@ async function analyzeGrammar(text: string): Promise<AnalyzeGrammarReply> {
   if (!sentence) return { status: 'ok', analysis: { sentence, structures: [] } };
   const cached = await analysisCache.get(baseUrl, sentence);
   if (cached) return { status: 'ok', analysis: cached };
-  const reply = await analyzeWithBackend(baseUrl, sentence, (input, init) => fetch(input, init), ruleCatalog);
+  const reply = await analyzeWithBackend(baseUrl, sentence, browserFetch, ruleCatalog);
   if (reply.status === 'ok') await analysisCache.set(baseUrl, sentence, reply.analysis);
   return reply;
 }
@@ -127,7 +127,7 @@ async function grammarRule(ruleId: string): Promise<GrammarRuleReply> {
   const baseUrl = backendUrlOrDefault((await settingsStorage.getValue()).backendUrl);
   const cached = ruleCache.get(baseUrl, ruleId);
   if (cached) return { status: 'ok', rule: cached };
-  const reply = await fetchRule(baseUrl, ruleId, (input, init) => fetch(input, init));
+  const reply = await fetchRule(baseUrl, ruleId, browserFetch);
   if (reply.status === 'ok') ruleCache.set(baseUrl, ruleId, reply.rule);
   return reply;
 }
@@ -138,7 +138,7 @@ const practiceHistory = new PracticeHistoryStore(localStore);
 /** US-19: grade a sentence on the backend, then keep the attempt in storage.local. */
 async function practice(req: PracticeRequest): Promise<PracticeReply> {
   const baseUrl = backendUrlOrDefault((await settingsStorage.getValue()).backendUrl);
-  const reply = await submitPractice(baseUrl, req, (input, init) => fetch(input, init));
+  const reply = await submitPractice(baseUrl, req, browserFetch);
   if (reply.status === 'ok') {
     try {
       await practiceHistory.add(attemptFromResult(reply.result, req));
@@ -554,7 +554,7 @@ export default defineBackground(() => {
           const { backendUrl } = message.payload as { backendUrl: string };
           const url = normalizeBackendUrl(backendUrl);
           const reply: BackendCheckReply = url
-            ? await checkBackend(url, (input, init) => fetch(input, init))
+            ? await checkBackend(url, browserFetch)
             : { status: 'error', httpStatus: null, message: 'invalid URL' };
           sendResponse({ success: true, reply });
           break;
