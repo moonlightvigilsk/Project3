@@ -40,6 +40,28 @@ export interface Strings {
   cardEtymology: string;
   cardTranslations: string;
   lookupMore: string;
+
+  // Vocabulary
+  vocabSave: string;
+  vocabSaved: string;
+  vocabSaveFailed: string;
+  vocabTitle: (count: number) => string;
+  vocabSearchPlaceholder: string;
+  vocabFilterLabel: string;
+  vocabFilterAll: string;
+  vocabStatusNew: string;
+  vocabStatusLearning: string;
+  vocabStatusKnown: string;
+  vocabStatusLabel: (word: string) => string;
+  vocabSortLabel: string;
+  vocabSortRecent: string;
+  vocabSortAlpha: string;
+  vocabSortStatus: string;
+  vocabEmpty: string;
+  vocabEmptyDesc: string;
+  vocabNoMatch: string;
+  vocabLookUp: string;
+  vocabRemove: (word: string) => string;
 }
 
 export const LANGUAGE_NAMES: Record<UILanguage, string> = { vi: 'Tiếng Việt', en: 'English', fr: 'Français' };
@@ -78,6 +100,27 @@ export const STRINGS: Record<UILanguage, Strings> = {
     cardEtymology: 'Từ nguyên',
     cardTranslations: 'Dịch',
     lookupMore: 'Xem đầy đủ trên Wiktionary',
+
+    vocabSave: 'Lưu vào sổ từ vựng',
+    vocabSaved: 'Đã lưu',
+    vocabSaveFailed: 'Không lưu được vào sổ từ.',
+    vocabTitle: (n) => `Sổ từ vựng (${n})`,
+    vocabSearchPlaceholder: 'Tìm từ, nghĩa, ghi chú…',
+    vocabFilterLabel: 'Lọc theo trạng thái',
+    vocabFilterAll: 'Tất cả',
+    vocabStatusNew: 'Mới',
+    vocabStatusLearning: 'Đang học',
+    vocabStatusKnown: 'Đã thuộc',
+    vocabStatusLabel: (w) => `Trạng thái của « ${w} »`,
+    vocabSortLabel: 'Sắp xếp',
+    vocabSortRecent: 'Mới thêm',
+    vocabSortAlpha: 'A → Z',
+    vocabSortStatus: 'Theo trạng thái',
+    vocabEmpty: 'Sổ từ còn trống',
+    vocabEmptyDesc: 'Tra một từ ở tab Tra từ, rồi bấm « Lưu vào sổ từ vựng ».',
+    vocabNoMatch: 'Không có từ nào khớp',
+    vocabLookUp: 'Tra',
+    vocabRemove: (w) => `Xoá « ${w} » khỏi sổ`,
   },
   en: {
     appName: 'TextChecker',
@@ -112,6 +155,27 @@ export const STRINGS: Record<UILanguage, Strings> = {
     cardEtymology: 'Etymology',
     cardTranslations: 'Translations',
     lookupMore: 'Full entry on Wiktionary',
+
+    vocabSave: 'Save to vocabulary',
+    vocabSaved: 'Saved',
+    vocabSaveFailed: 'Could not save to the vocabulary.',
+    vocabTitle: (n) => `Vocabulary (${n})`,
+    vocabSearchPlaceholder: 'Search words, meanings, notes…',
+    vocabFilterLabel: 'Filter by status',
+    vocabFilterAll: 'All',
+    vocabStatusNew: 'New',
+    vocabStatusLearning: 'Learning',
+    vocabStatusKnown: 'Known',
+    vocabStatusLabel: (w) => `Status of « ${w} »`,
+    vocabSortLabel: 'Sort',
+    vocabSortRecent: 'Recently added',
+    vocabSortAlpha: 'A → Z',
+    vocabSortStatus: 'By status',
+    vocabEmpty: 'Your notebook is empty',
+    vocabEmptyDesc: 'Look a word up in the Look up tab, then click « Save to vocabulary ».',
+    vocabNoMatch: 'No matching words',
+    vocabLookUp: 'Look up',
+    vocabRemove: (w) => `Remove « ${w} » from the vocabulary`,
   },
   fr: {
     appName: 'TextChecker',
@@ -146,6 +210,27 @@ export const STRINGS: Record<UILanguage, Strings> = {
     cardEtymology: 'Étymologie',
     cardTranslations: 'Traductions',
     lookupMore: 'Article complet sur le Wiktionnaire',
+
+    vocabSave: 'Ajouter au vocabulaire',
+    vocabSaved: 'Enregistré',
+    vocabSaveFailed: "Impossible d'enregistrer dans le vocabulaire.",
+    vocabTitle: (n) => `Vocabulaire (${n})`,
+    vocabSearchPlaceholder: 'Chercher un mot, un sens, une note…',
+    vocabFilterLabel: 'Filtrer par statut',
+    vocabFilterAll: 'Tous',
+    vocabStatusNew: 'Nouveau',
+    vocabStatusLearning: 'En cours',
+    vocabStatusKnown: 'Acquis',
+    vocabStatusLabel: (w) => `Statut de « ${w} »`,
+    vocabSortLabel: 'Trier',
+    vocabSortRecent: 'Ajout récent',
+    vocabSortAlpha: 'A → Z',
+    vocabSortStatus: 'Par statut',
+    vocabEmpty: 'Votre carnet est vide',
+    vocabEmptyDesc: 'Cherchez un mot dans l’onglet Dictionnaire, puis cliquez sur « Ajouter au vocabulaire ».',
+    vocabNoMatch: 'Aucun mot ne correspond',
+    vocabLookUp: 'Chercher',
+    vocabRemove: (w) => `Retirer « ${w} » du vocabulaire`,
   },
 };
 

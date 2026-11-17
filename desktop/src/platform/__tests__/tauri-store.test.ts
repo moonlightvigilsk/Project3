@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { createMemoryStore } from '@project3/core/ports';
 import { keyValueStoreContract } from '@project3/core/testing';
+import { VOCABULARY_KEY, VocabularyStore, entryKey, parseMeta } from '@project3/core/vocabulary';
 import { tauriKeyValueStore, type StoreLike } from '../tauri-store';
 
 /** Stands in for the plugin's Store: values cross the IPC as JSON, `save()` is counted. */
@@ -61,5 +63,23 @@ describe('tauriKeyValueStore', () => {
     const store = tauriKeyValueStore(fakeStore().store);
     await store.set({ a: null });
     expect(await store.get(['a'])).toEqual({ a: null });
+  });
+});
+
+describe('VocabularyStore over the Tauri adapter', () => {
+  it('a watcher of the meta record finds the new entry already written', async () => {
+    const local = tauriKeyValueStore(fakeStore().store);
+    const notebook = new VocabularyStore({ local, legacy: createMemoryStore() }, () => 1);
+    await notebook.ensureReady();
+    const seen: unknown[] = [];
+    local.watch((changes) => {
+      if (!changes[VOCABULARY_KEY]) return;
+      const meta = parseMeta(changes[VOCABULARY_KEY].newValue);
+      // Read right away, as the notebook view does: the entry must already be stored.
+      void local.get(Object.keys(meta?.index ?? {}).map(entryKey)).then((items) => seen.push(Object.keys(items)));
+    });
+    await notebook.apply({ op: 'save', draft: { word: 'ami' } });
+    await notebook.snapshot();
+    expect(seen).toEqual([['vocab:ami']]);
   });
 });

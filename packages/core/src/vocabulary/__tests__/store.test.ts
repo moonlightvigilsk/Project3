@@ -173,3 +173,25 @@ describe('parseBookmarkSubtitle with multi-word parts of speech', () => {
     });
   });
 });
+
+describe('VocabularyStore.snapshot (US-21)', () => {
+  it('returns the notebook after the pending writes, as a copy', async () => {
+    const store = new VocabularyStore({ local: createMemoryStore(), legacy: createMemoryStore() }, () => T0);
+    const saving = store.apply({ op: 'save', draft: { word: 'ami', definitions: ['friend'] } });
+    const snap = await store.snapshot();
+    await saving;
+    expect(Object.keys(snap.entries)).toEqual(['ami']);
+    expect(snap.entries.ami).toMatchObject({ word: 'ami', saved: true, definitions: ['friend'] });
+
+    snap.entries.ami.status = 'known';
+    delete snap.entries.ami;
+    expect((await store.snapshot()).entries.ami).toMatchObject({ status: 'new' });
+  });
+
+  it('is empty for a new notebook and writes nothing more than ensureReady', async () => {
+    const local = createMemoryStore();
+    const store = new VocabularyStore({ local, legacy: createMemoryStore() }, () => T0);
+    expect((await store.snapshot()).entries).toEqual({});
+    expect(Object.keys(local.data)).toEqual([VOCABULARY_KEY]);
+  });
+});

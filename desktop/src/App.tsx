@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { AppContext, useApp, type AppServices, type AppState } from './app-context';
+import { AppContext, ShellContext, useApp, type AppServices, type AppState, type ShellActions } from './app-context';
 import { strings, type Strings } from './i18n';
 import { LookupCache } from '@project3/core/dictionary';
+import { createMemoryStore } from '@project3/core/ports';
+import { VocabularyStore } from '@project3/core/vocabulary';
 import { createLookup } from './lookup/service';
 import { desktopFetch } from './platform/http';
 import { openTauriStore } from './platform/tauri-store';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type DesktopSettings } from './settings';
 import { applyTheme } from './theme';
 import { LookupTab } from './tabs/LookupTab';
+import { VocabularyTab } from './tabs/VocabularyTab';
 import { SettingsTab } from './tabs/SettingsTab';
 
 /** Main window (US-21): four sections as tabs. Ctrl+1…4 or the arrow keys switch between them. */
@@ -24,7 +27,9 @@ const TAB_LABEL: Record<TabId, (t: Strings) => string> = {
 async function openServices(): Promise<{ services: AppServices; settings: DesktopSettings }> {
   const local = await openTauriStore('local.json');
   const lookup = createLookup(new LookupCache(local), desktopFetch);
-  return { services: { local, lookup }, settings: await loadSettings(local) };
+  // No storage.sync on desktop: the old `dictionary` list (legacy) is always empty.
+  const vocabulary = new VocabularyStore({ local, legacy: createMemoryStore() });
+  return { services: { local, lookup, vocabulary }, settings: await loadSettings(local) };
 }
 
 export function App() {
@@ -69,6 +74,16 @@ function Shell() {
   const { t } = useApp();
   const [active, setActive] = useState<TabId>('check');
   const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
+  const [lookupRequest, setLookupRequest] = useState<{ word: string; seq: number }>();
+  const actions = useMemo<ShellActions>(
+    () => ({
+      lookUp: (word) => {
+        setActive('lookup');
+        setLookupRequest((prev) => ({ word, seq: (prev?.seq ?? 0) + 1 }));
+      },
+    }),
+    []
+  );
 
   const select = useCallback((id: TabId, focus = false) => {
     setActive(id);
@@ -104,42 +119,45 @@ function Shell() {
   };
 
   return (
-    <div className="min-h-screen bg-parchment-100 text-ink-900 font-sans flex flex-col">
-      <header className="flex items-center gap-6 border-b border-stone-border bg-parchment-50 px-6 py-3">
-        <h1 className="font-serif text-lg font-bold tracking-tight">{t.appName}</h1>
-        <nav role="tablist" aria-label={t.tabsLabel} className="flex gap-1">
+    <ShellContext.Provider value={actions}>
+      <div className="min-h-screen bg-parchment-100 text-ink-900 font-sans flex flex-col">
+        <header className="flex items-center gap-6 border-b border-stone-border bg-parchment-50 px-6 py-3">
+          <h1 className="font-serif text-lg font-bold tracking-tight">{t.appName}</h1>
+          <nav role="tablist" aria-label={t.tabsLabel} className="flex gap-1">
+            {TABS.map((id) => (
+              <button
+                key={id}
+                ref={(el) => {
+                  tabRefs.current[id] = el;
+                }}
+                id={`tab-${id}`}
+                role="tab"
+                type="button"
+                aria-selected={active === id}
+                aria-controls={`panel-${id}`}
+                tabIndex={active === id ? 0 : -1}
+                onClick={() => select(id)}
+                onKeyDown={onTabKey}
+                className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  active === id ? 'bg-ink-900 text-parchment-50' : 'text-ink-600 hover:bg-parchment-200 hover:text-ink-900'
+                }`}
+              >
+                {TAB_LABEL[id](t)}
+              </button>
+            ))}
+          </nav>
+        </header>
+        <main className="flex-1 overflow-auto">
           {TABS.map((id) => (
-            <button
-              key={id}
-              ref={(el) => {
-                tabRefs.current[id] = el;
-              }}
-              id={`tab-${id}`}
-              role="tab"
-              type="button"
-              aria-selected={active === id}
-              aria-controls={`panel-${id}`}
-              tabIndex={active === id ? 0 : -1}
-              onClick={() => select(id)}
-              onKeyDown={onTabKey}
-              className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                active === id ? 'bg-ink-900 text-parchment-50' : 'text-ink-600 hover:bg-parchment-200 hover:text-ink-900'
-              }`}
-            >
-              {TAB_LABEL[id](t)}
-            </button>
+            // Panels stay mounted so a tab keeps its state (text being checked, search…).
+            <section key={id} id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} hidden={active !== id} className="mx-auto max-w-4xl px-6 py-8">
+              {id === 'lookup' && <LookupTab request={lookupRequest} />}
+              {id === 'vocabulary' && <VocabularyTab />}
+              {id === 'settings' && <SettingsTab />}
+            </section>
           ))}
-        </nav>
-      </header>
-      <main className="flex-1 overflow-auto">
-        {TABS.map((id) => (
-          // Panels stay mounted so a tab keeps its state (text being checked, search…).
-          <section key={id} id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} hidden={active !== id} className="mx-auto max-w-4xl px-6 py-8">
-            {id === 'lookup' && <LookupTab />}
-            {id === 'settings' && <SettingsTab />}
-          </section>
-        ))}
-      </main>
-    </div>
+        </main>
+      </div>
+    </ShellContext.Provider>
   );
 }

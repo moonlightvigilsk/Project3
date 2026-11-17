@@ -138,6 +138,19 @@ export class VocabularyStore {
     });
   }
 
+  /**
+   * Copy of the notebook, after the writes already asked for (US-21: the desktop app reads
+   * through its single store; the extension's pages read storage.local, client.ts).
+   */
+  snapshot(): Promise<VocabularyState> {
+    return this.serialize(async () => {
+      const { state } = await this.load();
+      const entries: VocabularyState['entries'] = {};
+      for (const [id, entry] of Object.entries(state.entries)) entries[id] = { ...entry };
+      return { ...state, entries };
+    });
+  }
+
   /** Lowercased words whose spelling errors must not be reported. */
   ignoredSpellings(): Promise<Set<string>> {
     return this.serialize(async () => ignoredSpellings((await this.load()).state));

@@ -1,7 +1,9 @@
-import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import type { DictionaryEntry, Gender, LookupResponse, LookupResult } from '@project3/core/dictionary';
+import { vocabDraftFromLookup, vocabId } from '@project3/core/vocabulary';
 import { useApp } from '../app-context';
+import { useNotebook } from '../vocabulary/use-notebook';
 
 /** Dictionary words, in French like the extension's card (lookup-ui.ts). */
 const GENDER_LABEL: Record<Gender, string> = { m: 'masculin', f: 'féminin', mf: 'masculin et féminin' };
@@ -9,8 +11,11 @@ const MAX_SENSES = 6;
 
 type View = { state: 'idle' } | { state: 'loading'; query: string } | { state: 'done'; query: string; response: LookupResponse };
 
-/** Look-up tab (US-21): a word → its Wiktionary entry (lookups go through the cache in local.json). */
-export function LookupTab() {
+/**
+ * Look-up tab (US-21): a word → its Wiktionary entry (lookups go through the cache in local.json),
+ * saved to the notebook with one click. `request` comes from another tab ("Look up" in the notebook).
+ */
+export function LookupTab({ request }: { request?: { word: string; seq: number } }) {
   const { t, services } = useApp();
   const [query, setQuery] = useState('');
   const [view, setView] = useState<View>({ state: 'idle' });
@@ -28,6 +33,15 @@ export function LookupTab() {
     if (id === latest.current) setView({ state: 'done', query: word, response });
   };
 
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!request) return;
+    setQuery(request.word);
+    void run(request.word);
+    inputRef.current?.focus();
+    // Only a new request (seq) runs a lookup, not a re-render.
+  }, [request?.seq]);
+
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     void run(query);
@@ -41,6 +55,7 @@ export function LookupTab() {
         </label>
         <div className="flex gap-2">
           <input
+            ref={inputRef}
             id="lookup-input"
             type="search"
             lang="fr"
@@ -94,9 +109,12 @@ function ResultCard({ result, onLookup }: { result: LookupResult; onLookup: (wor
 
   return (
     <article className="space-y-5 rounded-xl border border-stone-border bg-parchment-50 p-6 shadow-sm" aria-label={result.lemma}>
-      <header>
-        <h2 lang="fr" className="font-serif text-2xl font-bold">{result.formOf ? result.word : result.lemma}</h2>
-        {meta.length > 0 && <p className="mt-1 text-sm text-ink-500">{meta.join(' · ')}</p>}
+      <header className="flex items-start justify-between gap-4">
+        <div>
+          <h2 lang="fr" className="font-serif text-2xl font-bold">{result.formOf ? result.word : result.lemma}</h2>
+          {meta.length > 0 && <p className="mt-1 text-sm text-ink-500">{meta.join(' · ')}</p>}
+        </div>
+        <SaveButton result={result} />
       </header>
 
       {result.formOf && (
@@ -139,6 +157,47 @@ function ResultCard({ result, onLookup }: { result: LookupResult; onLookup: (wor
         </button>
       </footer>
     </article>
+  );
+}
+
+/** ☆ / ★: saves the lemma to the notebook, or takes it out again (like the extension's card). */
+function SaveButton({ result }: { result: LookupResult }) {
+  const { t, services } = useApp();
+  const notebook = useNotebook();
+  const [failed, setFailed] = useState(false);
+  const id = vocabId(result.lemma);
+  const saved = !!notebook?.entries[id]?.saved;
+
+  const toggle = () => {
+    setFailed(false);
+    const op = saved
+      ? services.vocabulary.apply({ op: 'unsave', id })
+      : services.vocabulary.apply({ op: 'save', draft: vocabDraftFromLookup(result, { url: null, title: null }) });
+    op.catch(() => setFailed(true));
+  };
+
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <button
+        type="button"
+        onClick={toggle}
+        disabled={!notebook}
+        aria-pressed={saved}
+        className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+          saved ? 'border-transparent bg-note text-ink-900' : 'border-stone-border text-ink-700 hover:bg-parchment-200'
+        }`}
+      >
+        <span aria-hidden="true" className={saved ? 'text-star' : ''}>
+          {saved ? '★' : '☆'}
+        </span>
+        {saved ? t.vocabSaved : t.vocabSave}
+      </button>
+      {failed && (
+        <span role="alert" className="text-xs text-ink-700">
+          {t.vocabSaveFailed}
+        </span>
+      )}
+    </div>
   );
 }
 
