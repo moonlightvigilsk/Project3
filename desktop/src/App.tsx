@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { AppContext, ShellContext, useApp, type AppServices, type AppState, type ShellActions } from './app-context';
 import { strings, type Strings } from './i18n';
+import { MockChecker } from '@project3/core/checker';
 import { LookupCache } from '@project3/core/dictionary';
 import { createMemoryStore } from '@project3/core/ports';
 import { VocabularyStore } from '@project3/core/vocabulary';
@@ -9,6 +10,7 @@ import { desktopFetch } from './platform/http';
 import { openTauriStore } from './platform/tauri-store';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type DesktopSettings } from './settings';
 import { applyTheme } from './theme';
+import { CheckTab } from './tabs/CheckTab';
 import { LookupTab } from './tabs/LookupTab';
 import { VocabularyTab } from './tabs/VocabularyTab';
 import { SettingsTab } from './tabs/SettingsTab';
@@ -29,7 +31,9 @@ async function openServices(): Promise<{ services: AppServices; settings: Deskto
   const lookup = createLookup(new LookupCache(local), desktopFetch);
   // No storage.sync on desktop: the old `dictionary` list (legacy) is always empty.
   const vocabulary = new VocabularyStore({ local, legacy: createMemoryStore() });
-  return { services: { local, lookup, vocabulary }, settings: await loadSettings(local) };
+  // AI is off (AGENTS.md, invariant 6): the offline rules of the core's MockChecker.
+  const checker = new MockChecker();
+  return { services: { local, lookup, vocabulary, checker }, settings: await loadSettings(local) };
 }
 
 export function App() {
@@ -151,6 +155,7 @@ function Shell() {
           {TABS.map((id) => (
             // Panels stay mounted so a tab keeps its state (text being checked, search…).
             <section key={id} id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} hidden={active !== id} className="mx-auto max-w-4xl px-6 py-8">
+              {id === 'check' && <CheckTab />}
               {id === 'lookup' && <LookupTab request={lookupRequest} />}
               {id === 'vocabulary' && <VocabularyTab />}
               {id === 'settings' && <SettingsTab />}

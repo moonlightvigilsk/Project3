@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import type { GrammarChecker } from '@project3/core/checker';
 import type { KeyValueStore } from '@project3/core/ports';
 import type { VocabularyStore } from '@project3/core/vocabulary';
 import type { Strings } from './i18n';
@@ -13,6 +14,8 @@ export interface AppServices {
   lookup: Lookup;
   /** The notebook's only writer in the app (one window), over `local`. */
   vocabulary: VocabularyStore;
+  /** Grammar checker of the Check text tab (offline MockChecker while AI is off). */
+  checker: GrammarChecker;
 }
 
 export interface AppState {

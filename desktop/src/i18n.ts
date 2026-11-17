@@ -1,4 +1,4 @@
-import type { UILanguage } from '@project3/core/types';
+import type { SuggestionType, UILanguage } from '@project3/core/types';
 
 /**
  * Interface strings of the desktop app, in the three interface languages (AGENTS.md,
@@ -62,6 +62,22 @@ export interface Strings {
   vocabNoMatch: string;
   vocabLookUp: string;
   vocabRemove: (word: string) => string;
+
+  // Check text
+  checkLabel: string;
+  checkPlaceholder: string;
+  checkButton: string;
+  checkHint: string;
+  checkChecking: string;
+  checkFailed: string;
+  checkNoIssues: string;
+  checkBasicNotice: string;
+  checkStale: string;
+  checkIssues: (count: number) => string;
+  checkIssueLabel: (original: string, replacement: string) => string;
+  applyCorrection: string;
+  applyAll: string;
+  types: Record<SuggestionType, string>;
 }
 
 export const LANGUAGE_NAMES: Record<UILanguage, string> = { vi: 'Tiếng Việt', en: 'English', fr: 'Français' };
@@ -121,6 +137,21 @@ export const STRINGS: Record<UILanguage, Strings> = {
     vocabNoMatch: 'Không có từ nào khớp',
     vocabLookUp: 'Tra',
     vocabRemove: (w) => `Xoá « ${w} » khỏi sổ`,
+
+    checkLabel: 'Văn bản cần kiểm tra',
+    checkPlaceholder: 'Dán hoặc gõ đoạn văn tiếng Pháp vào đây…',
+    checkButton: 'Kiểm tra',
+    checkHint: 'Ctrl+Enter để kiểm tra. Bấm vào chữ được gạch chân để xem cách sửa.',
+    checkChecking: 'Đang kiểm tra…',
+    checkFailed: 'Không kiểm tra được văn bản.',
+    checkNoIssues: 'Không thấy lỗi nào.',
+    checkBasicNotice: 'Bộ kiểm tra hiện chỉ nhận ra một số lỗi thường gặp (phần AI đang tắt).',
+    checkStale: 'Văn bản đã thay đổi. Bấm « Kiểm tra » để kiểm lại.',
+    checkIssues: (n) => `${n} chỗ cần sửa`,
+    checkIssueLabel: (o, r) => `« ${o} » → « ${r} »`,
+    applyCorrection: 'Áp dụng sửa lỗi',
+    applyAll: 'Sửa tất cả',
+    types: { spelling: 'Chính tả', grammar: 'Ngữ pháp', punctuation: 'Dấu câu', style: 'Văn phong' },
   },
   en: {
     appName: 'TextChecker',
@@ -176,6 +207,21 @@ export const STRINGS: Record<UILanguage, Strings> = {
     vocabNoMatch: 'No matching words',
     vocabLookUp: 'Look up',
     vocabRemove: (w) => `Remove « ${w} » from the vocabulary`,
+
+    checkLabel: 'Text to check',
+    checkPlaceholder: 'Paste or type French text here…',
+    checkButton: 'Check',
+    checkHint: 'Ctrl+Enter to check. Click an underlined word to see the fix.',
+    checkChecking: 'Checking…',
+    checkFailed: 'Could not check the text.',
+    checkNoIssues: 'No issues found.',
+    checkBasicNotice: 'The checker only knows a few common mistakes for now (AI is turned off).',
+    checkStale: 'The text has changed. Click « Check » to check it again.',
+    checkIssues: (n) => (n === 1 ? '1 issue' : `${n} issues`),
+    checkIssueLabel: (o, r) => `« ${o} » → « ${r} »`,
+    applyCorrection: 'Apply correction',
+    applyAll: 'Fix all',
+    types: { spelling: 'Spelling', grammar: 'Grammar', punctuation: 'Punctuation', style: 'Style' },
   },
   fr: {
     appName: 'TextChecker',
@@ -231,6 +277,21 @@ export const STRINGS: Record<UILanguage, Strings> = {
     vocabNoMatch: 'Aucun mot ne correspond',
     vocabLookUp: 'Chercher',
     vocabRemove: (w) => `Retirer « ${w} » du vocabulaire`,
+
+    checkLabel: 'Texte à vérifier',
+    checkPlaceholder: 'Collez ou tapez un texte en français…',
+    checkButton: 'Vérifier',
+    checkHint: 'Ctrl+Entrée pour vérifier. Cliquez sur un mot souligné pour voir la correction.',
+    checkChecking: 'Vérification…',
+    checkFailed: 'Impossible de vérifier le texte.',
+    checkNoIssues: 'Aucune erreur trouvée.',
+    checkBasicNotice: 'Pour l’instant, le correcteur ne connaît que quelques erreurs courantes (IA désactivée).',
+    checkStale: 'Le texte a changé. Cliquez sur « Vérifier » pour le vérifier à nouveau.',
+    checkIssues: (n) => (n === 1 ? '1 correction' : `${n} corrections`),
+    checkIssueLabel: (o, r) => `« ${o} » → « ${r} »`,
+    applyCorrection: 'Appliquer la correction',
+    applyAll: 'Tout corriger',
+    types: { spelling: 'Orthographe', grammar: 'Grammaire', punctuation: 'Ponctuation', style: 'Style' },
   },
 };
 
