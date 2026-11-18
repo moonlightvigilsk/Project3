@@ -1,13 +1,22 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { invoke } from '@tauri-apps/api/core';
 import type { UILanguage } from '@project3/core/types';
 import { useApp } from '../app-context';
 import { LANGUAGE_NAMES } from '../i18n';
 import type { ThemePreference } from '../settings';
+import { formatShortcut } from '../shortcuts';
+
+/** The global look-up shortcut as Rust registered it (src-tauri/src/shortcut.rs). */
+interface ShortcutStatus {
+  shortcut: string;
+  registered: boolean;
+  error: string | null;
+}
 
 const LANGUAGES: UILanguage[] = ['vi', 'en', 'fr'];
 const THEMES: ThemePreference[] = ['system', 'light', 'dark'];
 
-/** Settings tab (US-21): interface language and theme, saved at once. */
+/** Settings tab (US-21): interface language and theme, saved at once; shortcuts (US-22). */
 export function SettingsTab() {
   const { t, settings, updateSettings } = useApp();
   const [failed, setFailed] = useState(false);
@@ -15,6 +24,10 @@ export function SettingsTab() {
     setFailed(false);
     updateSettings(patch).catch(() => setFailed(true));
   };
+  const [lookupShortcut, setLookupShortcut] = useState<ShortcutStatus | null>(null);
+  useEffect(() => {
+    invoke<ShortcutStatus>('lookup_shortcut_status').then(setLookupShortcut, () => setLookupShortcut(null));
+  }, []);
   const themeName: Record<ThemePreference, string> = { system: t.themeSystem, light: t.themeLight, dark: t.themeDark };
 
   return (
@@ -45,15 +58,34 @@ export function SettingsTab() {
         <h3 className="mb-2 text-sm font-semibold">{t.shortcutsTitle}</h3>
         <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-sm text-ink-700">
           <dt>
-            <kbd className="rounded border border-stone-border bg-parchment-50 px-1.5 py-0.5 font-mono text-xs">Ctrl+1…4</kbd>
+            <Kbd>Ctrl+1…4</Kbd>
           </dt>
           <dd>{t.shortcutTabs}</dd>
+          {lookupShortcut && (
+            <>
+              <dt>
+                <Kbd>{formatShortcut(lookupShortcut.shortcut)}</Kbd>
+              </dt>
+              <dd>
+                {t.shortcutLookup}
+                {!lookupShortcut.registered && (
+                  <span role="alert" className="block text-xs text-ink-700">
+                    {t.shortcutNotRegistered(lookupShortcut.error ?? '')}
+                  </span>
+                )}
+              </dd>
+            </>
+          )}
         </dl>
       </section>
 
       <p className="text-xs text-ink-500">{t.dataLocation}</p>
     </div>
   );
+}
+
+function Kbd({ children }: { children: string }) {
+  return <kbd className="rounded border border-stone-border bg-parchment-50 px-1.5 py-0.5 font-mono text-xs">{children}</kbd>;
 }
 
 /** Radio group: arrow keys move between the options (native behaviour). */

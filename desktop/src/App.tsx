@@ -1,14 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { AppContext, ShellContext, useApp, type AppServices, type AppState, type ShellActions } from './app-context';
 import { strings, type Strings } from './i18n';
-import { MockChecker } from '@project3/core/checker';
-import { LookupCache } from '@project3/core/dictionary';
-import { createMemoryStore } from '@project3/core/ports';
-import { VOCABULARY_KEY, VocabularyStore } from '@project3/core/vocabulary';
-import { createLookup } from './lookup/service';
-import { desktopFetch } from './platform/http';
-import { openTauriStore, tauriChangeBus } from './platform/tauri-store';
-import { loadSettings, saveSettings, type DesktopSettings } from './settings';
+import { saveSettings, type DesktopSettings } from './settings';
+import { openServices } from './services';
 import { tabShortcutIndex } from './shortcuts';
 import { browserPrefsStorage, readStartupPrefs, rememberStartupPrefs } from './startup-prefs';
 import { applyTheme } from './theme';
@@ -27,21 +21,6 @@ const TAB_LABEL: Record<TabId, (t: Strings) => string> = {
   vocabulary: (t) => t.tabVocabulary,
   settings: (t) => t.tabSettings,
 };
-
-async function openServices(): Promise<{ services: AppServices; settings: DesktopSettings }> {
-  // The popup window writes to the same file (US-22): its changes arrive through the bus.
-  const local = await openTauriStore('local.json', tauriChangeBus());
-  const lookup = createLookup(new LookupCache(local), desktopFetch);
-  // No storage.sync on desktop: the old `dictionary` list (legacy) is always empty.
-  const vocabulary = new VocabularyStore({ local, legacy: createMemoryStore() });
-  // Registered before any view: the notebook drops its copy before views read it again.
-  local.watch((changes) => {
-    if (changes[VOCABULARY_KEY]) vocabulary.onStorageChanged(changes[VOCABULARY_KEY].newValue);
-  });
-  // AI is off (AGENTS.md, invariant 6): the offline rules of the core's MockChecker.
-  const checker = new MockChecker();
-  return { services: { local, lookup, vocabulary, checker }, settings: await loadSettings(local) };
-}
 
 export function App() {
   const [loaded, setLoaded] = useState<{ services: AppServices; settings: DesktopSettings } | null>(null);

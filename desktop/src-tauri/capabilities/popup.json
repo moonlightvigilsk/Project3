@@ -1,13 +1,14 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "popup",
-  "description": "Look-up popup (US-22): the same store and link commands as the main window, hide itself (Esc), read the last shortcut request.",
+  "description": "Look-up popup (US-22): the same store and link commands as the main window, hide itself (Esc), move by its header (drag region), read the last shortcut request.",
   "windows": [
     "popup"
   ],
   "permissions": [
     "core:default",
     "core:window:allow-hide",
+    "core:window:allow-start-dragging",
     "opener:allow-open-url",
     "opener:allow-default-urls",
     "store:allow-get-store",

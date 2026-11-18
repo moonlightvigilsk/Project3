@@ -12,3 +12,11 @@ export function tabShortcutIndex(e: KeyInfo, tabCount: number): number | null {
   const index = Number(m[1]) - 1;
   return index < tabCount ? index : null;
 }
+
+/** A global shortcut as Rust keeps it ("Ctrl+Shift+KeyD", key codes) → as people read it ("Ctrl+Shift+D"). */
+export function formatShortcut(shortcut: string): string {
+  return shortcut
+    .split('+')
+    .map((part) => part.replace(/^Key([A-Z])$/, '$1').replace(/^(?:Digit|Numpad)(\d)$/, '$1'))
+    .join('+');
+}

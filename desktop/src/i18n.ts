@@ -24,6 +24,10 @@ export interface Strings {
   themeDark: string;
   shortcutsTitle: string;
   shortcutTabs: string;
+  shortcutLookup: string;
+  shortcutNotRegistered: (reason: string) => string;
+  popupClose: string;
+  popupNoSelection: string;
   dataLocation: string;
   settingsSaveFailed: string;
 
@@ -103,6 +107,10 @@ export const STRINGS: Record<UILanguage, Strings> = {
     themeDark: 'Tối',
     shortcutsTitle: 'Phím tắt',
     shortcutTabs: 'Chuyển giữa các phần',
+    shortcutLookup: 'Tra từ đang chọn ở mọi ứng dụng',
+    shortcutNotRegistered: (reason) => `Chưa bật được phím tắt này (có thể ứng dụng khác đang dùng): ${reason}`,
+    popupClose: 'Đóng (Esc)',
+    popupNoSelection: 'Không lấy được chữ đang chọn. Gõ từ cần tra rồi nhấn Enter.',
     dataLocation: 'Dữ liệu (sổ từ, cài đặt) lưu trên máy này, trong thư mục %APPDATA%\\com.textchecker.desktop.',
     settingsSaveFailed: 'Không lưu được cài đặt.',
 
@@ -175,6 +183,10 @@ export const STRINGS: Record<UILanguage, Strings> = {
     themeDark: 'Dark',
     shortcutsTitle: 'Keyboard shortcuts',
     shortcutTabs: 'Switch between sections',
+    shortcutLookup: 'Look up the selected word in any app',
+    shortcutNotRegistered: (reason) => `This shortcut could not be turned on (another app may be using it): ${reason}`,
+    popupClose: 'Close (Esc)',
+    popupNoSelection: 'Could not read the selected text. Type a word and press Enter.',
     dataLocation: 'Your data (vocabulary, settings) stays on this computer, in %APPDATA%\\com.textchecker.desktop.',
     settingsSaveFailed: 'Could not save the settings.',
 
@@ -247,6 +259,10 @@ export const STRINGS: Record<UILanguage, Strings> = {
     themeDark: 'Sombre',
     shortcutsTitle: 'Raccourcis clavier',
     shortcutTabs: 'Passer d’une section à l’autre',
+    shortcutLookup: 'Chercher le mot sélectionné dans n’importe quelle application',
+    shortcutNotRegistered: (reason) => `Impossible d’activer ce raccourci (une autre application l’utilise peut-être) : ${reason}`,
+    popupClose: 'Fermer (Échap)',
+    popupNoSelection: 'Impossible de lire le texte sélectionné. Tapez un mot puis appuyez sur Entrée.',
     dataLocation: 'Vos données (vocabulaire, paramètres) restent sur cet ordinateur, dans %APPDATA%\\com.textchecker.desktop.',
     settingsSaveFailed: 'Impossible d’enregistrer les paramètres.',
 
