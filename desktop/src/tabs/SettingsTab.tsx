@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type KeyboardEvent } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import type { UILanguage } from '@project3/core/types';
 import { useApp } from '../app-context';
 import { LANGUAGE_NAMES } from '../i18n';
-import type { ThemePreference } from '../settings';
-import { formatShortcut } from '../shortcuts';
+import { DEFAULT_SETTINGS, type ThemePreference } from '../settings';
+import { formatShortcut, shortcutFromEvent } from '../shortcuts';
 
 /** The global look-up shortcut as Rust registered it (src-tauri/src/shortcut.rs). */
 interface ShortcutStatus {
@@ -61,26 +61,101 @@ export function SettingsTab() {
             <Kbd>Ctrl+1…4</Kbd>
           </dt>
           <dd>{t.shortcutTabs}</dd>
-          {lookupShortcut && (
-            <>
-              <dt>
-                <Kbd>{formatShortcut(lookupShortcut.shortcut)}</Kbd>
-              </dt>
-              <dd>
-                {t.shortcutLookup}
-                {!lookupShortcut.registered && (
-                  <span role="alert" className="block text-xs text-ink-700">
-                    {t.shortcutNotRegistered(lookupShortcut.error ?? '')}
-                  </span>
-                )}
-              </dd>
-            </>
-          )}
+          {lookupShortcut && <LookupShortcut status={lookupShortcut} onChange={setLookupShortcut} />}
         </dl>
       </section>
 
       <p className="text-xs text-ink-500">{t.dataLocation}</p>
     </div>
+  );
+}
+
+/**
+ * The global look-up shortcut (US-22): what Rust registered, and a way to change it. "Change"
+ * records the next key combination (Esc cancels); Rust registers it first, then it is saved.
+ */
+function LookupShortcut({ status, onChange }: { status: ShortcutStatus; onChange: (status: ShortcutStatus) => void }) {
+  const { t, updateSettings } = useApp();
+  const [recording, setRecording] = useState(false);
+  // The reason Rust gave (technical, English) goes in a tooltip; the message says what to do.
+  const [message, setMessage] = useState<{ text: string; detail?: string } | null>(null);
+
+  const use = async (shortcut: string) => {
+    setMessage(null);
+    let next: ShortcutStatus;
+    try {
+      next = await invoke<ShortcutStatus>('set_lookup_shortcut', { shortcut });
+    } catch (reason) {
+      setMessage({ text: t.shortcutChangeFailed, detail: String(reason) });
+      return;
+    }
+    onChange(next);
+    await updateSettings({ lookupShortcut: shortcut }).catch(() => setMessage({ text: t.settingsSaveFailed }));
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (!recording) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.key === 'Escape') {
+      setRecording(false);
+      return;
+    }
+    const capture = shortcutFromEvent(e);
+    if (capture.kind === 'waiting') return;
+    if (capture.kind === 'invalid') {
+      setMessage({ text: t.shortcutRule });
+      return;
+    }
+    setRecording(false);
+    void use(capture.shortcut);
+  };
+
+  const button = 'rounded-md border border-stone-border px-2 py-0.5 text-xs font-medium text-ink-700 hover:bg-parchment-200 disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent';
+  return (
+    <>
+      <dt>
+        <Kbd>{formatShortcut(status.shortcut)}</Kbd>
+      </dt>
+      <dd className="space-y-1">
+        <span className="flex flex-wrap items-center gap-2">
+          {t.shortcutLookup}
+          <button
+            type="button"
+            id="lookup-shortcut-change"
+            aria-pressed={recording}
+            onClick={() => {
+              setMessage(null);
+              setRecording((r) => !r);
+            }}
+            onKeyDown={onKeyDown}
+            onBlur={() => setRecording(false)}
+            className={button}
+          >
+            {recording ? t.shortcutRecording : t.shortcutChange}
+          </button>
+          <button
+            type="button"
+            disabled={status.shortcut === DEFAULT_SETTINGS.lookupShortcut && status.registered}
+            onClick={() => void use(DEFAULT_SETTINGS.lookupShortcut)}
+            className={button}
+          >
+            {t.shortcutReset}
+          </button>
+        </span>
+        {recording && !message && <span className="block text-xs text-ink-500">{t.shortcutRule}</span>}
+        {message && (
+          <span role="alert" title={message.detail} className="block text-xs text-ink-700">
+            {message.text}
+          </span>
+        )}
+        {!status.registered && (
+          <span role="alert" title={status.error ?? undefined} className="block text-xs text-ink-700">
+            {t.shortcutNotRegistered}
+          </span>
+        )}
+      </dd>
+    </>
   );
 }
 

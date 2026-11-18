@@ -25,7 +25,12 @@ export interface Strings {
   shortcutsTitle: string;
   shortcutTabs: string;
   shortcutLookup: string;
-  shortcutNotRegistered: (reason: string) => string;
+  shortcutNotRegistered: string;
+  shortcutChange: string;
+  shortcutReset: string;
+  shortcutRecording: string;
+  shortcutRule: string;
+  shortcutChangeFailed: string;
   popupClose: string;
   popupNoSelection: string;
   dataLocation: string;
@@ -108,7 +113,12 @@ export const STRINGS: Record<UILanguage, Strings> = {
     shortcutsTitle: 'Phím tắt',
     shortcutTabs: 'Chuyển giữa các phần',
     shortcutLookup: 'Tra từ đang chọn ở mọi ứng dụng',
-    shortcutNotRegistered: (reason) => `Chưa bật được phím tắt này (có thể ứng dụng khác đang dùng): ${reason}`,
+    shortcutNotRegistered: 'Chưa bật được phím tắt này: có thể ứng dụng khác đang dùng. Hãy đổi sang tổ hợp khác.',
+    shortcutChange: 'Đổi phím',
+    shortcutReset: 'Mặc định',
+    shortcutRecording: 'Nhấn tổ hợp phím mới… (Esc để huỷ)',
+    shortcutRule: 'Dùng Ctrl hoặc Alt kèm Shift, hoặc kèm một phím F1–F12. Ví dụ: Ctrl+Shift+D, Alt+F9.',
+    shortcutChangeFailed: 'Không đổi được: có thể ứng dụng khác đang dùng tổ hợp này. Phím tắt cũ vẫn dùng được.',
     popupClose: 'Đóng (Esc)',
     popupNoSelection: 'Không lấy được chữ đang chọn. Gõ từ cần tra rồi nhấn Enter.',
     dataLocation: 'Dữ liệu (sổ từ, cài đặt) lưu trên máy này, trong thư mục %APPDATA%\\com.textchecker.desktop.',
@@ -184,7 +194,12 @@ export const STRINGS: Record<UILanguage, Strings> = {
     shortcutsTitle: 'Keyboard shortcuts',
     shortcutTabs: 'Switch between sections',
     shortcutLookup: 'Look up the selected word in any app',
-    shortcutNotRegistered: (reason) => `This shortcut could not be turned on (another app may be using it): ${reason}`,
+    shortcutNotRegistered: 'This shortcut could not be turned on: another app may be using it. Choose another combination.',
+    shortcutChange: 'Change',
+    shortcutReset: 'Default',
+    shortcutRecording: 'Press the new key combination… (Esc to cancel)',
+    shortcutRule: 'Use Ctrl or Alt with Shift, or with a key from F1 to F12. For example: Ctrl+Shift+D, Alt+F9.',
+    shortcutChangeFailed: 'Not changed: another app may be using this combination. The previous shortcut still works.',
     popupClose: 'Close (Esc)',
     popupNoSelection: 'Could not read the selected text. Type a word and press Enter.',
     dataLocation: 'Your data (vocabulary, settings) stays on this computer, in %APPDATA%\\com.textchecker.desktop.',
@@ -260,7 +275,12 @@ export const STRINGS: Record<UILanguage, Strings> = {
     shortcutsTitle: 'Raccourcis clavier',
     shortcutTabs: 'Passer d’une section à l’autre',
     shortcutLookup: 'Chercher le mot sélectionné dans n’importe quelle application',
-    shortcutNotRegistered: (reason) => `Impossible d’activer ce raccourci (une autre application l’utilise peut-être) : ${reason}`,
+    shortcutNotRegistered: 'Impossible d’activer ce raccourci : une autre application l’utilise peut-être. Choisissez une autre combinaison.',
+    shortcutChange: 'Modifier',
+    shortcutReset: 'Par défaut',
+    shortcutRecording: 'Appuyez sur la nouvelle combinaison… (Échap pour annuler)',
+    shortcutRule: 'Utilisez Ctrl ou Alt avec Maj, ou avec une touche de F1 à F12. Par exemple : Ctrl+Maj+D, Alt+F9.',
+    shortcutChangeFailed: 'Non modifié : une autre application utilise peut-être cette combinaison. L’ancien raccourci fonctionne toujours.',
     popupClose: 'Fermer (Échap)',
     popupNoSelection: 'Impossible de lire le texte sélectionné. Tapez un mot puis appuyez sur Entrée.',
     dataLocation: 'Vos données (vocabulaire, paramètres) restent sur cet ordinateur, dans %APPDATA%\\com.textchecker.desktop.',

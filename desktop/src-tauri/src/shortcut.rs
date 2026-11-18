@@ -56,3 +56,52 @@ pub fn register<R: Runtime>(app: &AppHandle<R>, shortcut: &str) -> ShortcutStatu
 pub fn lookup_shortcut_status(state: State<'_, ShortcutState>) -> ShortcutStatus {
     state.0.lock().unwrap().clone()
 }
+
+/// Settings tab: use `shortcut` from now on. If it cannot be registered (taken by another app),
+/// the previous one is registered again and the reason is returned; nothing is saved here (the
+/// page saves the setting once this succeeds).
+#[tauri::command]
+pub fn set_lookup_shortcut<R: Runtime>(app: AppHandle<R>, shortcut: String) -> Result<ShortcutStatus, String> {
+    let previous = app.state::<ShortcutState>().0.lock().unwrap().clone();
+    if previous.registered && previous.shortcut == shortcut {
+        return Ok(previous);
+    }
+    let status = register(&app, &shortcut);
+    if status.registered {
+        return Ok(status);
+    }
+    register(&app, &previous.shortcut);
+    Err(status.error.unwrap_or_default())
+}
+
+/// The shortcut saved in the settings (`lookupShortcut`, desktop/src/settings.ts), if it is one.
+pub fn saved_shortcut(settings: Option<serde_json::Value>) -> Option<String> {
+    let value = settings?.get("lookupShortcut")?.as_str()?.to_string();
+    value.parse::<Shortcut>().is_ok().then_some(value)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn reads_the_saved_shortcut() {
+        assert_eq!(saved_shortcut(Some(json!({ "lookupShortcut": "Alt+Shift+KeyL" }))), Some("Alt+Shift+KeyL".into()));
+        assert_eq!(saved_shortcut(Some(json!({ "lookupShortcut": "Ctrl+Shift+F9" }))), Some("Ctrl+Shift+F9".into()));
+    }
+
+    #[test]
+    fn ignores_missing_or_broken_settings() {
+        assert_eq!(saved_shortcut(None), None);
+        assert_eq!(saved_shortcut(Some(json!({ "uiLanguage": "fr" }))), None);
+        assert_eq!(saved_shortcut(Some(json!({ "lookupShortcut": 42 }))), None);
+        assert_eq!(saved_shortcut(Some(json!({ "lookupShortcut": "Ctrl+Nope" }))), None);
+        assert_eq!(saved_shortcut(Some(json!("not an object"))), None);
+    }
+
+    #[test]
+    fn the_default_shortcut_parses() {
+        assert!(DEFAULT_SHORTCUT.parse::<Shortcut>().is_ok());
+    }
+}

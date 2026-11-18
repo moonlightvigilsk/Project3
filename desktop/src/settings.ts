@@ -1,5 +1,6 @@
 import type { UILanguage } from '@project3/core/types';
 import { readKey, type KeyValueStore } from '@project3/core/ports';
+import { isValidShortcut } from './shortcuts';
 
 /** "system" leaves the choice to Windows (prefers-color-scheme), like the extension (US-15). */
 export type ThemePreference = 'system' | 'light' | 'dark';
@@ -8,12 +9,18 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 export interface DesktopSettings {
   uiLanguage: UILanguage;
   theme: ThemePreference;
+  /**
+   * Global look-up shortcut (US-22), physical keys: "Ctrl+Shift+KeyD". Rust reads it at start-up
+   * (src-tauri/src/lib.rs) and registers it; the Settings tab changes it through Rust first.
+   */
+  lookupShortcut: string;
 }
 
 /** Key in the desktop store (local.json). The extension's settings live in its own storage. */
 export const SETTINGS_KEY = 'settings';
 
-export const DEFAULT_SETTINGS: DesktopSettings = { uiLanguage: 'vi', theme: 'system' };
+/** `lookupShortcut`: the same as DEFAULT_SHORTCUT in src-tauri/src/shortcut.rs. */
+export const DEFAULT_SETTINGS: DesktopSettings = { uiLanguage: 'vi', theme: 'system', lookupShortcut: 'Ctrl+Shift+KeyD' };
 
 const LANGUAGES: readonly UILanguage[] = ['vi', 'en', 'fr'];
 const THEMES: readonly ThemePreference[] = ['system', 'light', 'dark'];
@@ -24,6 +31,7 @@ export function parseSettings(stored: unknown): DesktopSettings {
   return {
     uiLanguage: LANGUAGES.includes(s.uiLanguage as UILanguage) ? (s.uiLanguage as UILanguage) : DEFAULT_SETTINGS.uiLanguage,
     theme: THEMES.includes(s.theme as ThemePreference) ? (s.theme as ThemePreference) : DEFAULT_SETTINGS.theme,
+    lookupShortcut: isValidShortcut(s.lookupShortcut) ? s.lookupShortcut : DEFAULT_SETTINGS.lookupShortcut,
   };
 }
 

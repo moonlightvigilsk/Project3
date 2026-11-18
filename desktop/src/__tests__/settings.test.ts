@@ -8,28 +8,30 @@ describe('desktop settings', () => {
   });
 
   it('keeps known values and replaces unknown ones with the default', () => {
-    expect(parseSettings({ uiLanguage: 'fr', theme: 'dark' })).toEqual({ uiLanguage: 'fr', theme: 'dark' });
-    expect(parseSettings({ uiLanguage: 'de', theme: 'sepia' })).toEqual(DEFAULT_SETTINGS);
-    expect(parseSettings({ uiLanguage: 'en' })).toEqual({ uiLanguage: 'en', theme: 'system' });
+    expect(parseSettings({ uiLanguage: 'fr', theme: 'dark', lookupShortcut: 'Alt+F9' })).toEqual({ uiLanguage: 'fr', theme: 'dark', lookupShortcut: 'Alt+F9' });
+    expect(parseSettings({ uiLanguage: 'de', theme: 'sepia', lookupShortcut: 'Ctrl+KeyC' })).toEqual(DEFAULT_SETTINGS);
+    // Saved before US-22 (no shortcut): the default shortcut.
+    expect(parseSettings({ uiLanguage: 'en' })).toEqual({ ...DEFAULT_SETTINGS, uiLanguage: 'en' });
+    expect(DEFAULT_SETTINGS.lookupShortcut).toBe('Ctrl+Shift+KeyD');
   });
 
   it('saves a change and reads it back', async () => {
     const store = createMemoryStore();
-    expect(await saveSettings(store, { theme: 'light' })).toEqual({ uiLanguage: 'vi', theme: 'light' });
-    expect(await loadSettings(store)).toEqual({ uiLanguage: 'vi', theme: 'light' });
+    expect(await saveSettings(store, { theme: 'light' })).toEqual({ ...DEFAULT_SETTINGS, theme: 'light' });
+    expect(await loadSettings(store)).toEqual({ ...DEFAULT_SETTINGS, theme: 'light' });
   });
 
   it('keeps both changes when two are saved at the same time (language and theme clicked together)', async () => {
     const store = createMemoryStore({ [SETTINGS_KEY]: { uiLanguage: 'fr', theme: 'system' } });
     const [a, b] = await Promise.all([saveSettings(store, { uiLanguage: 'en' }), saveSettings(store, { theme: 'dark' })]);
-    expect(store.data[SETTINGS_KEY]).toEqual({ uiLanguage: 'en', theme: 'dark' });
-    expect(a).toEqual({ uiLanguage: 'en', theme: 'system' });
-    expect(b).toEqual({ uiLanguage: 'en', theme: 'dark' });
+    expect(store.data[SETTINGS_KEY]).toEqual({ ...DEFAULT_SETTINGS, uiLanguage: 'en', theme: 'dark' });
+    expect(a).toEqual({ ...DEFAULT_SETTINGS, uiLanguage: 'en', theme: 'system' });
+    expect(b).toEqual({ ...DEFAULT_SETTINGS, uiLanguage: 'en', theme: 'dark' });
   });
 
   it('keeps fields saved by a newer version', async () => {
     const store = createMemoryStore({ [SETTINGS_KEY]: { uiLanguage: 'fr', futureOption: true } });
     await saveSettings(store, { theme: 'dark' });
-    expect(store.data[SETTINGS_KEY]).toEqual({ uiLanguage: 'fr', theme: 'dark', futureOption: true });
+    expect(store.data[SETTINGS_KEY]).toEqual({ ...DEFAULT_SETTINGS, uiLanguage: 'fr', theme: 'dark', futureOption: true });
   });
 });

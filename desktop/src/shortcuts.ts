@@ -20,3 +20,37 @@ export function formatShortcut(shortcut: string): string {
     .map((part) => part.replace(/^Key([A-Z])$/, '$1').replace(/^(?:Digit|Numpad)(\d)$/, '$1'))
     .join('+');
 }
+
+/** Keys a global shortcut can end with (`KeyboardEvent.code`, the names Rust's parser knows). */
+const MAIN_KEY =
+  /^(?:Key[A-Z]|Digit[0-9]|F(?:[1-9]|1[0-2])|Space|Backquote|Minus|Equal|BracketLeft|BracketRight|Backslash|Semicolon|Quote|Comma|Period|Slash|Insert|Home|End|PageUp|PageDown)$/;
+const FUNCTION_KEY = /^F(?:[1-9]|1[0-2])$/;
+const MODIFIER_KEY = /^(?:Control|Alt|Shift|Meta)(?:Left|Right)$/;
+
+export type ShortcutCapture = { kind: 'waiting' } | { kind: 'invalid' } | { kind: 'shortcut'; shortcut: string };
+
+/**
+ * A key press while recording the look-up shortcut (Settings, US-22) → the shortcut, in the
+ * form Rust registers ("Ctrl+Shift+KeyD": physical key, modifiers in this order).
+ * Allowed: Ctrl or Alt (not both: Ctrl+Alt is AltGr on AZERTY), with Shift or with F1–F12,
+ * so it cannot take a plain Ctrl+letter (Ctrl+C is how the app reads the selection).
+ * No Windows key: Windows keeps most of those combinations.
+ */
+export function shortcutFromEvent(e: KeyInfo): ShortcutCapture {
+  if (MODIFIER_KEY.test(e.code)) return { kind: 'waiting' };
+  const oneOfCtrlAlt = e.ctrlKey !== e.altKey;
+  const allowed = oneOfCtrlAlt && !e.metaKey && MAIN_KEY.test(e.code) && (e.shiftKey || FUNCTION_KEY.test(e.code));
+  if (!allowed) return { kind: 'invalid' };
+  const parts = [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', e.code].filter(Boolean);
+  return { kind: 'shortcut', shortcut: parts.join('+') };
+}
+
+/** A saved shortcut that `shortcutFromEvent` could have produced. */
+export function isValidShortcut(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  const parts = value.split('+');
+  const code = parts.pop() ?? '';
+  const has = (name: string) => parts.includes(name);
+  const capture = shortcutFromEvent({ code, ctrlKey: has('Ctrl'), altKey: has('Alt'), shiftKey: has('Shift'), metaKey: false });
+  return capture.kind === 'shortcut' && capture.shortcut === value;
+}

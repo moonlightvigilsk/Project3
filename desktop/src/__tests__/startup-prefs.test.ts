@@ -10,8 +10,8 @@ function memoryStorage(initial: Record<string, string> = {}) {
 describe('start-up language and theme', () => {
   it('remembers the last settings and reads them back', () => {
     const storage = memoryStorage();
-    rememberStartupPrefs(storage, { uiLanguage: 'fr', theme: 'dark' });
-    expect(readStartupPrefs(storage)).toEqual({ uiLanguage: 'fr', theme: 'dark' });
+    rememberStartupPrefs(storage, { ...DEFAULT_SETTINGS, uiLanguage: 'fr', theme: 'dark' });
+    expect(readStartupPrefs(storage)).toEqual({ ...DEFAULT_SETTINGS, uiLanguage: 'fr', theme: 'dark' });
   });
 
   it('falls back to the defaults when missing, broken or unavailable', () => {

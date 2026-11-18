@@ -33,14 +33,16 @@ pub fn run() {
         .manage(shortcut::ShortcutState::default())
         .setup(|app| {
             // The adapter calls save() after each write: no auto-save timer.
-            StoreBuilder::new(app, LOCAL_STORE).disable_auto_save().build()?;
-            // The windows are built here, after the store. Tauri builds the windows of
-            // tauri.conf.json before this hook, and a page that asked for local.json that early
-            // got nothing ("not opened by the app"). So they are `"create": false` there.
+            let local = StoreBuilder::new(app, LOCAL_STORE).disable_auto_save().build()?;
+            let saved = shortcut::saved_shortcut(local.get("settings"));
+            shortcut::register(app.handle(), saved.as_deref().unwrap_or(shortcut::DEFAULT_SHORTCUT));
+            // The windows are built last, once the store and the shortcut status exist. Tauri
+            // builds the windows of tauri.conf.json before this hook, and a page that asked for
+            // them that early got nothing ("not opened by the app", "not registered"). So they
+            // are `"create": false` there.
             for config in app.config().app.windows.clone() {
                 WebviewWindowBuilder::from_config(app.handle(), &config)?.build()?;
             }
-            shortcut::register(app.handle(), shortcut::DEFAULT_SHORTCUT);
             Ok(())
         })
         .on_window_event(|window, event| match (window.label(), event) {
@@ -54,7 +56,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             popup::popup_request,
-            shortcut::lookup_shortcut_status
+            shortcut::lookup_shortcut_status,
+            shortcut::set_lookup_shortcut
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
