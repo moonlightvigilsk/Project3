@@ -1,5 +1,7 @@
 // Desktop app (US-21). The logic lives in TypeScript (desktop/src, packages/core); Rust only
 // hosts the window and the plugins. Commands that need native code come with US-22+.
+mod selection;
+
 use tauri::WebviewWindowBuilder;
 use tauri_plugin_store::StoreBuilder;
 
