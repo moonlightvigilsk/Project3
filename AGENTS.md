@@ -12,7 +12,7 @@ Công cụ học ngữ pháp tiếng Pháp qua ngữ cảnh: đọc văn bản �
 | `backend/` | FastAPI + spaCy `fr_core_news_md` + SQLAlchemy/SQLite. Python 3.14 (`backend/.python-version`), quản lý bằng `uv` |
 | `frontend/` | Web app đọc sách (React 19 + Vite), sẽ nhúng vào app desktop (US-26) |
 | `packages/core/` | Logic TypeScript thuần dùng chung (US-20). KHÔNG import DOM, `chrome`, `browser`; storage và mạng đi qua cổng trong `src/ports/` |
-| `desktop/` | App Windows Tauri 2 (US-21): React + TypeScript trong `src/`, adapter cho các cổng của core trong `src/platform/`, Rust tối thiểu trong `src-tauri/`. Chuỗi VI/EN/FR ở `desktop/src/i18n.ts` |
+| `desktop/` | App Windows Tauri 2 (US-21): React + TypeScript trong `src/`, adapter cho các cổng của core trong `src/platform/`, Rust trong `src-tauri/` chỉ cho việc cần hệ điều hành (phím tắt toàn hệ thống, đọc vùng chọn, popup). Chuỗi VI/EN/FR ở `desktop/src/i18n.ts` |
 | `packages/theme/` | Token màu và chế độ tối (CSS) dùng chung cho extension và desktop |
 | `test/index.html` | Trang thử thủ công, e2e cũng dùng |
 | `docs/` | User story, thiết kế (`docs/design/`: ảnh và CSS xuất từ Figma), `docs/agent/` (tài liệu cho agent) |

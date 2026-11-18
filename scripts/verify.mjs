@@ -10,7 +10,8 @@
 //         [--keep-going]       chạy tiếp sau bước lỗi
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { homedir } from 'node:os';
+import { delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Đường dẫn bên dưới tính từ gốc repo, dù lệnh được gọi từ thư mục nào.
@@ -65,8 +66,11 @@ if (want('desktop') && existsSync('desktop/package.json')) {
   add('desktop', 'typecheck', 'desktop', 'npm run typecheck');
   add('desktop', 'test', 'desktop', vitest('npm test'));
   if (!has('no-build')) add('desktop', 'build', 'desktop', 'npx vite build');
-  // --tauri: build Rust + bộ cài .msi/.exe (chậm; cần Rust và VS Build Tools, desktop/README.md).
-  if (has('tauri')) add('desktop', 'tauri-build', 'desktop', 'npm run tauri build');
+  // --tauri: test Rust (src-tauri/src) rồi build Rust + bộ cài .msi/.exe (chậm; cần Rust và VS Build Tools, desktop/README.md).
+  if (has('tauri')) {
+    add('desktop', 'rust-test', 'desktop/src-tauri', 'cargo test --lib');
+    add('desktop', 'tauri-build', 'desktop', 'npm run tauri build');
+  }
 }
 if (want('frontend') && existsSync('frontend/package.json')) {
   add('frontend', 'test', 'frontend', vitest('npm test'));
@@ -85,6 +89,11 @@ if (steps.length === 0) {
 }
 
 mkdirSync('.verify-logs', { recursive: true });
+
+// rustup thêm ~/.cargo/bin vào PATH của người dùng, nhưng terminal mở trước lúc cài (VS Code) chưa có.
+const pathKey = Object.keys(process.env).find((k) => k.toLowerCase() === 'path') ?? 'PATH';
+const cargoBin = join(homedir(), '.cargo', 'bin');
+const cargoPath = existsSync(cargoBin) ? { [pathKey]: `${cargoBin}${delimiter}${process.env[pathKey] ?? ''}` } : {};
 const results = [];
 let failed = false;
 
@@ -120,7 +129,7 @@ for (const s of steps) {
     encoding: 'utf8',
     maxBuffer: 256 * 1024 * 1024,
     // CI=true like GitHub Actions: the Tauri CLI reads CI as its --ci flag and rejects "1".
-    env: { ...process.env, CI: 'true', FORCE_COLOR: '0', NO_COLOR: '1' },
+    env: { ...process.env, ...cargoPath, CI: 'true', FORCE_COLOR: '0', NO_COLOR: '1' },
   });
   const ms = Date.now() - t0;
   // Bỏ mã màu ANSI (vitest vẫn in màu dù FORCE_COLOR=0) để log dễ đọc và đếm test đúng.

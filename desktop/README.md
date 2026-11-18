@@ -1,6 +1,6 @@
 # TextChecker desktop (Tauri 2)
 
-App Windows của dự án (giai đoạn 2, từ US-21). Giao diện React + TypeScript trong `src/`, logic dùng chung lấy từ `@project3/core` (`packages/core/README.md`). Phần Rust trong `src-tauri/` chỉ mở cửa sổ và nạp plugin.
+App Windows của dự án (giai đoạn 2, từ US-21). Giao diện React + TypeScript trong `src/`, logic dùng chung lấy từ `@project3/core` (`packages/core/README.md`). Hai cửa sổ: cửa sổ chính (`index.html`) và popup tra từ (`popup.html`, US-22). Phần Rust trong `src-tauri/` mở cửa sổ, nạp plugin, và làm việc cần hệ điều hành: phím tắt toàn hệ thống, đọc chữ đang chọn ở ứng dụng khác, đặt popup cạnh con trỏ.
 
 ## Cài đặt một lần
 
@@ -21,6 +21,7 @@ npm run tauri dev      # chạy app, giao diện tự nạp lại khi sửa src/
 npm run typecheck
 npx vite build         # chỉ build giao diện (không cần Rust)
 npm run tauri build    # bộ cài .msi và .exe (NSIS) trong src-tauri/target/release/bundle/
+cd src-tauri && cargo test --lib   # test Rust: vùng chọn, vị trí popup, phím tắt đã lưu
 ```
 
 Lần build Rust đầu tiên mất vài phút; `src-tauri/target/` không commit.

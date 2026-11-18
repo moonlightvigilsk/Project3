@@ -19,4 +19,5 @@
 - Vitest của `frontend/` lỗi "Cannot read properties of undefined (reading 'config')" khi thư mục hiện tại có chữ ổ đĩa viết thường (`c:\…`, mặc định của VS Code). `verify.mjs` tự viết hoa; chạy tay thì `cd C:\…` trước.
 - rustup và cargo không đọc proxy của Windows (máy công ty: `ProxyServer` trong Internet Settings): lỗi `tcp connect error ... os error 10060`. Đặt `HTTPS_PROXY`/`HTTP_PROXY` cho lệnh đó. WebView2 và `Invoke-WebRequest` thì tự dùng proxy hệ thống.
 - `tauri build` lần đầu: bước NSIS lỗi `Access is denied (os error 5)` vì diệt virus khoá thư mục vừa giải nén. Cách xử lý (đổi tên thư mục, tải plugin đúng SHA1) ở `desktop/README.md`. Heredoc của Bash trên máy này ăn mất `\`: viết đường dẫn Windows bằng công cụ Edit/Write.
+- Edge mở với `--user-data-dir` mới vẫn tự đăng nhập tài khoản Microsoft của người dùng và đồng bộ tab: đừng dùng Edge cho script thử. Chrome với `--user-data-dir` riêng thì tách hẳn.
 - Tauri 2 tạo các cửa sổ khai báo trong `tauri.conf.json` TRƯỚC hook `setup` (`tauri/src/app.rs`, hàm `setup`). Thứ gì trang cần ngay khi tải (store mở trong `setup`) phải có trước: đặt `"create": false` và tự tạo cửa sổ cuối `setup`.

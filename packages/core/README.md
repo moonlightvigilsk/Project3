@@ -41,7 +41,7 @@ Một adapter là một object thoả interface trong `src/ports/`, đặt ở a
 - `get(keys)` trả về giá trị của các key có dữ liệu; key không có thì vắng mặt trong kết quả.
 - `set(items)` ghi mọi item trong một lần và báo một lần thay đổi. `VocabularyStore` dựa vào điều này: bản ghi `vocabulary` và các `vocab:<id>` phải được ghi cùng lúc.
 - Giá trị là dữ liệu JSON (không có hàm, `Date`, `Map`; `undefined` bị bỏ).
-- `watch(callback)` báo mọi thay đổi, kể cả thay đổi do cửa sổ hoặc tiến trình khác. Hàm trả về dùng để ngừng theo dõi. Adapter của desktop hiện chỉ báo thay đổi trong cùng cửa sổ (app có một cửa sổ); US-22 thêm cửa sổ popup thì phải báo cả thay đổi từ cửa sổ khác.
+- `watch(callback)` báo mọi thay đổi, kể cả thay đổi do cửa sổ hoặc tiến trình khác. Hàm trả về dùng để ngừng theo dõi. Adapter của desktop báo cả thay đổi của cửa sổ khác (US-22: cửa sổ chính và popup dùng chung một file; sự kiện Tauri `tc:store-changed`).
 
 Adapter mới chạy [`keyValueStoreContract`](src/testing/key-value-store-contract.ts) trong test của nó (ví dụ [tauri-store.test.ts](../../desktop/src/platform/__tests__/tauri-store.test.ts)): mỗi mục là một hàm, chạy bằng một `it()`.
 

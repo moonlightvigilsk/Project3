@@ -66,9 +66,25 @@ Làm lần lượt. Kết quả khác với cột "Đúng khi" thì ghi lại b�
 | 17 | Đóng app và mở lại | Ngôn ngữ, giao diện và sổ từ vẫn giữ nguyên. Màn hình lúc khởi động đã đúng ngôn ngữ, không nháy nền sáng khi đang ở chế độ tối. |
 | 18 | Chỉ dùng bàn phím (Tab, Shift+Tab, Enter, Space, mũi tên) đi qua cả 4 tab | Làm được mọi thao tác chính, luôn thấy rõ phần tử đang được focus. |
 
+Tra từ ở ứng dụng khác (phím tắt toàn hệ thống). Để TextChecker chạy (có thể thu nhỏ cửa sổ chính), rồi:
+
+| # | Làm | Đúng khi |
+|---|---|---|
+| 19 | Copy một đoạn chữ bất kỳ (để kiểm clipboard). Mở Notepad, gõ `maison`, bôi đen, nhấn `Ctrl+Shift+D` | Một cửa sổ nhỏ hiện cạnh con trỏ chuột với thẻ tra từ « maison »; ô nhập đã có `maison`. Dán (`Ctrl+V`) ở đâu đó: ra đoạn chữ đã copy lúc đầu, không phải `maison`. |
+| 20 | Trong cửa sổ nhỏ, bấm ☆ « Lưu vào sổ từ vựng » | Tab Sổ từ vựng ở cửa sổ chính có từ đó ngay. |
+| 21 | Nhấn `Esc`; mở lại rồi bấm ra chỗ khác | Cửa sổ nhỏ ẩn đi cả hai lần. |
+| 22 | Không bôi đen gì, nhấn `Ctrl+Shift+D` | Cửa sổ nhỏ hiện ô nhập trống và dòng « Không lấy được chữ đang chọn… ». Gõ một từ rồi Enter: ra thẻ tra từ. |
+| 23 | Làm như bước 19 trong: Chrome hoặc Edge (trang web), Word, một file PDF mở bằng Edge, Zalo PC, trình đọc PDF khác nếu có | Ghi lại ứng dụng nào không ra chữ (ô nhập trống). |
+| 24 | Bôi đen gần mép phải hoặc mép dưới màn hình rồi nhấn phím tắt | Cửa sổ nhỏ nằm trọn trong màn hình (lật sang trái hoặc lên trên con trỏ). |
+| 25 | Cài đặt → mục Phím tắt → « Đổi phím » → nhấn `Alt+Shift+L` | Dòng phím tắt đổi thành `Alt+Shift+L`. Từ giờ `Ctrl+Shift+D` không làm gì, `Alt+Shift+L` mở cửa sổ nhỏ. Đóng mở lại app: vẫn là `Alt+Shift+L`. Bấm « Mặc định » để quay về `Ctrl+Shift+D`. |
+| 26 | « Đổi phím » rồi nhấn `Ctrl+C` | Báo cần dùng Ctrl hoặc Alt kèm Shift (hoặc F1–F12); phím tắt không đổi. |
+| 27 | Đóng cửa sổ chính | App thoát; phím tắt hết tác dụng (chưa có biểu tượng ở khay hệ thống: US-24). |
+
 Lưu ý khi đọc kết quả:
 - Kiểm tra văn bản dùng bộ luật offline đơn giản (AI đang tắt), chỉ bắt một số lỗi mẫu như ở bước 3. Lời giải thích viết bằng tiếng Việt kèm tiếng Pháp, như trong extension.
 - Dữ liệu của app desktop tách riêng khỏi extension: sổ từ trong extension không hiện ở đây.
+- Phím tắt tra từ lấy chữ bằng cách tự nhấn `Ctrl+C` rồi trả lại clipboard cũ. Vì thế chữ vừa tra vẫn hiện trong lịch sử clipboard (`Win+V`), và ứng dụng không cho copy thì không lấy được chữ.
+- Khi TextChecker chạy, `Ctrl+Shift+D` của ứng dụng khác (ví dụ « Bookmark all tabs » của Chrome) không chạy nữa. Cần phím đó thì đổi phím tắt ở bước 25.
 
 ## 5. Khi không cài hoặc không mở được
 
@@ -83,6 +99,9 @@ Lưu ý khi đọc kết quả:
 | "TextChecker is running! Please close it first" khi cài lại hoặc gỡ | Đóng app (kể cả trong Task Manager: tiến trình `textchecker.exe`) rồi thử lại. |
 | Tra từ luôn báo lỗi dù có mạng | Mạng chặn wiktionary.org: mở https://fr.wiktionary.org bằng trình duyệt để kiểm tra. |
 | Đã cài cả `.exe` và `.msi` | Có hai bản riêng. Gỡ một bản (mục 6). |
+| Nhấn phím tắt mà không có gì hiện ra | TextChecker phải đang chạy (đóng cửa sổ chính là thoát app). Mở tab Cài đặt: nếu có dòng « Chưa bật được phím tắt này », ứng dụng khác đang giữ tổ hợp đó: bấm « Đổi phím » và chọn tổ hợp khác. |
+| Cửa sổ nhỏ hiện nhưng ô nhập trống dù đã bôi đen | Ứng dụng đó không nhận `Ctrl+C` từ app khác: thường là ứng dụng chạy bằng quyền admin (Windows chặn), hoặc ứng dụng không cho copy (tài liệu khoá, Office hết bản quyền). Gõ từ vào ô nhập. Ghi lại tên ứng dụng. |
+| Clipboard bị mất nội dung cũ sau khi tra | Ghi lại ứng dụng đang dùng và loại nội dung đã copy (chữ, ảnh, ô Excel…): một số loại đặc biệt có thể không trả lại được. |
 
 Không cài được nhưng vẫn muốn thử: trên máy đã build, chạy thẳng `desktop\src-tauri\target\release\textchecker.exe` (không cần cài, vẫn cần WebView2). Dữ liệu ghi vào cùng chỗ như bản cài.
 
