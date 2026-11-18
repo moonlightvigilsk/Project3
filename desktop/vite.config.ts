@@ -16,5 +16,9 @@ export default defineConfig({
     watch: { ignored: ['**/src-tauri/**'] },
   },
   // WebView2 is Chromium (Edge); no need to transpile for older engines.
-  build: { target: 'chrome120' },
+  // Two pages: the main window and the look-up popup (US-22).
+  build: {
+    target: 'chrome120',
+    rollupOptions: { input: { main: 'index.html', popup: 'popup.html' } },
+  },
 });
