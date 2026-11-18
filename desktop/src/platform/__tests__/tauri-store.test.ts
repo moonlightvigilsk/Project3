@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { createMemoryStore } from '@project3/core/ports';
+import { createMemoryStore, type StorageChanges } from '@project3/core/ports';
 import { keyValueStoreContract } from '@project3/core/testing';
 import { VOCABULARY_KEY, VocabularyStore, entryKey, parseMeta } from '@project3/core/vocabulary';
-import { tauriKeyValueStore, type StoreLike } from '../tauri-store';
+import { tauriKeyValueStore, type ChangeBus, type StoreLike } from '../tauri-store';
 
 /** Stands in for the plugin's Store: values cross the IPC as JSON, `save()` is counted. */
 function fakeStore() {
@@ -81,5 +81,86 @@ describe('VocabularyStore over the Tauri adapter', () => {
     await notebook.apply({ op: 'save', draft: { word: 'ami' } });
     await notebook.snapshot();
     expect(seen).toEqual([['vocab:ami']]);
+  });
+});
+
+/** Two windows: each has its adapter over the same Rust store, linked by an event channel. */
+function twoWindows() {
+  const fake = fakeStore();
+  const subscribers = new Map<string, (changes: StorageChanges) => void>();
+  const published: string[] = [];
+  const bus = (label: string): ChangeBus => ({
+    publish(changes) {
+      published.push(label);
+      // Events reach every window, the sender included (Tauri `emit`).
+      const payload = JSON.parse(JSON.stringify(changes)) as StorageChanges;
+      for (const [to, callback] of subscribers) if (to !== label) queueMicrotask(() => callback(payload));
+    },
+    subscribe(callback) {
+      subscribers.set(label, callback);
+      return () => subscribers.delete(label);
+    },
+  });
+  return { fake, published, main: tauriKeyValueStore(fake.store, bus('main')), popup: tauriKeyValueStore(fake.store, bus('popup')) };
+}
+
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+describe('tauriKeyValueStore across windows (US-22)', () => {
+  it("reports another window's write once, with every key", async () => {
+    const { main, popup } = twoWindows();
+    const seen: StorageChanges[] = [];
+    main.watch((changes) => seen.push(changes));
+    await popup.set({ vocabulary: { rev: 1 }, 'vocab:ami': { word: 'ami' } });
+    await settle();
+    expect(seen).toEqual([{ vocabulary: { newValue: { rev: 1 } }, 'vocab:ami': { newValue: { word: 'ami' } } }]);
+  });
+
+  it('reports removals, and the data is already readable', async () => {
+    const { main, popup } = twoWindows();
+    await popup.set({ a: 1, b: 2 });
+    await settle();
+    const seen: unknown[] = [];
+    main.watch((changes) => void main.get(['a', 'b']).then((items) => seen.push({ changes, items })));
+    await popup.remove(['a', 'missing']);
+    await settle();
+    await settle();
+    expect(seen).toEqual([{ changes: { a: { oldValue: 1 } }, items: { b: 2 } }]);
+  });
+
+  it('does not report a window its own writes twice', async () => {
+    const { main } = twoWindows();
+    const seen: unknown[] = [];
+    main.watch((changes) => seen.push(changes));
+    await main.set({ a: 1 });
+    await settle();
+    expect(seen).toHaveLength(1);
+  });
+
+  it('publishes nothing for an empty write or a failed save', async () => {
+    const { fake, main, published } = twoWindows();
+    await main.set({});
+    await main.remove(['missing']);
+    fake.failOnSave();
+    await expect(main.set({ a: 1 })).rejects.toThrow('disk full');
+    expect(published).toEqual([]);
+  });
+
+  it("a notebook drops its copy when the other window's notebook writes", async () => {
+    const { main, popup } = twoWindows();
+    const mainBook = new VocabularyStore({ local: main, legacy: createMemoryStore() }, () => 1);
+    const popupBook = new VocabularyStore({ local: popup, legacy: createMemoryStore() }, () => 1);
+    for (const [local, book] of [[main, mainBook], [popup, popupBook]] as const) {
+      local.watch((changes) => {
+        if (changes[VOCABULARY_KEY]) book.onStorageChanged(changes[VOCABULARY_KEY].newValue);
+      });
+    }
+    await mainBook.ensureReady();
+    await popupBook.apply({ op: 'save', draft: { word: 'chat' } });
+    await settle();
+    await mainBook.apply({ op: 'save', draft: { word: 'ami' } });
+    await settle();
+    expect(Object.keys((await popupBook.snapshot()).entries).sort()).toEqual(['ami', 'chat']);
+    expect(Object.keys((await mainBook.snapshot()).entries).sort()).toEqual(['ami', 'chat']);
   });
 });

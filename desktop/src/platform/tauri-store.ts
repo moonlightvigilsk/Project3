@@ -1,8 +1,40 @@
+import { emit, listen } from '@tauri-apps/api/event';
+import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { getStore, type Store } from '@tauri-apps/plugin-store';
 import type { KeyValueStore, StorageChanges } from '@project3/core/ports';
 
 /** The part of the plugin-store `Store` the adapter uses (tests pass a fake). */
 export type StoreLike = Pick<Store, 'get' | 'set' | 'delete' | 'save'>;
+
+/**
+ * Carries each write to the other windows of the app (US-22: main window and popup share the
+ * store file, which the plugin keeps in memory on the Rust side).
+ */
+export interface ChangeBus {
+  /** After a successful write: every key it changed, sent once. */
+  publish(changes: StorageChanges): void;
+  /** Writes made by another window. Returns the function that stops listening. */
+  subscribe(callback: (changes: StorageChanges) => void): () => void;
+}
+
+/** Tauri event that carries the changes; `source` is the label of the writing window. */
+export const STORE_CHANGED_EVENT = 'tc:store-changed';
+
+/** `ChangeBus` over Tauri events (`core:event` permissions of core:default). */
+export function tauriChangeBus(): ChangeBus {
+  const self = getCurrentWebviewWindow().label;
+  return {
+    publish(changes) {
+      void emit(STORE_CHANGED_EVENT, { source: self, changes });
+    },
+    subscribe(callback) {
+      const stop = listen<{ source: string; changes: StorageChanges }>(STORE_CHANGED_EVENT, (event) => {
+        if (event.payload.source !== self) callback(event.payload.changes);
+      });
+      return () => void stop.then((unlisten) => unlisten());
+    },
+  };
+}
 
 /** Copy as JSON, like chrome.storage and the IPC do: listeners never share the caller's objects. */
 function copy(value: unknown): unknown {
@@ -15,13 +47,13 @@ function copy(value: unknown): unknown {
  * The plugin keeps the data in memory on the Rust side and writes the JSON file on `save()`.
  * The plugin reports changes one key at a time, but core needs one notification per `set`
  * (packages/core/README.md: `VocabularyStore` reads the meta record and the entries together).
- * So the adapter notifies its own watchers after each operation, once, with every key.
- * Changes made by another window are not reported yet: US-21 has one window (US-22 adds the
- * popup and will need the plugin's change events).
+ * So the adapter notifies its own watchers after each operation, once, with every key, and
+ * sends the same changes to the other windows through `bus`, whose adapters notify their
+ * watchers the same way (US-22). The data is already in the shared store when they hear of it.
  *
  * Operations run one at a time, in call order, so `oldValue` is right under concurrent writes.
  */
-export function tauriKeyValueStore(store: StoreLike): KeyValueStore {
+export function tauriKeyValueStore(store: StoreLike, bus?: ChangeBus): KeyValueStore {
   const listeners = new Set<(changes: StorageChanges) => void>();
   let queue: Promise<unknown> = Promise.resolve();
   const serial = <T>(op: () => Promise<T>): Promise<T> => {
@@ -33,6 +65,13 @@ export function tauriKeyValueStore(store: StoreLike): KeyValueStore {
     if (Object.keys(changes).length === 0) return;
     for (const listener of [...listeners]) listener(changes);
   };
+  // Own writes: here and in the other windows. Their writes: here, in turn with our operations.
+  const changed = (changes: StorageChanges) => {
+    if (Object.keys(changes).length === 0) return;
+    notify(changes);
+    bus?.publish(changes);
+  };
+  bus?.subscribe((changes) => void serial(async () => notify(changes)));
   const read = (keys: readonly string[]) => Promise.all(keys.map((key) => store.get<unknown>(key)));
 
   return {
@@ -56,7 +95,7 @@ export function tauriKeyValueStore(store: StoreLike): KeyValueStore {
         entries.forEach(([key, value], i) => {
           changes[key] = old[i] === undefined ? { newValue: copy(value) } : { oldValue: old[i], newValue: copy(value) };
         });
-        notify(changes);
+        changed(changes);
       }),
     remove: (keys) =>
       serial(async () => {
@@ -69,7 +108,7 @@ export function tauriKeyValueStore(store: StoreLike): KeyValueStore {
         keys.forEach((key, i) => {
           if (old[i] !== undefined) changes[key] = { oldValue: old[i] };
         });
-        notify(changes);
+        changed(changes);
       }),
     watch(callback) {
       listeners.add(callback);
@@ -85,8 +124,8 @@ export function tauriKeyValueStore(store: StoreLike): KeyValueStore {
  * app data folder (%APPDATA%\com.textchecker.desktop\ on Windows). The window cannot open
  * other files: it has no `store:allow-load` permission. The file is written on the first change.
  */
-export async function openTauriStore(path: string): Promise<KeyValueStore> {
+export async function openTauriStore(path: string, bus?: ChangeBus): Promise<KeyValueStore> {
   const store = await getStore(path);
   if (!store) throw new Error(`Store "${path}" is not opened by the app (src-tauri/src/lib.rs)`);
-  return tauriKeyValueStore(store);
+  return tauriKeyValueStore(store, bus);
 }
