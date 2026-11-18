@@ -1,0 +1,97 @@
+# Cài và thử app desktop TextChecker (Windows)
+
+Hướng dẫn cho người trong nhóm cài bản build của app desktop (US-21) lên máy Windows và tự kiểm tra. Cách build bộ cài: `desktop/README.md`.
+
+## 1. Chuẩn bị
+
+- Windows 10 hoặc 11, 64-bit.
+- WebView2 Runtime: Windows 11 có sẵn. Nếu máy chưa có, bộ cài tự tải về, nên lần cài đó cần mạng.
+- Mạng internet: cần cho tab Tra từ (gọi fr.wiktionary.org và en.wiktionary.org). Các tab khác chạy không cần mạng.
+- Bộ cài. Sau `npm run tauri build` trong `desktop/`, có hai file:
+
+| File | Kiểu | Cần quyền admin | Cài vào |
+|---|---|---|---|
+| `desktop\src-tauri\target\release\bundle\nsis\TextChecker_0.1.0_x64-setup.exe` | NSIS, cho người dùng hiện tại | Không | `%LOCALAPPDATA%\TextChecker` |
+| `desktop\src-tauri\target\release\bundle\msi\TextChecker_0.1.0_x64_en-US.msi` | MSI, cho cả máy | Có (hộp thoại UAC) | `C:\Program Files\TextChecker` |
+
+Chỉ cần MỘT trong hai. Nên dùng file `.exe` vì không cần admin. Dùng `.msi` khi máy công ty chặn chạy chương trình trong thư mục người dùng (xem mục 5).
+
+Nếu chép bộ cài sang máy khác qua Teams, email, USB hoặc file zip, Windows đánh dấu file là "tải từ Internet". Trước khi chạy: chuột phải file → Properties → tab General → tích **Unblock** (nếu có dòng này) → OK. Nếu tải zip về thì làm việc này với file zip trước khi giải nén.
+
+## 2. Cài bằng file .exe (khuyên dùng)
+
+1. Đóng TextChecker nếu đang mở.
+2. Nhấp đúp `TextChecker_0.1.0_x64-setup.exe`.
+3. Nếu hiện màn hình xanh **"Windows protected your PC"** (SmartScreen, do bộ cài chưa ký số, việc ký số làm ở US-27): bấm **More info** → **Run anyway**. Không có nút Run anyway thì xem mục 5.
+4. Trình cài đặt bằng tiếng Anh:
+   - **Welcome** → Next.
+   - **Choose Install Location**: để mặc định `%LOCALAPPDATA%\TextChecker` → Install.
+   - Trang cài đặt hiện log → Next. Nếu máy thiếu WebView2, log có dòng tải WebView2; mất mạng thì dừng ở đây (xem mục 5).
+   - **Completing**: tích **Create desktop shortcut** nếu muốn, để **Run TextChecker** được tích → Finish.
+5. App mở ra. Lần sau mở từ Start menu: gõ "TextChecker".
+
+Cài lại khi đã có bản cùng phiên bản: trình cài hỏi **Already Installed**, chọn cài lại hoặc gỡ.
+
+## 3. Cài bằng file .msi
+
+1. Nhấp đúp `TextChecker_0.1.0_x64_en-US.msi`. Nếu SmartScreen cảnh báo: **More info** → **Run anyway**.
+2. **Welcome** → Next → **Destination Folder** (mặc định `C:\Program Files\TextChecker`) → Next → **Install**.
+3. Windows hỏi quyền admin (UAC): bấm **Yes**. Tài khoản không có quyền admin thì dùng file `.exe`.
+4. Trang cuối: để tích **Launch TextChecker** → Finish.
+
+Bản MSI tạo lối tắt ở Start menu và ngoài desktop, và thêm thư mục cài vào biến PATH. Bản `.exe` không sửa PATH.
+
+## 4. Kiểm tra sau khi cài
+
+Làm lần lượt. Kết quả khác với cột "Đúng khi" thì ghi lại bước, ảnh chụp màn hình và nội dung lỗi.
+
+| # | Làm | Đúng khi |
+|---|---|---|
+| 1 | Mở app | Cửa sổ "TextChecker" có 4 tab: Kiểm tra văn bản, Tra từ, Sổ từ vựng, Cài đặt (lần đầu bằng tiếng Việt). |
+| 2 | Bấm `Ctrl+1`, `Ctrl+2`, `Ctrl+3`, `Ctrl+4`. Rồi bấm vào một tab và dùng phím mũi tên trái/phải | Chuyển đúng tab. Trên bàn phím AZERTY cũng chạy. |
+| 3 | Tab Kiểm tra văn bản: dán `Je suis aller avec mon amis , c est beau.` → bấm Kiểm tra (hoặc `Ctrl+Enter`) | Có các chỗ gạch chân, mỗi chỗ có một thẻ gợi ý bên dưới. |
+| 4 | Bấm « Áp dụng sửa lỗi » ở một thẻ, rồi « Sửa tất cả » | Văn bản được sửa, gạch chân tương ứng mất đi. Sau khi áp dụng bằng Enter, focus nhảy sang nút « Áp dụng sửa lỗi » kế tiếp. |
+| 5 | Sửa văn bản sau khi kiểm tra | Hiện « Văn bản đã thay đổi. Bấm « Kiểm tra » để kiểm lại. » |
+| 6 | Tab Tra từ: gõ `maison` → Enter | Thẻ có từ, loại từ, IPA, giống, phần Định nghĩa, Từ nguyên, Dịch (tiếng Anh). Lần đầu mất khoảng 1–2 giây. |
+| 7 | Tra lại `maison` | Ra ngay (lấy từ cache). |
+| 8 | Tra `mangé` | Thẻ ghi « Dạng của manger », bấm vào `manger` thì tra từ gốc. |
+| 9 | Tra một chuỗi vô nghĩa, ví dụ `xqzwv` | Báo « Không tìm thấy « xqzwv » trong Wiktionary. » |
+| 10 | Bấm « Xem đầy đủ trên Wiktionary ↗ » ở cuối thẻ | Trình duyệt mặc định mở trang Wiktionary. |
+| 11 | Ngắt mạng (tắt Wi-Fi hoặc rút cáp) → tra một từ chưa tra bao giờ, ví dụ `fenêtre` | Báo « Không kết nối được tới Wiktionary. » và nút « Thử lại ». Bật mạng lại → « Thử lại » → ra kết quả. |
+| 12 | Ở thẻ tra từ, bấm ☆ « Lưu vào sổ từ vựng » | Đổi thành ★ « Đã lưu ». Tab Sổ từ vựng có từ đó. |
+| 13 | Tab Sổ từ vựng: đổi trạng thái (Mới / Đang học / Đã thuộc), tìm kiếm, lọc, sắp xếp, bấm « Tra », bấm ✕ | Mỗi thao tác cập nhật danh sách ngay. « Tra » mở tab Tra từ với từ đó. ✕ xoá từ khỏi sổ. |
+| 14 | Tab Cài đặt, mục « Ngôn ngữ giao diện »: chọn English, rồi Français, rồi Tiếng Việt | Toàn bộ giao diện đổi ngôn ngữ ngay. |
+| 15 | Mục « Giao diện sáng / tối »: chọn Sáng, Tối | Màu đổi ngay; chữ đọc rõ ở cả hai nền. |
+| 16 | Chọn « Theo hệ thống », rồi đổi Windows: Settings → Personalization → Colors → Choose your mode (Light/Dark) | App đổi màu theo Windows, không cần mở lại. |
+| 17 | Đóng app và mở lại | Ngôn ngữ, giao diện và sổ từ vẫn giữ nguyên. Màn hình lúc khởi động đã đúng ngôn ngữ, không nháy nền sáng khi đang ở chế độ tối. |
+| 18 | Chỉ dùng bàn phím (Tab, Shift+Tab, Enter, Space, mũi tên) đi qua cả 4 tab | Làm được mọi thao tác chính, luôn thấy rõ phần tử đang được focus. |
+
+Lưu ý khi đọc kết quả:
+- Kiểm tra văn bản dùng bộ luật offline đơn giản (AI đang tắt), chỉ bắt một số lỗi mẫu như ở bước 3. Lời giải thích viết bằng tiếng Việt kèm tiếng Pháp, như trong extension.
+- Dữ liệu của app desktop tách riêng khỏi extension: sổ từ trong extension không hiện ở đây.
+
+## 5. Khi không cài hoặc không mở được
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| SmartScreen chỉ có nút "Don't run", không có "More info" / "Run anyway" | Máy có chính sách chặn ứng dụng chưa ký số. Thử chuột phải file → Properties → Unblock. Vẫn bị chặn thì nhờ IT cho phép, hoặc chờ bản đã ký số (US-27). |
+| Bấm đúp bộ cài mà không có gì xảy ra, hoặc báo "This app has been blocked by your system administrator" | Chính sách công ty (AppLocker, Intune, Defender) chặn chương trình trong thư mục người dùng. Thử file `.msi` (cài vào Program Files, cần admin). Không được thì nhờ IT. |
+| Phần mềm diệt virus xoá hoặc cách ly file | Bộ cài chưa ký số nên dễ bị nghi. Khôi phục file từ khu cách ly, hoặc nhờ IT thêm ngoại lệ. |
+| Bộ cài `.exe` dừng ở bước tải WebView2 | Máy không có mạng hoặc proxy chặn. Cài WebView2 Runtime từ https://developer.microsoft.com/microsoft-edge/webview2/ (chọn "Evergreen Standalone Installer", x64), rồi chạy lại bộ cài. |
+| `.msi` báo cần quyền admin, hoặc UAC hỏi mật khẩu admin | Tài khoản không có quyền admin: dùng file `.exe`. |
+| App mở ra cửa sổ trắng, hoặc tắt ngay | Kiểm tra WebView2: Settings → Apps → Installed apps, tìm "Microsoft Edge WebView2 Runtime". Không có thì cài như dòng trên. |
+| "TextChecker is running! Please close it first" khi cài lại hoặc gỡ | Đóng app (kể cả trong Task Manager: tiến trình `textchecker.exe`) rồi thử lại. |
+| Tra từ luôn báo lỗi dù có mạng | Mạng chặn wiktionary.org: mở https://fr.wiktionary.org bằng trình duyệt để kiểm tra. |
+| Đã cài cả `.exe` và `.msi` | Có hai bản riêng. Gỡ một bản (mục 6). |
+
+Không cài được nhưng vẫn muốn thử: trên máy đã build, chạy thẳng `desktop\src-tauri\target\release\textchecker.exe` (không cần cài, vẫn cần WebView2). Dữ liệu ghi vào cùng chỗ như bản cài.
+
+Khi báo lỗi, gửi kèm: bản Windows (Settings → System → About), file đã dùng (`.exe` hay `.msi`), ảnh chụp thông báo lỗi.
+
+## 6. Dữ liệu và gỡ cài đặt
+
+- Dữ liệu: `%APPDATA%\com.textchecker.desktop\local.json` (cài đặt, sổ từ, cache tra từ). Cache của WebView2: `%LOCALAPPDATA%\com.textchecker.desktop\`. Mở nhanh: Win+R → dán đường dẫn → Enter.
+- Gỡ: Settings → Apps → Installed apps → TextChecker → Uninstall.
+  - Bản `.exe`: màn hình gỡ có ô **Delete the application data**. Tích ô này thì xoá luôn hai thư mục trên; không tích thì sổ từ được giữ cho lần cài sau.
+  - Bản `.msi`: dữ liệu luôn được giữ. Muốn xoá hẳn thì xoá tay hai thư mục trên.
+- Muốn thử lại từ đầu như máy mới mà không cần gỡ: đóng app, xoá `%APPDATA%\com.textchecker.desktop\local.json`.

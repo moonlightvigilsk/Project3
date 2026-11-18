@@ -9,7 +9,7 @@
     "core:default",
     "opener:allow-open-url",
     "opener:allow-default-urls",
-    "store:allow-load",
+    "store:allow-get-store",
     "store:allow-get",
     "store:allow-set",
     "store:allow-delete",

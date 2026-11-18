@@ -1,5 +1,4 @@
 import {
-  DEFAULT_SOURCE_PREFS,
   normalizeSourcePrefs,
   type DictionarySourceId,
   type DictionarySourcePref,

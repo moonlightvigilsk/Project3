@@ -25,6 +25,7 @@
   },
   "bundle": {
     "active": true,
+    "publisher": "TextChecker",
     "targets": [
       "msi",
       "nsis"

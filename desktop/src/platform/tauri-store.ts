@@ -1,4 +1,4 @@
-import { load, type Store } from '@tauri-apps/plugin-store';
+import { getStore, type Store } from '@tauri-apps/plugin-store';
 import type { KeyValueStore, StorageChanges } from '@project3/core/ports';
 
 /** The part of the plugin-store `Store` the adapter uses (tests pass a fake). */
@@ -81,9 +81,12 @@ export function tauriKeyValueStore(store: StoreLike): KeyValueStore {
 }
 
 /**
- * Opens (or creates) a store file in the app data folder
- * (%APPDATA%\com.textchecker.desktop\ on Windows). The file is written on the first change.
+ * Gets a store file that Rust opened at start-up (LOCAL_STORE in src-tauri/src/lib.rs), in the
+ * app data folder (%APPDATA%\com.textchecker.desktop\ on Windows). The window cannot open
+ * other files: it has no `store:allow-load` permission. The file is written on the first change.
  */
 export async function openTauriStore(path: string): Promise<KeyValueStore> {
-  return tauriKeyValueStore(await load(path, { autoSave: false, defaults: {} }));
+  const store = await getStore(path);
+  if (!store) throw new Error(`Store "${path}" is not opened by the app (src-tauri/src/lib.rs)`);
+  return tauriKeyValueStore(store);
 }

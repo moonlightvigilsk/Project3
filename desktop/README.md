@@ -31,6 +31,6 @@ Lần `tauri build` đầu tiên tải WiX và NSIS về `%LOCALAPPDATA%\tauri\`
 2. Tải `https://github.com/tauri-apps/nsis-tauri-utils/releases/download/nsis_tauri_utils-v0.5.3/nsis_tauri_utils.dll` vào `NSIS\Plugins\x86-unicode\additional\` (SHA1 `75197FEE3C6A814FE035788D1C34EAD39349B860`, đúng bản Tauri CLI 2.12 cần; CLI mới hơn có thể cần bản khác: chạy `npx tauri build --bundles nsis --verbose` để xem URL).
 3. Chạy lại `npm run tauri build`.
 
-Bộ cài chưa ký số, nên Windows SmartScreen sẽ cảnh báo (ký số: US-27). Dữ liệu của app nằm ở `%APPDATA%\com.textchecker.desktop\local.json`.
+Bộ cài chưa ký số, nên Windows SmartScreen sẽ cảnh báo (ký số: US-27). Cài và kiểm tra thủ công: `docs/desktop-install.md`. Dữ liệu của app nằm ở `%APPDATA%\com.textchecker.desktop\local.json`.
 
 Cổng kiểm tra: `node scripts/verify.mjs --scope desktop` (thêm `--tauri` để build cả bộ cài).
