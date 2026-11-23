@@ -39,12 +39,15 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://fr.wiktionary.org https://en.wiktionary.org; img-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src https://commons.wikimedia.org https://upload.wikimedia.org"
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:8000 https://fr.wiktionary.org https://en.wiktionary.org; img-src 'self' data:; style-src 'self' 'unsafe-inline'; media-src https://commons.wikimedia.org https://upload.wikimedia.org"
     }
   },
   "bundle": {
     "active": true,
     "publisher": "TextChecker",
+    "externalBin": [
+      "binaries/backend"
+    ],
     "targets": [
       "msi",
       "nsis"

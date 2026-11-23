@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Main window: core APIs, open http(s) links in the default browser (Wiktionary), and the store commands used by desktop/src/platform/tauri-store.ts.",
+  "description": "Main window: core APIs, open http(s) links in the default browser (Wiktionary), the store commands used by desktop/src/platform/tauri-store.ts, the look-up shortcut and the bundled backend status (US-22, US-25).",
   "windows": [
     "main"
   ],
@@ -15,6 +15,7 @@
     "store:allow-delete",
     "store:allow-save",
     "allow-lookup-shortcut-status",
-    "allow-set-lookup-shortcut"
+    "allow-set-lookup-shortcut",
+    "allow-backend-status"
   ]
 }

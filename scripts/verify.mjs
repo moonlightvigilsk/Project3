@@ -5,11 +5,11 @@
 //         [--e2e]              chạy mọi e2e của extension
 //         [--e2e-files a,b]    chỉ chạy các file e2e có tên chứa a hoặc b (ngầm bật --e2e)
 //         [--firefox]          thêm build Firefox
-//         [--tauri]            thêm build app desktop bằng Tauri (Rust, bộ cài .msi/.exe)
+//         [--tauri]            thêm build app desktop bằng Tauri (backend.exe nếu cần, test Rust, bộ cài .msi/.exe)
 //         [--no-build]         bỏ bước build (e2e dùng bản build có sẵn trong .output/)
 //         [--keep-going]       chạy tiếp sau bước lỗi
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,6 +41,19 @@ const quote = (xs) => xs.map((x) => `"${x}"`).join(' ');
 // --tests chỉ áp dụng cho một gói; với --scope all thì chạy toàn bộ để không lọc nhầm.
 const vitest = (fallback) => (tests.length > 0 && scope !== 'all' ? `npx vitest run ${quote(tests)}` : fallback);
 
+/** backend.exe của app desktop (US-25) thiếu, hoặc cũ hơn một file trong backend/app, backend/grammar, sidecar.py, uv.lock, build_sidecar.py. */
+function sidecarStale() {
+  const target = 'desktop/src-tauri/binaries/backend-x86_64-pc-windows-msvc.exe';
+  if (!existsSync(target)) return true;
+  const built = statSync(target).mtimeMs;
+  const newer = (path) => {
+    const st = statSync(path);
+    if (!st.isDirectory()) return st.mtimeMs > built;
+    return readdirSync(path).some((name) => name !== '__pycache__' && newer(join(path, name)));
+  };
+  return ['backend/app', 'backend/grammar', 'backend/sidecar.py', 'backend/uv.lock', 'backend/scripts/build_sidecar.py'].some((p) => existsSync(p) && newer(p));
+}
+
 const steps = [];
 const add = (area, name, cwd, cmd) => steps.push({ area, name, cwd, cmd });
 const skip = (area, name, reason) => steps.push({ area, name, skip: reason });
@@ -68,6 +81,9 @@ if (want('desktop') && existsSync('desktop/package.json')) {
   if (!has('no-build')) add('desktop', 'build', 'desktop', 'npx vite build');
   // --tauri: test Rust (src-tauri/src) rồi build Rust + bộ cài .msi/.exe (chậm; cần Rust và VS Build Tools, desktop/README.md).
   if (has('tauri')) {
+    // US-25: backend.exe (externalBin) phải có trước cargo/tauri build; build lại (~5 phút) khi thiếu
+    // hoặc cũ hơn mã nguồn backend.
+    if (sidecarStale()) add('desktop', 'sidecar-build', 'backend', 'uv run --system-certs python scripts/build_sidecar.py');
     add('desktop', 'rust-test', 'desktop/src-tauri', 'cargo test --lib');
     add('desktop', 'tauri-build', 'desktop', 'npm run tauri build');
   }
