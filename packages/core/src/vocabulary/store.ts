@@ -233,6 +233,33 @@ export class VocabularyStore {
     });
   }
 
+  /**
+   * US-25 sync: takes the other app's newer versions and removals (vocabulary/sync.ts). Checked
+   * again here, in turn with the other writes: a local change made after the sync read the
+   * notebook is newer and stays. Returns the ids that changed.
+   */
+  applyRemote(entries: VocabEntry[], removed: Record<string, number>): Promise<string[]> {
+    return this.serialize(async () => {
+      const loaded = await this.load();
+      const { state } = loaded;
+      const changed: string[] = [];
+      for (const entry of entries) {
+        const current = state.entries[entry.id];
+        if (current && current.updatedAt >= entry.updatedAt) continue;
+        state.entries[entry.id] = { ...entry, definitions: [...entry.definitions] };
+        changed.push(entry.id);
+      }
+      for (const [id, at] of Object.entries(removed)) {
+        const current = state.entries[id];
+        if (!current || current.updatedAt > at) continue;
+        delete state.entries[id];
+        changed.push(id);
+      }
+      if (changed.length > 0) await this.write(loaded, changed);
+      return changed;
+    });
+  }
+
   /** US-10: due words count for the badge, and when the next word becomes due. */
   dueSummary(): Promise<{ due: number; nextDueAt: number | null }> {
     return this.serialize(async () => dueSummary(Object.values((await this.load()).state.entries), this.now()));

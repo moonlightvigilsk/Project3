@@ -4,7 +4,7 @@ import { createMemoryStore, type KeyValueStore } from '../ports';
 import { toggleBookmark, removeBookmark } from '../bookmarks';
 import { LookupCache } from '../dictionary';
 import { AnalysisCache, PracticeHistoryStore, type PracticeAttempt } from '../grammar';
-import { VocabularyStore } from '../vocabulary';
+import { VocabularyStore, VocabularySync } from '../vocabulary';
 
 /**
  * Storage keys are released data (AGENTS.md, invariant 1). This pins every key the core
@@ -47,10 +47,15 @@ describe('storage keys (US-20)', () => {
     const session = recording(createMemoryStore());
 
     const vocabulary = new VocabularyStore({ local, legacy: sync }, () => 1);
+    // US-25: notebook sync with the desktop app (tombstones of removed words in `vocabSync`).
+    const server = { read: async () => ({ rev: 0, entries: [], deleted: {} }), write: async () => 'ok' as const };
+    const vocabSync = new VocabularySync({ notebook: vocabulary, local, server, now: () => 1 });
+    local.watch((changes) => vocabSync.onStorageChanged(changes));
     await vocabulary.apply({ op: 'save', draft: { word: 'chat' } });
     await vocabulary.apply({ op: 'review', id: 'chat', grade: 'remembered' });
     await vocabulary.apply({ op: 'remove', id: 'chat' });
     await vocabulary.importLegacy();
+    await vocabSync.sync();
 
     const card = { id: 'grammar:x', kind: 'grammar' as const, title: 'x' };
     await toggleBookmark(local, card, () => 1);
@@ -72,6 +77,7 @@ describe('storage keys (US-20)', () => {
       'lookupIndex',
       'practiceHistory',
       'vocab:<id>',
+      'vocabSync',
       'vocabulary',
     ]);
     expect(sorted(local.log.removed)).toEqual(['lookupCache', 'practiceHistory', 'vocab:<id>']);

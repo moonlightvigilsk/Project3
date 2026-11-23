@@ -7,3 +7,4 @@ export * from './browse';
 export * from './review';
 export * from './transfer';
 export * from './matcher';
+export * from './sync';
