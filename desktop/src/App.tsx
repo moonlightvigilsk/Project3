@@ -3,6 +3,9 @@ import { AppContext, ShellContext, useApp, type AppServices, type AppState, type
 import { strings, type Strings } from './i18n';
 import { saveSettings, type DesktopSettings } from './settings';
 import { openServices } from './services';
+import { invoke } from '@tauri-apps/api/core';
+import { desktopFetch } from './platform/http';
+import { startDesktopSync, type BackendStatus, type DesktopSync } from './sync/desktop-sync';
 import { tabShortcutIndex } from './shortcuts';
 import { browserPrefsStorage, readStartupPrefs, rememberStartupPrefs } from './startup-prefs';
 import { applyTheme } from './theme';
@@ -30,6 +33,21 @@ export function App() {
     openServices().then(setLoaded, (e: unknown) => setError(e instanceof Error ? e.message : String(e)));
   }, []);
 
+  // Notebook sync with the bundled backend (US-25): only this window runs it.
+  const [sync, setSync] = useState<DesktopSync>();
+  const services = loaded?.services;
+  useEffect(() => {
+    if (!services) return;
+    const started = startDesktopSync({
+      local: services.local,
+      notebook: services.vocabulary,
+      fetch: desktopFetch,
+      backendStatus: () => invoke<BackendStatus>('backend_status'),
+    });
+    setSync(started);
+    return () => started.stop();
+  }, [services]);
+
   // Until local.json is open: the language and theme of the last run (start-up screen).
   const startup = useMemo(() => readStartupPrefs(browserPrefsStorage()), []);
   const settings = loaded?.settings ?? startup;
@@ -50,8 +68,8 @@ export function App() {
   );
 
   const state = useMemo<AppState | null>(
-    () => (loaded ? { services: loaded.services, settings, t: strings(settings.uiLanguage), updateSettings } : null),
-    [loaded, settings, updateSettings]
+    () => (loaded ? { services: { ...loaded.services, sync }, settings, t: strings(settings.uiLanguage), updateSettings } : null),
+    [loaded, sync, settings, updateSettings]
   );
 
   const t = strings(settings.uiLanguage);

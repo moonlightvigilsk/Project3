@@ -33,6 +33,16 @@ export interface Strings {
   shortcutChangeFailed: string;
   popupClose: string;
   popupNoSelection: string;
+  syncTitle: string;
+  syncHint: string;
+  syncStarting: string;
+  syncNeverSynced: string;
+  syncDone: (time: string, received: number) => string;
+  syncOffline: string;
+  syncError: string;
+  syncExternalBackend: string;
+  syncPortTaken: (port: number) => string;
+  syncFailed: string;
   dataLocation: string;
   settingsSaveFailed: string;
 
@@ -121,6 +131,16 @@ export const STRINGS: Record<UILanguage, Strings> = {
     shortcutChangeFailed: 'Không đổi được: có thể ứng dụng khác đang dùng tổ hợp này. Phím tắt cũ vẫn dùng được.',
     popupClose: 'Đóng (Esc)',
     popupNoSelection: 'Không lấy được chữ đang chọn. Gõ từ cần tra rồi nhấn Enter.',
+    syncTitle: 'Đồng bộ sổ từ với extension',
+    syncHint: 'Bật « Đồng bộ với app desktop » trong Cài đặt của extension để hai bên dùng chung sổ từ. Chỉ đồng bộ khi app này đang mở.',
+    syncStarting: 'Đang khởi động backend… (thường mất khoảng 20 giây).',
+    syncNeverSynced: 'Backend đang chạy, chưa đồng bộ lần nào.',
+    syncDone: (time, n) => `Đồng bộ lần cuối lúc ${time}${n > 0 ? `, nhận ${n} thay đổi` : ''}.`,
+    syncOffline: 'Không kết nối được backend ở 127.0.0.1:8000: lần đồng bộ cuối không chạy.',
+    syncError: 'Lần đồng bộ cuối bị lỗi; app sẽ thử lại sau.',
+    syncExternalBackend: 'Đang dùng backend đã chạy sẵn ở 127.0.0.1:8000 (không phải bản đi kèm app).',
+    syncPortTaken: (port) => `Cổng ${port} đang bị ứng dụng khác dùng nên không chạy được backend: sổ từ không đồng bộ. Đóng ứng dụng đó rồi mở lại TextChecker.`,
+    syncFailed: 'Không chạy được backend đi kèm app: sổ từ không đồng bộ.',
     dataLocation: 'Dữ liệu (sổ từ, cài đặt) lưu trên máy này, trong thư mục %APPDATA%\\com.textchecker.desktop.',
     settingsSaveFailed: 'Không lưu được cài đặt.',
 
@@ -202,6 +222,16 @@ export const STRINGS: Record<UILanguage, Strings> = {
     shortcutChangeFailed: 'Not changed: another app may be using this combination. The previous shortcut still works.',
     popupClose: 'Close (Esc)',
     popupNoSelection: 'Could not read the selected text. Type a word and press Enter.',
+    syncTitle: 'Sync the notebook with the extension',
+    syncHint: 'Turn on “Sync with the desktop app” in the extension’s settings to share one notebook. Sync only runs while this app is open.',
+    syncStarting: 'Starting the backend… (usually about 20 seconds).',
+    syncNeverSynced: 'The backend is running; no sync yet.',
+    syncDone: (time, n) => `Last synced at ${time}${n > 0 ? `, ${n} change${n > 1 ? 's' : ''} received` : ''}.`,
+    syncOffline: 'Could not reach the backend at 127.0.0.1:8000: the last sync did not run.',
+    syncError: 'The last sync failed; the app will try again.',
+    syncExternalBackend: 'Using a backend that was already running at 127.0.0.1:8000 (not the one bundled with the app).',
+    syncPortTaken: (port) => `Port ${port} is used by another program, so the backend cannot run: the notebook is not synced. Close that program, then restart TextChecker.`,
+    syncFailed: 'The bundled backend could not start: the notebook is not synced.',
     dataLocation: 'Your data (vocabulary, settings) stays on this computer, in %APPDATA%\\com.textchecker.desktop.',
     settingsSaveFailed: 'Could not save the settings.',
 
@@ -283,6 +313,16 @@ export const STRINGS: Record<UILanguage, Strings> = {
     shortcutChangeFailed: 'Non modifié : une autre application utilise peut-être cette combinaison. L’ancien raccourci fonctionne toujours.',
     popupClose: 'Fermer (Échap)',
     popupNoSelection: 'Impossible de lire le texte sélectionné. Tapez un mot puis appuyez sur Entrée.',
+    syncTitle: 'Synchroniser le vocabulaire avec l’extension',
+    syncHint: 'Activez « Synchroniser avec l’application de bureau » dans les paramètres de l’extension pour partager le même vocabulaire. La synchronisation n’a lieu que si cette application est ouverte.',
+    syncStarting: 'Démarrage du backend… (environ 20 secondes en général).',
+    syncNeverSynced: 'Le backend fonctionne ; aucune synchronisation pour l’instant.',
+    syncDone: (time, n) => `Dernière synchronisation à ${time}${n > 0 ? `, ${n} modification${n > 1 ? 's' : ''} reçue${n > 1 ? 's' : ''}` : ''}.`,
+    syncOffline: 'Impossible de joindre le backend sur 127.0.0.1:8000 : la dernière synchronisation n’a pas eu lieu.',
+    syncError: 'La dernière synchronisation a échoué ; l’application réessaiera.',
+    syncExternalBackend: 'Utilisation d’un backend déjà lancé sur 127.0.0.1:8000 (pas celui fourni avec l’application).',
+    syncPortTaken: (port) => `Le port ${port} est utilisé par un autre programme, le backend ne peut pas démarrer : le vocabulaire n’est pas synchronisé. Fermez ce programme puis relancez TextChecker.`,
+    syncFailed: 'Le backend fourni avec l’application n’a pas pu démarrer : le vocabulaire n’est pas synchronisé.',
     dataLocation: 'Vos données (vocabulaire, paramètres) restent sur cet ordinateur, dans %APPDATA%\\com.textchecker.desktop.',
     settingsSaveFailed: 'Impossible d’enregistrer les paramètres.',
 

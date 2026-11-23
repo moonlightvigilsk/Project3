@@ -5,6 +5,7 @@ import type { VocabularyStore } from '@project3/core/vocabulary';
 import type { Strings } from './i18n';
 import type { Lookup } from './lookup/service';
 import type { DesktopSettings } from './settings';
+import type { DesktopSync } from './sync/desktop-sync';
 
 /** What the tabs share: storage, the logic objects built on it, settings and strings. */
 export interface AppServices {
@@ -16,6 +17,8 @@ export interface AppServices {
   vocabulary: VocabularyStore;
   /** Grammar checker of the Check text tab (offline MockChecker while AI is off). */
   checker: GrammarChecker;
+  /** Notebook sync with the bundled backend (US-25): main window only, not the popup. */
+  sync?: DesktopSync;
 }
 
 export interface AppState {
