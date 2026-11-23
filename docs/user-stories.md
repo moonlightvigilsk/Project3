@@ -28,7 +28,7 @@ Vòng học mà mọi tính năng phải phục vụ:
 | 1 | Nhận văn bản theo ngữ cảnh: PDF, EPUB | Trang web đang đọc là nguồn đầu vào | Reader PDF/EPUB (`frontend/`, `backend/` đã có) |
 | 2 | Cho người học xem cấu trúc ngữ pháp | US-17, US-18 | US-26 |
 | 3 | Cho người học tự đặt câu | US-19 | US-26 |
-| 4 | Phản hồi sửa lỗi | Kiểm tra ngữ pháp sẵn có, US-11, US-12, US-19 | US-23 |
+| 4 | Phản hồi sửa lỗi | Kiểm tra ngữ pháp sẵn có, US-11, US-12, US-19 | Tab Kiểm tra văn bản (US-21); US-23 đã bỏ |
 | 5 | Tích hợp từ điển và tài nguyên ngôn ngữ | US-02, US-03, US-04 | US-22 |
 | 6 | Theo dõi từ vựng đã học | US-05 → US-10 | US-25 |
 | 7 | Người học tự chủ động dùng công cụ, không theo giáo trình cố định | Mọi tính năng đều do người học tự kích hoạt trên nội dung họ chọn | Như extension |
@@ -365,12 +365,13 @@ Là người dùng, khi bôi đen chữ trong Word, Zalo PC, PDF reader… rồi
   - Đã thử trong app thật: ô chữ Windows (WinForms), trang web trong Chrome. Chưa thử được tự động: trình xem PDF của Chrome/Edge (phím và chuột giả lập của script không chọn, không copy được chữ ở đó), Word (máy thử hết bản quyền nên không copy được), Zalo PC (không cài): nằm trong danh sách kiểm tay (`docs/desktop-install.md`).
   - Chưa làm (ngoài phạm vi): đọc vùng chọn bằng UI Automation thay clipboard; ứng dụng chạy quyền admin (Windows chặn `SendInput`); phát âm trong popup.
 
-**US-23: Phím tắt toàn hệ thống: kiểm tra và sửa đoạn văn ở mọi ứng dụng**
+**US-23: Phím tắt toàn hệ thống: kiểm tra và sửa đoạn văn ở mọi ứng dụng** ⛔ Bỏ (2026-11-23, người dùng quyết định; giữ mục để tra lại)
 Bôi đen đoạn văn rồi nhấn `Ctrl+Shift+G`: popup hiện danh sách lỗi. Bấm "Áp dụng tất cả" thì app dán bản đã sửa đè lên vùng chọn (giả lập `Ctrl+V`).
 - Không làm: gạch chân lỗi trực tiếp trong mọi ứng dụng Windows. Gạch chân chỉ có trong trình duyệt (extension).
 
-**US-24: Tray, khởi động cùng Windows, tự cập nhật**
+**US-24: Tray, khởi động cùng Windows, tự cập nhật** ⛔ Bỏ (2026-11-23, người dùng quyết định; giữ mục để tra lại)
 - AC: `tauri-plugin-autostart`, icon ở tray có menu (Bật/Tắt, Mở sổ từ, Thoát). Dùng `tauri-plugin-updater` với GitHub Releases.
+- Hệ quả của việc bỏ: không có tray, nên đóng cửa sổ chính là thoát app (kèm popup tra từ và backend của US-25); phím tắt và đồng bộ sổ từ chỉ chạy khi cửa sổ chính đang mở. Không tự khởi động cùng Windows, không tự cập nhật (cài bản mới bằng tay).
 
 **US-25: Backend sidecar và đồng bộ sổ từ**
 - AC: PyInstaller đóng gói `backend/` thành `backend.exe` (gồm model `fr_core_news_md`), khai báo `externalBin` trong Tauri. Sổ từ trên desktop lưu vào SQLite qua API `/vocabulary` sẵn có. Extension có tuỳ chọn "Đồng bộ với app desktop" (gọi `http://127.0.0.1:<port>` khi app đang chạy, gộp theo `lemma` + `updatedAt`).
