@@ -12,6 +12,7 @@ import { getT } from '@/lib/i18n';
 import { NO_OFFSCREEN, OFFSCREEN_PLAY_AUDIO } from '@/lib/audio-messages';
 import { browserStore } from '@/lib/platform/browser-store';
 import { browserFetch } from '@/lib/platform/http';
+import { createExtensionSync, SYNC_ALARM, SYNC_PERIOD_MINUTES, VOCAB_SYNC_NOW } from '@/lib/vocabulary/sync';
 import { VOCAB_COMMAND, VOCAB_ENSURE, VOCAB_IMPORT } from '@/lib/vocabulary/client';
 import { runChat } from '@/lib/chat/chat';
 import { setPendingContext } from '@/lib/chat/storage';
@@ -50,6 +51,24 @@ const localStore = browserStore('local');
 
 /** Personal vocabulary notebook (US-05); the background is its only writer. */
 const vocabulary = new VocabularyStore({ local: localStore, legacy: browserStore('sync') });
+
+/** US-25: notebook sync with the desktop app (option "Sync with the desktop app", off by default). */
+const vocabSync = createExtensionSync({
+  local: localStore,
+  notebook: vocabulary,
+  fetch: browserFetch,
+  settings: () => settingsStorage.getValue(),
+});
+
+/** While the option is on: sync now and every minute (desktop changes come in); off: stop. */
+async function scheduleVocabSync(enabled: boolean) {
+  if (!enabled) {
+    await browser.alarms.clear(SYNC_ALARM);
+    return;
+  }
+  await browser.alarms.create(SYNC_ALARM, { periodInMinutes: SYNC_PERIOD_MINUTES });
+  await vocabSync.syncNow();
+}
 
 const lookupCache = new LookupCache(localStore);
 
@@ -300,9 +319,13 @@ export default defineBackground(() => {
     if (area === 'sync' && changes.dictionary) void vocabulary.importLegacy();
   });
 
-  // US-10: due-word badge.
+  // US-25: removed words are recorded for the sync; notebook changes sync soon after.
+  localStore.watch((changes) => vocabSync.onStorageChanged(changes));
+
+  // US-10: due-word badge. US-25: regular notebook sync.
   browser.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === DUE_ALARM) void updateReviewBadge();
+    if (alarm.name === SYNC_ALARM) void vocabSync.syncNow();
   });
   browser.runtime.onStartup.addListener(() => void updateReviewBadge());
   void updateReviewBadge();
@@ -312,7 +335,16 @@ export default defineBackground(() => {
   // Menu titles follow the interface language; the badge its setting (and tooltip language).
   let menuLanguage: string | undefined;
   let badgeSetting: boolean | undefined;
+  let syncSetting: boolean | undefined;
+  void settingsStorage.getValue().then((s) => {
+    syncSetting = s.desktopSync;
+    void scheduleVocabSync(s.desktopSync);
+  });
   settingsStorage.watch((s) => {
+    if (s.desktopSync !== syncSetting) {
+      syncSetting = s.desktopSync;
+      void scheduleVocabSync(s.desktopSync);
+    }
     const languageChanged = s.uiLanguage !== menuLanguage;
     if (languageChanged) {
       menuLanguage = s.uiLanguage;
@@ -557,6 +589,12 @@ export default defineBackground(() => {
             ? await checkBackend(url, browserFetch)
             : { status: 'error', httpStatus: null, message: 'invalid URL' };
           sendResponse({ success: true, reply });
+          break;
+        }
+
+        case VOCAB_SYNC_NOW: {
+          const result = await vocabSync.syncNow();
+          sendResponse({ success: true, result, last: vocabSync.last() });
           break;
         }
 

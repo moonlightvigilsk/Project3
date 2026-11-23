@@ -13,6 +13,7 @@ import { PopupPractice } from './PopupPractice';
 import type { VocabularyState } from '@project3/core/vocabulary';
 import { getVocabulary, watchVocabulary } from '@/lib/vocabulary/client';
 import { badgeText, dueSummary } from '@project3/core/vocabulary';
+import { VOCAB_SYNC_NOW } from '@/lib/vocabulary/sync';
 
 type PopupTab = 'overview' | 'vocab' | 'review' | 'practice';
 const TAB_KEY = 'tc-popup-tab';
@@ -49,6 +50,12 @@ export default function App() {
     const show = (state: VocabularyState) => setDueBadge(badgeText(dueSummary(Object.values(state.entries), Date.now()).due));
     void getVocabulary().then(show, () => undefined);
     return watchVocabulary(show);
+  }, []);
+
+  // US-25: bring in the desktop app's changes when the notebook is opened (nothing when the
+  // option is off; the list above follows storage, so new words show when they arrive).
+  useEffect(() => {
+    browser.runtime.sendMessage({ type: VOCAB_SYNC_NOW }).catch(() => undefined);
   }, []);
 
   function selectTab(next: PopupTab) {

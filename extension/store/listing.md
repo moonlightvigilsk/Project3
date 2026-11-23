@@ -45,7 +45,7 @@ TextChecker helps you learn French from the texts you choose to read.
 
 Grammar analysis, grammar cards and practice use the open-source grammar backend of the project (spaCy), which you run on your computer (default http://127.0.0.1:8000). Without it, looking up words, the notebook and the writing check still work.
 
-Privacy: no account, no tracking. Words go to Wiktionary when you look them up; sentences go only to the grammar backend you set. Details in the privacy policy.
+Privacy: no account, no tracking. Words go to Wiktionary when you look them up; sentences go only to the grammar backend you set. If you turn on the sync with the TextChecker desktop app (off by default), the notebook goes to that app on your computer. Details in the privacy policy.
 
 ### Detailed description (VI)
 
@@ -62,7 +62,7 @@ TextChecker giúp bạn học tiếng Pháp từ chính những bài bạn chọ
 
 Phân tích ngữ pháp, thẻ ngữ pháp và tự đặt câu dùng backend ngữ pháp mã nguồn mở của dự án (spaCy) chạy trên máy bạn (mặc định http://127.0.0.1:8000). Không có backend thì tra từ, sổ từ và kiểm tra khi viết vẫn dùng được.
 
-Quyền riêng tư: không tài khoản, không theo dõi. Từ chỉ gửi tới Wiktionary khi bạn tra; câu chỉ gửi tới backend ngữ pháp bạn cài đặt. Chi tiết trong chính sách quyền riêng tư.
+Quyền riêng tư: không tài khoản, không theo dõi. Từ chỉ gửi tới Wiktionary khi bạn tra; câu chỉ gửi tới backend ngữ pháp bạn cài đặt. Nếu bật đồng bộ với app TextChecker trên máy tính (tắt sẵn), sổ từ được gửi tới app đó trên chính máy bạn. Chi tiết trong chính sách quyền riêng tư.
 
 ## Chrome Web Store "Privacy practices" tab
 
@@ -72,18 +72,18 @@ Quyền riêng tư: không tài khoản, không theo dõi. Từ chỉ gửi tớ
 
 | Permission | Justification |
 | --- | --- |
-| Host permission `<all_urls>` | The lookup button, grammar underlines and cards are shown on whatever page the user reads; the background reaches Wiktionary and the user's grammar backend (a local address by default). |
+| Host permission `<all_urls>` | The lookup button, grammar underlines and cards are shown on whatever page the user reads; the background reaches Wiktionary and the user's grammar backend (a local address by default), which is also where the optional notebook sync with the desktop app goes. |
 | storage | Vocabulary notebook, practice history, bookmarks, settings. |
 | contextMenus | "Look up", "Add to vocabulary" and "Analyze grammar" on selected text. |
 | sidePanel | The grammar assistant panel. |
 | offscreen | Plays Wiktionary pronunciation recordings outside the page, whose content security policy may block audio. |
-| alarms | Updates the badge with the number of words due for review when they become due. |
+| alarms | Updates the badge with the number of words due for review when they become due; when the user turns on the sync with the desktop app, syncs the notebook every minute. |
 | activeTab | Acts on the current tab from keyboard shortcuts and the popup. |
 
 **Remote code**: No, the extension does not use remote code.
 
 **Data usage** (check these boxes):
-- Website content: yes. The text the user selects (a word or a sentence) is sent to Wiktionary or to the grammar backend the user configures, only when the user asks. The sentence and page address are stored locally with saved words and practice attempts.
+- Website content: yes. The text the user selects (a word or a sentence) is sent to Wiktionary or to the grammar backend the user configures, only when the user asks. The sentence and page address are stored locally with saved words and practice attempts. If the user turns on the sync with the desktop app (off by default), saved words with their sentence and page address are sent to that app's backend, on the user's own computer by default; the developer receives nothing.
 - Personally identifiable information, health, financial, authentication, personal communications, location, web history, user activity: no.
 
 Certify: data is not sold, not used for unrelated purposes, not used for credit decisions.

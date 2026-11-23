@@ -216,6 +216,14 @@ export interface Translations {
   backendError: (status: number | null, message: string) => string;
   backendInvalidUrl: string;
   backendReset: string;
+  // Notebook sync with the desktop app (US-25)
+  desktopSyncTitle: string;
+  desktopSyncDesc: string;
+  desktopSyncNow: string;
+  desktopSyncRunning: string;
+  desktopSyncDone: (time: string, received: number) => string;
+  desktopSyncOffline: string;
+  desktopSyncError: (message: string) => string;
   // Grammar card of a rule (US-18)
   ruleBack: string;
   ruleExplanation: string;
@@ -491,6 +499,13 @@ export const TRANSLATIONS: Record<UILanguage, Translations> = {
     backendError: (status: number | null, m: string) => `Có trả lời nhưng không phải backend ngữ pháp${status ? ` (${status})` : ''}: ${m}`,
     backendInvalidUrl: 'Địa chỉ không hợp lệ (ví dụ http://127.0.0.1:8000).',
     backendReset: 'Mặc định',
+    desktopSyncTitle: 'Đồng bộ với app desktop',
+    desktopSyncDesc: 'Dùng chung sổ từ với app TextChecker trên Windows. Khi app đang mở, toàn bộ sổ từ (từ, nghĩa, ghi chú, lịch ôn) được gửi tới backend của app ở địa chỉ backend bên dưới (mặc định 127.0.0.1:8000, chính máy này) và nhận lại các thay đổi từ app. Tắt thì không gửi gì.',
+    desktopSyncNow: 'Đồng bộ ngay',
+    desktopSyncRunning: 'Đang đồng bộ…',
+    desktopSyncDone: (time: string, n: number) => `Đã đồng bộ lúc ${time}${n > 0 ? `, nhận ${n} thay đổi` : ''}.`,
+    desktopSyncOffline: 'Không kết nối được app desktop. App đã mở chưa?',
+    desktopSyncError: (m: string) => `Đồng bộ bị lỗi: ${m}`,
     ruleBack: 'Phân tích câu',
     ruleExplanation: 'Giải thích',
     ruleKeyPoints: 'Điểm chính',
@@ -768,6 +783,13 @@ export const TRANSLATIONS: Record<UILanguage, Translations> = {
     backendError: (status: number | null, m: string) => `Something answered, but not the grammar backend${status ? ` (${status})` : ''}: ${m}`,
     backendInvalidUrl: 'Invalid address (for example http://127.0.0.1:8000).',
     backendReset: 'Default',
+    desktopSyncTitle: 'Sync with the desktop app',
+    desktopSyncDesc: 'Share one notebook with the TextChecker app for Windows. While the app is open, the whole notebook (words, meanings, notes, review schedule) is sent to the app’s backend at the backend address below (by default 127.0.0.1:8000, this computer), and the app’s changes come back. When off, nothing is sent.',
+    desktopSyncNow: 'Sync now',
+    desktopSyncRunning: 'Syncing…',
+    desktopSyncDone: (time: string, n: number) => `Synced at ${time}${n > 0 ? `, ${n} change${n > 1 ? 's' : ''} received` : ''}.`,
+    desktopSyncOffline: 'Could not reach the desktop app. Is it open?',
+    desktopSyncError: (m: string) => `Sync failed: ${m}`,
     ruleBack: 'Sentence analysis',
     ruleExplanation: 'Explanation',
     ruleKeyPoints: 'Key points',
@@ -1046,6 +1068,13 @@ export const TRANSLATIONS: Record<UILanguage, Translations> = {
     backendError: (status: number | null, m: string) => `Une réponse, mais pas celle du serveur de grammaire${status ? ` (${status})` : ''} : ${m}`,
     backendInvalidUrl: 'Adresse invalide (par exemple http://127.0.0.1:8000).',
     backendReset: 'Par défaut',
+    desktopSyncTitle: 'Synchroniser avec l’application de bureau',
+    desktopSyncDesc: 'Partager le même vocabulaire avec l’application TextChecker pour Windows. Quand l’application est ouverte, tout le vocabulaire (mots, sens, notes, calendrier de révision) est envoyé à son backend, à l’adresse du backend ci-dessous (par défaut 127.0.0.1:8000, cet ordinateur), et ses modifications reviennent. Désactivé, rien n’est envoyé.',
+    desktopSyncNow: 'Synchroniser maintenant',
+    desktopSyncRunning: 'Synchronisation…',
+    desktopSyncDone: (time: string, n: number) => `Synchronisé à ${time}${n > 0 ? `, ${n} modification${n > 1 ? 's' : ''} reçue${n > 1 ? 's' : ''}` : ''}.`,
+    desktopSyncOffline: 'Impossible de joindre l’application de bureau. Est-elle ouverte ?',
+    desktopSyncError: (m: string) => `Échec de la synchronisation : ${m}`,
     ruleBack: 'Analyse de la phrase',
     ruleExplanation: 'Explication',
     ruleKeyPoints: 'Points clés',

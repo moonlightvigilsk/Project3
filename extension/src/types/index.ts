@@ -50,6 +50,11 @@ export interface Settings {
   theme: ThemePreference;
   /** US-17: base URL of the grammar backend (`backend/`, FastAPI), without `/api`. */
   backendUrl: string;
+  /**
+   * US-25: sync the notebook with the desktop app, through its bundled backend at `backendUrl`
+   * (src/lib/vocabulary/sync.ts). Off by default: nothing is sent until the user turns it on.
+   */
+  desktopSync: boolean;
 }
 
 export interface TextFieldInfo {
@@ -82,6 +87,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reviewBadge: true,
   theme: 'system',
   backendUrl: 'http://127.0.0.1:8000',
+  desktopSync: false,
 };
 
 /** Fill in fields missing from settings saved by an older version of the extension. */
@@ -95,6 +101,7 @@ export function withDefaultSettings(stored: Partial<Settings> | null | undefined
       sources: normalizeSourcePrefs(stored?.selectionLookup?.sources),
     },
     vocabHighlight: stored?.vocabHighlight === true,
+    desktopSync: stored?.desktopSync === true,
     reviewBadge: stored?.reviewBadge !== false,
     theme: stored?.theme === 'light' || stored?.theme === 'dark' ? stored.theme : 'system',
     backendUrl:

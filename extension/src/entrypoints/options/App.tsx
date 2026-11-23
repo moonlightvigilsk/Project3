@@ -12,6 +12,7 @@ import { DICTIONARY_SOURCES, moveSourcePref } from '@project3/core/dictionary';
 import { normalizeSourcePrefs, type DictionarySourcePref } from '@project3/core/types';
 import { ShortcutsSection } from './ShortcutsSection';
 import { BackendSection } from './BackendSection';
+import { DesktopSyncSection } from './DesktopSyncSection';
 import { VocabularyTab } from './VocabularyTab';
 
 type TabType = 'api-keys' | 'settings' | 'vocabulary' | 'dictionary' | 'stats';
@@ -643,6 +644,9 @@ function SettingsTab({
 
       {/* Grammar backend (US-17) */}
       <BackendSection settings={settings} saveSettings={saveSettings} t={t} />
+
+      {/* Notebook sync with the desktop app (US-25): uses the backend address above */}
+      <DesktopSyncSection settings={settings} saveSettings={saveSettings} t={t} />
 
       {/* Keyboard shortcuts (US-16) */}
       <ShortcutsSection t={t} />

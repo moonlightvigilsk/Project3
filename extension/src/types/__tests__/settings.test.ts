@@ -40,3 +40,12 @@ describe('withDefaultSettings: dictionary sources (US-03)', () => {
     expect(DEFAULT_SOURCE_PREFS[0].enabled).toBe(true);
   });
 });
+
+describe('withDefaultSettings: desktop sync (US-25)', () => {
+  it('is off for settings saved before US-25 and for anything but true', () => {
+    expect(withDefaultSettings({ backendUrl: 'http://127.0.0.1:8000' }).desktopSync).toBe(false);
+    expect(withDefaultSettings(null).desktopSync).toBe(false);
+    expect(withDefaultSettings({ desktopSync: 'yes' } as never).desktopSync).toBe(false);
+    expect(withDefaultSettings({ desktopSync: true }).desktopSync).toBe(true);
+  });
+});
