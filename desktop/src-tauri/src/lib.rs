@@ -50,6 +50,12 @@ pub fn run() {
             (popup::POPUP, WindowEvent::Focused(false)) => {
                 let _ = window.hide();
             }
+            // Alt+F4 in the popup would destroy it, and the shortcut would show nothing until the
+            // app restarts. The popup is made once at start-up: hide it instead.
+            (popup::POPUP, WindowEvent::CloseRequested { api, .. }) => {
+                api.prevent_close();
+                let _ = window.hide();
+            }
             // No tray yet (US-24): closing the main window quits, the hidden popup with it.
             ("main", WindowEvent::CloseRequested { .. }) => window.app_handle().exit(0),
             _ => {}

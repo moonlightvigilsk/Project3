@@ -5,7 +5,8 @@ use std::sync::Mutex;
 use tauri::{AppHandle, Manager, Runtime, State};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut};
 
-/// Physical keys (`KeyD` is the D key on QWERTY and AZERTY), as `KeyboardEvent.code`.
+/// Key names as `KeyboardEvent.code`, but registered as Windows virtual keys (`KeyD` → VK_D, the key
+/// labelled D in the current layout: the same key on QWERTY and AZERTY).
 pub const DEFAULT_SHORTCUT: &str = "Ctrl+Shift+KeyD";
 
 /// What the Settings tab shows.
@@ -62,6 +63,9 @@ pub fn lookup_shortcut_status(state: State<'_, ShortcutState>) -> ShortcutStatus
 /// page saves the setting once this succeeds).
 #[tauri::command]
 pub fn set_lookup_shortcut<R: Runtime>(app: AppHandle<R>, shortcut: String) -> Result<ShortcutStatus, String> {
+    if !is_allowed(&shortcut) {
+        return Err(format!("not an allowed look-up shortcut: {shortcut}"));
+    }
     let previous = app.state::<ShortcutState>().0.lock().unwrap().clone();
     if previous.registered && previous.shortcut == shortcut {
         return Ok(previous);
@@ -74,10 +78,33 @@ pub fn set_lookup_shortcut<R: Runtime>(app: AppHandle<R>, shortcut: String) -> R
     Err(status.error.unwrap_or_default())
 }
 
+/// The rule of the Settings tab (`isValidShortcut` in desktop/src/shortcuts.ts), checked again here
+/// so that no saved value can take Ctrl+C or Alt+F4 from every app: "Ctrl" or "Alt" (not both),
+/// then "Shift" if present, in this order; the key is a letter, a digit, F1–F12 or one of a few
+/// keys that are the same in every layout; without Shift it must be F1–F12; never Alt+F4.
+pub fn is_allowed(shortcut: &str) -> bool {
+    let mut parts: Vec<&str> = shortcut.split('+').collect();
+    let Some(key) = parts.pop() else { return false };
+    let has = |name: &str| parts.contains(&name);
+    let (ctrl, alt, shift) = (has("Ctrl"), has("Alt"), has("Shift"));
+    let canonical: Vec<&str> = [(ctrl, "Ctrl"), (alt, "Alt"), (shift, "Shift")]
+        .into_iter()
+        .filter_map(|(on, name)| on.then_some(name))
+        .collect();
+    let function = (1..=12).any(|n| key == format!("F{n}"));
+    // "Key" + one of A–Z, "Digit" + one of 0–9.
+    let one_byte = |prefix: &str, ok: fn(&u8) -> bool| key.strip_prefix(prefix).is_some_and(|r| r.len() == 1 && ok(&r.as_bytes()[0]));
+    let main = function
+        || one_byte("Key", u8::is_ascii_uppercase)
+        || one_byte("Digit", u8::is_ascii_digit)
+        || ["Space", "Insert", "Home", "End", "PageUp", "PageDown"].contains(&key);
+    canonical == parts && ctrl != alt && main && (shift || function) && !(alt && key == "F4")
+}
+
 /// The shortcut saved in the settings (`lookupShortcut`, desktop/src/settings.ts), if it is one.
 pub fn saved_shortcut(settings: Option<serde_json::Value>) -> Option<String> {
     let value = settings?.get("lookupShortcut")?.as_str()?.to_string();
-    value.parse::<Shortcut>().is_ok().then_some(value)
+    (is_allowed(&value) && value.parse::<Shortcut>().is_ok()).then_some(value)
 }
 
 #[cfg(test)]
@@ -98,6 +125,26 @@ mod tests {
         assert_eq!(saved_shortcut(Some(json!({ "lookupShortcut": 42 }))), None);
         assert_eq!(saved_shortcut(Some(json!({ "lookupShortcut": "Ctrl+Nope" }))), None);
         assert_eq!(saved_shortcut(Some(json!("not an object"))), None);
+    }
+
+    #[test]
+    fn ignores_saved_shortcuts_the_settings_would_refuse() {
+        // Parseable, but would take Ctrl+C or Alt+F4 from every app (file edited by hand, other version).
+        for refused in ["Ctrl+KeyC", "Alt+F4", "Alt+Shift+F4", "Ctrl+Alt+KeyD", "Shift+Ctrl+KeyD", "Ctrl+Shift+Semicolon", "Super+Shift+KeyD"] {
+            assert_eq!(saved_shortcut(Some(json!({ "lookupShortcut": refused }))), None, "{refused}");
+        }
+    }
+
+    #[test]
+    fn same_rule_as_the_settings_tab() {
+        // The cases of desktop/src/__tests__/shortcuts.test.ts ("checks saved shortcuts the same way").
+        for ok in ["Ctrl+Shift+KeyD", "Alt+F9", "Alt+Shift+KeyL", "Ctrl+F4", "Ctrl+Shift+Digit5", "Ctrl+Shift+PageUp", "Ctrl+Shift+Space"] {
+            assert!(is_allowed(ok), "{ok} should be allowed");
+        }
+        for refused in ["Ctrl+KeyC", "Shift+Ctrl+KeyD", "Ctrl+Ctrl+KeyD", "Ctrl+Alt+KeyD", "KeyD", "Alt+F4", "Alt+Shift+F4", "Ctrl+Shift+Semicolon", "Ctrl+Shift+Keyd", "Ctrl+Shift+F13", ""] {
+            assert!(!is_allowed(refused), "{refused} should be refused");
+        }
+        assert!(is_allowed(DEFAULT_SHORTCUT));
     }
 
     #[test]

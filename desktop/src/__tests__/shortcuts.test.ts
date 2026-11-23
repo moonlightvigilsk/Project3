@@ -35,33 +35,55 @@ describe('formatShortcut', () => {
   });
 });
 
+/** A key press while recording: `code` is the key's position, `keyCode` the Windows virtual key (what WebView2 reports). */
+const press = (code: string, keyCode: number, mods: Partial<Record<'ctrlKey' | 'altKey' | 'shiftKey' | 'metaKey', boolean>>) => ({
+  ...key(code, mods),
+  keyCode,
+});
+
 describe('recording the look-up shortcut (US-22)', () => {
-  it('builds the shortcut from the physical key, modifiers in a fixed order', () => {
-    expect(shortcutFromEvent(key('KeyD', { ctrlKey: true, shiftKey: true }))).toEqual({ kind: 'shortcut', shortcut: 'Ctrl+Shift+KeyD' });
-    expect(shortcutFromEvent(key('KeyL', { altKey: true, shiftKey: true }))).toEqual({ kind: 'shortcut', shortcut: 'Alt+Shift+KeyL' });
-    expect(shortcutFromEvent(key('F9', { altKey: true }))).toEqual({ kind: 'shortcut', shortcut: 'Alt+F9' });
-    expect(shortcutFromEvent(key('Digit5', { ctrlKey: true, shiftKey: true }))).toEqual({ kind: 'shortcut', shortcut: 'Ctrl+Shift+Digit5' });
+  it('builds the shortcut from the virtual key, modifiers in a fixed order', () => {
+    expect(shortcutFromEvent(press('KeyD', 0x44, { ctrlKey: true, shiftKey: true }))).toEqual({ kind: 'shortcut', shortcut: 'Ctrl+Shift+KeyD' });
+    expect(shortcutFromEvent(press('KeyL', 0x4c, { altKey: true, shiftKey: true }))).toEqual({ kind: 'shortcut', shortcut: 'Alt+Shift+KeyL' });
+    expect(shortcutFromEvent(press('F9', 0x78, { altKey: true }))).toEqual({ kind: 'shortcut', shortcut: 'Alt+F9' });
+    expect(shortcutFromEvent(press('Digit5', 0x35, { ctrlKey: true, shiftKey: true }))).toEqual({ kind: 'shortcut', shortcut: 'Ctrl+Shift+Digit5' });
+    expect(shortcutFromEvent(press('Space', 0x20, { ctrlKey: true, shiftKey: true }))).toEqual({ kind: 'shortcut', shortcut: 'Ctrl+Shift+Space' });
+  });
+
+  it('takes the letter printed on the key, as Windows registers it (AZERTY: A is where QWERTY has Q)', () => {
+    // Rust registers KeyA as VK_A, the key labelled A in the current layout.
+    expect(shortcutFromEvent(press('KeyQ', 0x41, { ctrlKey: true, shiftKey: true }))).toEqual({ kind: 'shortcut', shortcut: 'Ctrl+Shift+KeyA' });
+    expect(shortcutFromEvent(press('KeyW', 0x5a, { ctrlKey: true, shiftKey: true }))).toEqual({ kind: 'shortcut', shortcut: 'Ctrl+Shift+KeyZ' });
+    // The top row gives the digit keys on AZERTY too (VK_1…), even though "&", "é"… are typed.
+    expect(shortcutFromEvent(press('Digit2', 0x32, { ctrlKey: true, shiftKey: true }))).toEqual({ kind: 'shortcut', shortcut: 'Ctrl+Shift+Digit2' });
   });
 
   it('waits while only modifiers are down', () => {
-    for (const code of ['ControlLeft', 'ShiftRight', 'AltLeft']) expect(shortcutFromEvent(key(code, { ctrlKey: true }))).toEqual({ kind: 'waiting' });
+    for (const [code, vk] of [['ControlLeft', 0x11], ['ShiftRight', 0x10], ['AltLeft', 0x12]] as const) {
+      expect(shortcutFromEvent(press(code, vk, { ctrlKey: true }))).toEqual({ kind: 'waiting' });
+    }
   });
 
   it('refuses shortcuts that would break typing or other apps', () => {
     const refused = [
-      key('KeyC', { ctrlKey: true }), // Ctrl+C: copying everywhere (and the app's own Ctrl+C)
-      key('KeyD', { shiftKey: true }), // Shift+D: a capital letter
-      key('KeyD', {}),
-      key('KeyE', { ctrlKey: true, altKey: true }), // Ctrl+Alt = AltGr on AZERTY (€)
-      key('KeyD', { ctrlKey: true, shiftKey: true, metaKey: true }), // Windows key: reserved by Windows
-      key('Enter', { ctrlKey: true, shiftKey: true }),
+      press('KeyC', 0x43, { ctrlKey: true }), // Ctrl+C: copying everywhere (and the app's own Ctrl+C)
+      press('KeyD', 0x44, { shiftKey: true }), // Shift+D: a capital letter
+      press('KeyD', 0x44, {}),
+      press('KeyE', 0x45, { ctrlKey: true, altKey: true }), // Ctrl+Alt = AltGr on AZERTY (€)
+      press('KeyD', 0x44, { ctrlKey: true, shiftKey: true, metaKey: true }), // Windows key: reserved by Windows
+      press('Enter', 0x0d, { ctrlKey: true, shiftKey: true }),
+      press('F4', 0x73, { altKey: true }), // Alt+F4: closes the window, in every app
+      press('F4', 0x73, { altKey: true, shiftKey: true }),
+      press('Semicolon', 0xba, { ctrlKey: true, shiftKey: true }), // punctuation keys differ between layouts
+      press('KeyQ', 0, { ctrlKey: true, shiftKey: true }), // no virtual key
     ];
     for (const e of refused) expect(shortcutFromEvent(e), JSON.stringify(e)).toEqual({ kind: 'invalid' });
   });
 
   it('checks saved shortcuts the same way', () => {
-    expect(isValidShortcut('Ctrl+Shift+KeyD')).toBe(true);
-    expect(isValidShortcut('Alt+F9')).toBe(true);
-    for (const s of ['Ctrl+KeyC', 'Shift+Ctrl+KeyD', 'Ctrl+Ctrl+KeyD', 'Ctrl+Alt+KeyD', 'KeyD', '', 42, null]) expect(isValidShortcut(s), String(s)).toBe(false);
+    for (const s of ['Ctrl+Shift+KeyD', 'Alt+F9', 'Alt+Shift+KeyL', 'Ctrl+F4', 'Ctrl+Shift+Digit5', 'Ctrl+Shift+PageUp']) expect(isValidShortcut(s), s).toBe(true);
+    for (const s of ['Ctrl+KeyC', 'Shift+Ctrl+KeyD', 'Ctrl+Ctrl+KeyD', 'Ctrl+Alt+KeyD', 'KeyD', 'Alt+F4', 'Alt+Shift+F4', 'Ctrl+Shift+Semicolon', 'Ctrl+Shift+Keyd', 'Ctrl+Shift+F13', '', 42, null]) {
+      expect(isValidShortcut(s), String(s)).toBe(false);
+    }
   });
 });
