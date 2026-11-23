@@ -21,6 +21,8 @@ npm run tauri dev      # chạy app, giao diện tự nạp lại khi sửa src/
 npm run typecheck
 npx vite build         # chỉ build giao diện (không cần Rust)
 npm run tauri build    # bộ cài .msi và .exe (NSIS) trong src-tauri/target/release/bundle/
+# Trước lần build/dev đầu tiên (và mỗi khi đổi backend/): backend đi kèm app (US-25), ~5 phút, ~180 MB
+# cd ../backend; uv run --system-certs python scripts/build_sidecar.py   (verify.mjs --tauri tự chạy khi cần)
 cd src-tauri && cargo test --lib   # test Rust: vùng chọn, vị trí popup, phím tắt đã lưu
 ```
 

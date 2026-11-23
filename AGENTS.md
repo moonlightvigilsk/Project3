@@ -3,7 +3,7 @@
 > Nguồn quy tắc chung cho mọi công cụ (Antigravity, Claude Code, Cursor, Codex…). File này được nạp vào mọi phiên, nên giữ ngắn. Chi tiết nằm ở `docs/agent/` và các skill; chỉ đọc khi cần. Giới thiệu dự án và cách chạy: `README.md`.
 
 ## Dự án
-Công cụ học ngữ pháp tiếng Pháp qua ngữ cảnh: đọc văn bản → nhận ra cấu trúc → xem giải thích → tự đặt câu → nhận phản hồi. Giai đoạn 1 (extension) đã xong US-01 → US-19 (US-14 còn bước nộp store, làm tay). Giai đoạn 2: app Windows bằng Tauri 2 (US-20 → US-27). Lộ trình, user story (US) và tiêu chí nghiệm thu: `docs/user-stories.md`.
+Công cụ học ngữ pháp tiếng Pháp qua ngữ cảnh: đọc văn bản → nhận ra cấu trúc → xem giải thích → tự đặt câu → nhận phản hồi. Giai đoạn 1 (extension) đã xong US-01 → US-19 (US-14 còn bước nộp store, làm tay). Giai đoạn 2: app Windows bằng Tauri 2 (US-20 → US-27; US-23, US-24 đã bỏ). Lộ trình, user story (US) và tiêu chí nghiệm thu: `docs/user-stories.md`.
 
 ## Bản đồ repo
 | Thư mục | Vai trò |

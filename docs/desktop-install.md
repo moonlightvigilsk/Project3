@@ -78,12 +78,24 @@ Tra từ ở ứng dụng khác (phím tắt toàn hệ thống). Để TextChec
 | 24 | Bôi đen gần mép phải hoặc mép dưới màn hình rồi nhấn phím tắt | Cửa sổ nhỏ nằm trọn trong màn hình (lật sang trái hoặc lên trên con trỏ). |
 | 25 | Cài đặt → mục Phím tắt → « Đổi phím » → nhấn `Alt+Shift+L` | Dòng phím tắt đổi thành `Alt+Shift+L`. Từ giờ `Ctrl+Shift+D` không làm gì, `Alt+Shift+L` mở cửa sổ nhỏ. Đóng mở lại app: vẫn là `Alt+Shift+L`. Bấm « Mặc định » để quay về `Ctrl+Shift+D`. |
 | 26 | « Đổi phím » rồi nhấn `Ctrl+C` | Báo cần dùng Ctrl hoặc Alt kèm Shift (hoặc F1–F12); phím tắt không đổi. |
-| 27 | Đóng cửa sổ chính | App thoát; phím tắt hết tác dụng (chưa có biểu tượng ở khay hệ thống: US-24). |
+| 27 | Đóng cửa sổ chính | App thoát; phím tắt hết tác dụng (không có biểu tượng ở khay hệ thống: US-24 đã bỏ). Task Manager không còn tiến trình `backend.exe`. |
+
+Đồng bộ sổ từ với extension (backend đi kèm app). Cần extension TextChecker trong Chrome hoặc Edge trên cùng máy:
+
+| # | Làm | Đúng khi |
+|---|---|---|
+| 28 | Mở app, vào tab Cài đặt, mục « Đồng bộ sổ từ với extension » | Lúc đầu « Đang khởi động backend… », khoảng 20 giây sau đổi thành « Đồng bộ lần cuối lúc … » hoặc « Backend đang chạy, chưa đồng bộ lần nào. ». Task Manager có `backend.exe`. |
+| 29 | Extension: Cài đặt → bật « Đồng bộ với app desktop » → « Đồng bộ ngay » | Báo « Đã đồng bộ lúc … ». Từ đã lưu trong extension hiện trong tab Sổ từ vựng của app (trong khoảng 30 giây). |
+| 30 | Trong app, lưu một từ mới (☆), rồi mở popup của extension, tab Sổ từ | Từ đó có trong popup (mở popup là extension đồng bộ). |
+| 31 | Xoá từ đó trong extension; đợi 30 giây | Từ biến mất khỏi Sổ từ vựng của app, và không quay lại sau khi đóng mở app. |
+| 32 | Đóng app, rồi « Đồng bộ ngay » trong extension | Báo « Không kết nối được app desktop. App đã mở chưa? ». Sổ từ của extension không đổi. |
+| 33 | Khi đang chạy backend dev (`uv run uvicorn app.main:app --port 8000`), mở app | Cài đặt ghi « Đang dùng backend đã chạy sẵn ở 127.0.0.1:8000 ». App không chạy `backend.exe` riêng. |
 
 Lưu ý khi đọc kết quả:
 - Kiểm tra văn bản dùng bộ luật offline đơn giản (AI đang tắt), chỉ bắt một số lỗi mẫu như ở bước 3. Lời giải thích viết bằng tiếng Việt kèm tiếng Pháp, như trong extension.
 - Dữ liệu của app desktop tách riêng khỏi extension: sổ từ trong extension không hiện ở đây.
 - Phím tắt tra từ lấy chữ bằng cách tự nhấn `Ctrl+C` rồi trả lại clipboard cũ. Vì thế chữ vừa tra vẫn hiện trong lịch sử clipboard (`Win+V`), và ứng dụng không cho copy thì không lấy được chữ.
+- App chạy kèm một backend (`backend.exe`, khoảng 180 MB, giải nén mỗi lần mở nên mất khoảng 20 giây mới sẵn sàng) ở `127.0.0.1:8000`, cũng là địa chỉ mặc định của extension: khi app mở, phần ngữ pháp của extension cũng dùng được. Dữ liệu của backend ở `%APPDATA%\com.textchecker.desktop\backend.db`, nhật ký ở `%LOCALAPPDATA%\com.textchecker.desktop\logs\backend.log`.
 - Khi TextChecker chạy, `Ctrl+Shift+D` của ứng dụng khác (ví dụ « Bookmark all tabs » của Chrome) không chạy nữa. Cần phím đó thì đổi phím tắt ở bước 25.
 
 ## 5. Khi không cài hoặc không mở được
@@ -98,6 +110,8 @@ Lưu ý khi đọc kết quả:
 | App mở ra cửa sổ trắng, hoặc tắt ngay | Kiểm tra WebView2: Settings → Apps → Installed apps, tìm "Microsoft Edge WebView2 Runtime". Không có thì cài như dòng trên. |
 | "TextChecker is running! Please close it first" khi cài lại hoặc gỡ | Đóng app (kể cả trong Task Manager: tiến trình `textchecker.exe`) rồi thử lại. |
 | Tra từ luôn báo lỗi dù có mạng | Mạng chặn wiktionary.org: mở https://fr.wiktionary.org bằng trình duyệt để kiểm tra. |
+| Cài đặt ghi « Cổng 8000 đang bị ứng dụng khác dùng » | Một chương trình khác giữ cổng 8000. Đóng nó (tìm chương trình đó bằng `netstat -ano` trong PowerShell, dòng có `:8000`) rồi mở lại app. Sổ từ trong app vẫn dùng được, chỉ không đồng bộ. |
+| Cài đặt ghi « Không chạy được backend đi kèm app » | Xem `%LOCALAPPDATA%\com.textchecker.desktop\logs\backend.log`; diệt virus có thể chặn `backend.exe` tự giải nén vào `%TEMP%`. |
 | Đã cài cả `.exe` và `.msi` | Có hai bản riêng. Gỡ một bản (mục 6). |
 | Nhấn phím tắt mà không có gì hiện ra | TextChecker phải đang chạy (đóng cửa sổ chính là thoát app). Mở tab Cài đặt: nếu có dòng « Chưa bật được phím tắt này », ứng dụng khác đang giữ tổ hợp đó: bấm « Đổi phím » và chọn tổ hợp khác. |
 | Cửa sổ nhỏ hiện nhưng ô nhập trống dù đã bôi đen | Ứng dụng đó không nhận `Ctrl+C` từ app khác: thường là ứng dụng chạy bằng quyền admin (Windows chặn), hoặc ứng dụng không cho copy (tài liệu khoá, Office hết bản quyền). Gõ từ vào ô nhập. Ghi lại tên ứng dụng. |
