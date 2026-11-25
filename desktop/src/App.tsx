@@ -13,17 +13,28 @@ import { CheckTab } from './tabs/CheckTab';
 import { LookupTab } from './tabs/LookupTab';
 import { VocabularyTab } from './tabs/VocabularyTab';
 import { SettingsTab } from './tabs/SettingsTab';
+import { ReaderTab } from './tabs/ReaderTab';
+import type { ReaderView } from './reader/embed';
 
-/** Main window (US-21): four sections as tabs. Ctrl+1…4 or the arrow keys switch between them. */
-const TABS = ['check', 'lookup', 'vocabulary', 'settings'] as const;
+/**
+ * Main window (US-21): the sections as tabs. Ctrl+1…7 (shown in SettingsTab) or the arrow keys
+ * switch between them. Reader, Grammar and Notebook are the reading web app (US-26).
+ */
+const TABS = ['check', 'lookup', 'vocabulary', 'reader', 'grammar', 'notebook', 'settings'] as const;
 type TabId = (typeof TABS)[number];
 
 const TAB_LABEL: Record<TabId, (t: Strings) => string> = {
   check: (t) => t.tabCheck,
   lookup: (t) => t.tabLookup,
   vocabulary: (t) => t.tabVocabulary,
+  reader: (t) => t.tabReader,
+  grammar: (t) => t.tabGrammar,
+  notebook: (t) => t.tabNotebook,
   settings: (t) => t.tabSettings,
 };
+
+/** Tabs that show a view of the reading web app, full size. */
+const READER_VIEWS: Partial<Record<TabId, ReaderView>> = { reader: 'reader', grammar: 'catalog', notebook: 'stats' };
 
 export function App() {
   const [loaded, setLoaded] = useState<{ services: AppServices; settings: DesktopSettings } | null>(null);
@@ -102,7 +113,7 @@ function Shell() {
     if (focus) tabRefs.current[id]?.focus();
   }, []);
 
-  // Ctrl+1…4 from anywhere in the window.
+  // Ctrl+1…7 from anywhere in the window (also from inside the reader iframes: ReaderTab passes it on).
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
       const index = tabShortcutIndex(e, TABS.length);
@@ -130,10 +141,11 @@ function Shell() {
 
   return (
     <ShellContext.Provider value={actions}>
-      <div className="min-h-screen bg-parchment-100 text-ink-900 font-sans flex flex-col">
+      {/* Fixed height: the tab content scrolls under the header, and the reader iframes fill it. */}
+      <div className="h-screen bg-parchment-100 text-ink-900 font-sans flex flex-col">
         <header className="flex items-center gap-6 border-b border-stone-border bg-parchment-50 px-6 py-3">
-          <h1 className="font-serif text-lg font-bold tracking-tight">{t.appName}</h1>
-          <nav role="tablist" aria-label={t.tabsLabel} className="flex gap-1">
+          <h1 className="shrink-0 font-serif text-lg font-bold tracking-tight">{t.appName}</h1>
+          <nav role="tablist" aria-label={t.tabsLabel} className="flex flex-wrap gap-1">
             {TABS.map((id) => (
               <button
                 key={id}
@@ -157,16 +169,20 @@ function Shell() {
             ))}
           </nav>
         </header>
-        <main className="flex-1 overflow-auto">
-          {TABS.map((id) => (
-            // Panels stay mounted so a tab keeps its state (text being checked, search…).
-            <section key={id} id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} hidden={active !== id} className="mx-auto max-w-4xl px-6 py-8">
-              {id === 'check' && <CheckTab />}
-              {id === 'lookup' && <LookupTab request={lookupRequest} />}
-              {id === 'vocabulary' && <VocabularyTab />}
-              {id === 'settings' && <SettingsTab />}
-            </section>
-          ))}
+        <main className="min-h-0 flex-1 overflow-auto">
+          {TABS.map((id) => {
+            const view = READER_VIEWS[id];
+            return (
+              // Panels stay mounted so a tab keeps its state (text being checked, search, the reader…).
+              <section key={id} id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} hidden={active !== id} className={view ? 'h-full' : 'mx-auto max-w-4xl px-6 py-8'}>
+                {id === 'check' && <CheckTab />}
+                {id === 'lookup' && <LookupTab request={lookupRequest} />}
+                {id === 'vocabulary' && <VocabularyTab />}
+                {view && <ReaderTab view={view} label={TAB_LABEL[id](t)} active={active === id} />}
+                {id === 'settings' && <SettingsTab />}
+              </section>
+            );
+          })}
         </main>
       </div>
     </ShellContext.Provider>

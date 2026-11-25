@@ -588,7 +588,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
             ['p', 'Luyện viết'],
             ['d', 'Tối/Sáng'],
             ['Esc', 'Bỏ chọn'],
-          ].map(([key, label]) => (
+          ].filter(([key]) => !(themeLocked && key === 'd')).map(([key, label]) => (
             <span key={key}>
               <kbd
                 className={`px-1 py-0.5 rounded font-mono text-[10px] border ${

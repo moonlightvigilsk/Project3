@@ -256,6 +256,9 @@ describe('ReaderView component', () => {
       />,
     )
     expect(screen.queryByTitle('Chế độ tối (D)')).toBeNull()
+    const legend = (text: string) => (_: string, el: Element | null) => el?.tagName === 'SPAN' && el.textContent === text
+    expect(screen.getByText(legend('e Giải thích'))).toBeInTheDocument()
+    expect(screen.queryByText(legend('d Tối/Sáng'))).toBeNull()
     fireEvent.keyDown(window, { key: 'd' })
     expect(onToggleDarkMode).not.toHaveBeenCalled()
   })

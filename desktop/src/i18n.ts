@@ -12,6 +12,14 @@ export interface Strings {
   tabLookup: string;
   tabVocabulary: string;
   tabSettings: string;
+  // Reader, Grammar, Notebook: the reading web app (US-26)
+  tabReader: string;
+  tabGrammar: string;
+  tabNotebook: string;
+  readerStarting: string;
+  readerPortTaken: (port: number) => string;
+  readerFailed: string;
+  readerVietnameseOnly: string;
   loading: string;
   loadFailed: (message: string) => string;
 
@@ -111,6 +119,13 @@ export const STRINGS: Record<UILanguage, Strings> = {
     tabLookup: 'Tra từ',
     tabVocabulary: 'Sổ từ vựng',
     tabSettings: 'Cài đặt',
+    tabReader: 'Đọc',
+    tabGrammar: 'Ngữ pháp',
+    tabNotebook: 'Sổ tay',
+    readerStarting: 'Phần này cần backend đi kèm app. Đang khởi động… (thường mất khoảng 20 giây).',
+    readerPortTaken: (port) => `Cổng ${port} đang bị ứng dụng khác dùng nên không chạy được backend: phần này chưa mở được. Đóng ứng dụng đó rồi mở lại TextChecker.`,
+    readerFailed: 'Không chạy được backend đi kèm app nên phần này chưa mở được. App vẫn đang thử lại.',
+    readerVietnameseOnly: 'Phần này hiện chỉ có tiếng Việt.',
     loading: 'Đang tải…',
     loadFailed: (m) => `Không mở được dữ liệu của ứng dụng: ${m}`,
 
@@ -202,6 +217,13 @@ export const STRINGS: Record<UILanguage, Strings> = {
     tabLookup: 'Look up',
     tabVocabulary: 'Vocabulary',
     tabSettings: 'Settings',
+    tabReader: 'Read',
+    tabGrammar: 'Grammar',
+    tabNotebook: 'Notebook',
+    readerStarting: 'This section needs the backend bundled with the app. Starting… (usually about 20 seconds).',
+    readerPortTaken: (port) => `Port ${port} is used by another program, so the backend cannot run: this section cannot open. Close that program, then restart TextChecker.`,
+    readerFailed: 'The bundled backend could not start, so this section cannot open yet. The app keeps trying.',
+    readerVietnameseOnly: 'This section is only in Vietnamese for now.',
     loading: 'Loading…',
     loadFailed: (m) => `Could not open the app data: ${m}`,
 
@@ -293,6 +315,13 @@ export const STRINGS: Record<UILanguage, Strings> = {
     tabLookup: 'Dictionnaire',
     tabVocabulary: 'Vocabulaire',
     tabSettings: 'Paramètres',
+    tabReader: 'Lecture',
+    tabGrammar: 'Grammaire',
+    tabNotebook: 'Carnet',
+    readerStarting: 'Cette section a besoin du backend fourni avec l’application. Démarrage… (environ 20 secondes en général).',
+    readerPortTaken: (port) => `Le port ${port} est utilisé par un autre programme, le backend ne peut pas démarrer : cette section ne peut pas s’ouvrir. Fermez ce programme puis relancez TextChecker.`,
+    readerFailed: 'Le backend fourni avec l’application n’a pas pu démarrer, cette section ne peut pas encore s’ouvrir. L’application réessaie.',
+    readerVietnameseOnly: 'Cette section n’existe pour l’instant qu’en vietnamien.',
     loading: 'Chargement…',
     loadFailed: (m) => `Impossible d'ouvrir les données de l'application : ${m}`,
 

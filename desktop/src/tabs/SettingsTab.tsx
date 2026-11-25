@@ -59,7 +59,8 @@ export function SettingsTab() {
         <h3 className="mb-2 text-sm font-semibold">{t.shortcutsTitle}</h3>
         <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-sm text-ink-700">
           <dt>
-            <Kbd>Ctrl+1…4</Kbd>
+            {/* One per tab of App.tsx (TABS). */}
+            <Kbd>Ctrl+1…7</Kbd>
           </dt>
           <dd>{t.shortcutTabs}</dd>
           {lookupShortcut && <LookupShortcut status={lookupShortcut} onChange={setLookupShortcut} />}
