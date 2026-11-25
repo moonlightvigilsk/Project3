@@ -27,6 +27,8 @@ interface ReaderViewProps {
   onBackToList: () => void
   darkMode?: boolean
   onToggleDarkMode?: () => void
+  /** Inside the desktop app (US-26) the desktop settings set the theme: no toggle, no D key. */
+  themeLocked?: boolean
 }
 
 type FontSize = 'sm' | 'base' | 'lg' | 'xl'
@@ -56,6 +58,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
   onBackToList,
   darkMode: initialDarkMode,
   onToggleDarkMode,
+  themeLocked = false,
 }) => {
   const [fontSize, setFontSize]     = useState<FontSize>('lg')
   const [lineWidth, setLineWidth]   = useState<LineWidth>('normal')
@@ -301,6 +304,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
           break
         }
         case 'd': {
+          if (themeLocked) break
           e.preventDefault()
           toggleDarkMode()
           break
@@ -310,7 +314,7 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [displayedSentences, activeSentenceIndex, onSelectSentence, onExplainSentence, onPracticeRule, goToPrevChapter, goToNextChapter])
+  }, [displayedSentences, activeSentenceIndex, onSelectSentence, onExplainSentence, onPracticeRule, goToPrevChapter, goToNextChapter, themeLocked])
 
   function isInputFocused(): boolean {
     const el = window.document.activeElement
@@ -470,13 +474,13 @@ export const ReaderView: React.FC<ReaderViewProps> = ({
           </button>
 
           {/* Dark mode toggle */}
-          <button
+          {!themeLocked && <button
             onClick={toggleDarkMode}
             title={darkMode ? 'Chế độ sáng (D)' : 'Chế độ tối (D)'}
             className={`p-1.5 border ${tk.border} rounded transition-colors ${tk.btnInactive}`}
           >
             {darkMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-          </button>
+          </button>}
         </div>
       </div>
 

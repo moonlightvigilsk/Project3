@@ -14,7 +14,8 @@ import type {
   VocabularyItem,
 } from '../types'
 
-const BASE_URL = '/api'
+// Desktop build (US-26, `vite build --mode desktop`): the backend bundled with the app, from .env.desktop.
+const BASE_URL: string = import.meta.env.VITE_API_BASE || '/api'
 
 async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE_URL}${endpoint}`, options)
@@ -189,7 +190,7 @@ export const api = {
     if (status) sp.append('status', status)
     if (documentId !== undefined) sp.append('document_id', String(documentId))
     const q = sp.toString() ? `?${sp.toString()}` : ''
-    return `/api/vocabulary/export/csv${q}`
+    return `${BASE_URL}/vocabulary/export/csv${q}`
   },
 
   // Practice & Evaluation

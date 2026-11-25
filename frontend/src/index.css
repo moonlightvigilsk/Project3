@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* `dark:` follows the .dark class that App.tsx sets (toggle, or the desktop theme when embedded,
+   US-26), as tailwind.config.js meant. Tailwind 4 ignores that file and used the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ── Custom design tokens (Tailwind v4 @theme) ── */
 @theme {
   /* Parchment palette */

@@ -9,10 +9,14 @@ import { PracticeModal } from './components/practice/PracticeModal'
 import { NotebookView } from './components/stats/NotebookView'
 import { VocabularyView } from './components/vocabulary/VocabularyView'
 import { api } from './services/api'
+import { readEmbedConfig, themeFromMessage } from './embed'
 import type { Document, DocumentSentence, GrammarRuleMetadata } from './types'
 
 export const App: React.FC = () => {
-  const [currentTab, setCurrentTab] = useState<'reader' | 'catalog' | 'stats' | 'vocab'>('reader')
+  // Inside the desktop app (US-26): one view per tab, no Header, theme set by the desktop window.
+  const [embed] = useState(() => readEmbedConfig(window.location.search))
+  const [selectedTab, setCurrentTab] = useState<'reader' | 'catalog' | 'stats' | 'vocab'>(embed?.view ?? 'reader')
+  const currentTab = embed?.view ?? selectedTab
   const [documents, setDocuments] = useState<Document[]>([])
   const [selectedDoc, setSelectedDoc] = useState<Document | null>(null)
   const [sentences, setSentences] = useState<DocumentSentence[]>([])
@@ -37,26 +41,41 @@ export const App: React.FC = () => {
 
   // Global Theme (Dark / Light)
   const [darkMode, setDarkMode] = useState<boolean>(() => {
+    if (embed) return embed.dark
     const saved = localStorage.getItem('french_learning_theme')
     if (saved) return saved === 'dark'
     return typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)').matches : false
   })
 
   useEffect(() => {
+    // Embedded: the desktop settings own the theme, nothing is remembered here.
     if (darkMode) {
       document.documentElement.classList.add('dark')
       document.body.classList.add('dark')
-      localStorage.setItem('french_learning_theme', 'dark')
+      if (!embed) localStorage.setItem('french_learning_theme', 'dark')
     } else {
       document.documentElement.classList.remove('dark')
       document.body.classList.remove('dark')
-      localStorage.setItem('french_learning_theme', 'light')
+      if (!embed) localStorage.setItem('french_learning_theme', 'light')
     }
-  }, [darkMode])
+  }, [darkMode, embed])
 
-  // Load documents and grammar catalog on mount
+  // Embedded: follow the desktop theme when it changes (only from the window that embeds us).
   useEffect(() => {
-    loadDocuments()
+    if (!embed) return
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== window.parent || e.origin !== window.location.origin) return
+      const dark = themeFromMessage(e.data)
+      if (dark !== null) setDarkMode(dark)
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [embed])
+
+  // Load documents and grammar catalog on mount (embedded: the document list only in the reader tab)
+  useEffect(() => {
+    if (embed && embed.view !== 'reader') setIsLoading(false)
+    else loadDocuments()
     loadGrammarRules()
   }, [])
 
@@ -168,14 +187,16 @@ export const App: React.FC = () => {
 
   return (
     <div className={`min-h-screen ${darkMode ? 'dark bg-[#141312] text-[#E8E3DA]' : 'bg-parchment-100 text-ink-900'} flex flex-col font-sans transition-colors duration-150`}>
-      <Header
-        currentTab={currentTab}
-        onSelectTab={setCurrentTab}
-        onOpenUpload={() => setIsUploadOpen(true)}
-        hasDocument={selectedDoc !== null}
-        darkMode={darkMode}
-        onToggleDarkMode={() => setDarkMode((prev) => !prev)}
-      />
+      {!embed && (
+        <Header
+          currentTab={currentTab}
+          onSelectTab={setCurrentTab}
+          onOpenUpload={() => setIsUploadOpen(true)}
+          hasDocument={selectedDoc !== null}
+          darkMode={darkMode}
+          onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+        />
+      )}
 
       <main className="flex-1 max-w-7xl mx-auto w-full p-4 sm:p-6 flex flex-col">
         {error && (
@@ -218,6 +239,7 @@ export const App: React.FC = () => {
                 }}
                 darkMode={darkMode}
                 onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+                themeLocked={embed !== null}
               />
             ) : (
               <DocumentList

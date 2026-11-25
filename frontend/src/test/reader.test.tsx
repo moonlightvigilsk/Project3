@@ -240,6 +240,26 @@ describe('ReaderView component', () => {
     expect(screen.getByTitle('Chế độ sáng (D)')).toBeInTheDocument()
   })
 
+  it('US-26: themeLocked hides the dark mode toggle and ignores the D key', () => {
+    const onToggleDarkMode = vi.fn()
+    render(
+      <ReaderView
+        document={mockDoc}
+        sentences={mockSentences}
+        activeSentenceIndex={null}
+        onSelectSentence={vi.fn()}
+        onExplainSentence={vi.fn()}
+        onPracticeRule={vi.fn()}
+        onBackToList={vi.fn()}
+        onToggleDarkMode={onToggleDarkMode}
+        themeLocked
+      />,
+    )
+    expect(screen.queryByTitle('Chế độ tối (D)')).toBeNull()
+    fireEvent.keyDown(window, { key: 'd' })
+    expect(onToggleDarkMode).not.toHaveBeenCalled()
+  })
+
   it('navigates chapters with ArrowLeft / ArrowRight keys', () => {
     const handleSelectSentence = vi.fn()
 
