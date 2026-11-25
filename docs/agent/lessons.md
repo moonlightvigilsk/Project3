@@ -23,3 +23,4 @@
 - Tauri 2 tạo các cửa sổ khai báo trong `tauri.conf.json` TRƯỚC hook `setup` (`tauri/src/app.rs`, hàm `setup`). Thứ gì trang cần ngay khi tải (store mở trong `setup`) phải có trước: đặt `"create": false` và tự tạo cửa sổ cuối `setup`.
 - PyInstaller `--onefile` trên Windows chạy hai tiến trình (trình giải nén và Python). Kill tiến trình đầu thì tiến trình Python vẫn giữ cổng: dùng job object (`sidecar.rs`) hoặc `taskkill /T`.
 - Sửa file bằng chuỗi Python thường (không phải raw) thì `\b` thành ký tự backspace, `\c` cảnh báo: đường dẫn Windows như `logs\backend.log` hỏng mà Read không thấy. Dùng công cụ Edit, hoặc chuỗi `r'...'`.
+- Tailwind 4 không đọc `tailwind.config.js` (trừ khi có `@config`): `darkMode: 'class'` ở đó không có tác dụng, `dark:` theo `prefers-color-scheme` của Windows. Muốn theo class thì `@custom-variant dark (&:where(.dark, .dark *));` trong CSS (US-26, `frontend/src/index.css`). Kiểm bằng cách grep `prefers-color-scheme` trong CSS build ra.

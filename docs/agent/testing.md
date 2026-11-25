@@ -14,7 +14,7 @@ Nguyên tắc: mỗi US chỉ chạy test liên quan; chạy toàn bộ khi xong
 
 ## Lệnh đơn lẻ
 - Cổng một lệnh: `node scripts/verify.mjs --scope <extension|core|desktop|frontend|backend|all> [--tests a,b] [--e2e] [--e2e-files a,b] [--firefox] [--tauri] [--no-build] [--keep-going]`. Chạy được từ bất kỳ thư mục nào; log đầy đủ ở `.verify-logs/`.
-- Cài đặt: `npm install` (hoặc `npm ci`) ở gốc repo, cho `extension/`, `desktop/` và `packages/*` (npm workspaces, một `package-lock.json` ở gốc). `frontend/` cài riêng. Thêm dependency cho một gói: sửa `package.json` của gói đó rồi `npm install` ở gốc (`npm i -w <gói>` của npm 11 lỗi `Cannot read properties of null (reading 'location')` trên repo này).
+- Cài đặt: `npm install` (hoặc `npm ci`) ở gốc repo, cho `extension/`, `desktop/` và `packages/*` (npm workspaces, một `package-lock.json` ở gốc). `frontend/` cài riêng (`npm ci --prefix frontend`); build desktop cũng cần nó (US-26: `npm run build:reader` build frontend vào `desktop/public/reader/`). Thêm dependency cho một gói: sửa `package.json` của gói đó rồi `npm install` ở gốc (`npm i -w <gói>` của npm 11 lỗi `Cannot read properties of null (reading 'location')` trên repo này).
 - Core (trong `packages/core/`): `npm run typecheck` (mã nguồn không có kiểu DOM/Node, rồi test với kiểu Node), `npx vitest run <file hoặc thư mục>`, `npm test`.
 - Extension (trong `extension/`): `npx tsc --noEmit`, `npx vitest run <file hoặc thư mục>`, `npm test` (toàn bộ vitest), `npm run build`, `npm run build:firefox`, `npm run e2e` (build rồi chạy mọi e2e), `npm run e2e:nobuild -- <tên>` (cần build trước), `npm run zip`.
 - Backend (trong `backend/`): `uv run --system-certs pytest`. Không có `--system-certs` thì `uv run` tự sync lại, tải model qua mạng công ty và lỗi `UnknownIssuer`.

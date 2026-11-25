@@ -5,6 +5,7 @@ App Windows của dự án (giai đoạn 2, từ US-21). Giao diện React + Typ
 ## Cài đặt một lần
 
 - Node.js như ở `README.md` gốc, rồi `npm install` ở gốc repo (npm workspaces).
+- Web app đọc sách (US-26: tab Đọc, Ngữ pháp, Sổ tay) cài riêng: `npm ci --prefix frontend` ở gốc repo. `npm run dev` và `npm run build` build nó vào `public/reader/` (không commit) bằng `scripts/build-reader.mjs`; sửa `frontend/` khi đang `tauri dev` thì chạy lại `npm run build:reader` rồi tải lại cửa sổ (không tự nạp lại).
 - Rust (rustup, toolchain `stable-x86_64-pc-windows-msvc`): https://rustup.rs
 - Visual Studio Build Tools 2022, workload "Desktop development with C++" (MSVC và Windows SDK):
   `winget install --id Microsoft.VisualStudio.2022.BuildTools -e --override "--quiet --wait --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"` (cần quyền admin).

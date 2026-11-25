@@ -47,8 +47,8 @@ Làm lần lượt. Kết quả khác với cột "Đúng khi" thì ghi lại b�
 
 | # | Làm | Đúng khi |
 |---|---|---|
-| 1 | Mở app | Cửa sổ "TextChecker" có 4 tab: Kiểm tra văn bản, Tra từ, Sổ từ vựng, Cài đặt (lần đầu bằng tiếng Việt). |
-| 2 | Bấm `Ctrl+1`, `Ctrl+2`, `Ctrl+3`, `Ctrl+4`. Rồi bấm vào một tab và dùng phím mũi tên trái/phải | Chuyển đúng tab. Trên bàn phím AZERTY cũng chạy. |
+| 1 | Mở app | Cửa sổ "TextChecker" có 7 tab: Kiểm tra văn bản, Tra từ, Sổ từ vựng, Đọc, Ngữ pháp, Sổ tay, Cài đặt (lần đầu bằng tiếng Việt). |
+| 2 | Bấm `Ctrl+1` … `Ctrl+7`. Rồi bấm vào một tab và dùng phím mũi tên trái/phải | Chuyển đúng tab. Trên bàn phím AZERTY cũng chạy. |
 | 3 | Tab Kiểm tra văn bản: dán `Je suis aller avec mon amis , c est beau.` → bấm Kiểm tra (hoặc `Ctrl+Enter`) | Có các chỗ gạch chân, mỗi chỗ có một thẻ gợi ý bên dưới. |
 | 4 | Bấm « Áp dụng sửa lỗi » ở một thẻ, rồi « Sửa tất cả » | Văn bản được sửa, gạch chân tương ứng mất đi. Sau khi áp dụng bằng Enter, focus nhảy sang nút « Áp dụng sửa lỗi » kế tiếp. |
 | 5 | Sửa văn bản sau khi kiểm tra | Hiện « Văn bản đã thay đổi. Bấm « Kiểm tra » để kiểm lại. » |
@@ -64,7 +64,7 @@ Làm lần lượt. Kết quả khác với cột "Đúng khi" thì ghi lại b�
 | 15 | Mục « Giao diện sáng / tối »: chọn Sáng, Tối | Màu đổi ngay; chữ đọc rõ ở cả hai nền. |
 | 16 | Chọn « Theo hệ thống », rồi đổi Windows: Settings → Personalization → Colors → Choose your mode (Light/Dark) | App đổi màu theo Windows, không cần mở lại. |
 | 17 | Đóng app và mở lại | Ngôn ngữ, giao diện và sổ từ vẫn giữ nguyên. Màn hình lúc khởi động đã đúng ngôn ngữ, không nháy nền sáng khi đang ở chế độ tối. |
-| 18 | Chỉ dùng bàn phím (Tab, Shift+Tab, Enter, Space, mũi tên) đi qua cả 4 tab | Làm được mọi thao tác chính, luôn thấy rõ phần tử đang được focus. |
+| 18 | Chỉ dùng bàn phím (Tab, Shift+Tab, Enter, Space, mũi tên) đi qua các tab Kiểm tra văn bản, Tra từ, Sổ từ vựng, Cài đặt | Làm được mọi thao tác chính, luôn thấy rõ phần tử đang được focus. |
 
 Tra từ ở ứng dụng khác (phím tắt toàn hệ thống). Để TextChecker chạy (có thể thu nhỏ cửa sổ chính), rồi:
 
@@ -90,6 +90,19 @@ Tra từ ở ứng dụng khác (phím tắt toàn hệ thống). Để TextChec
 | 31 | Xoá từ đó trong extension; đợi 30 giây | Từ biến mất khỏi Sổ từ vựng của app, và không quay lại sau khi đóng mở app. |
 | 32 | Đóng app, rồi « Đồng bộ ngay » trong extension | Báo « Không kết nối được app desktop. App đã mở chưa? ». Sổ từ của extension không đổi. |
 | 33 | Khi đang chạy backend dev (`uv run uvicorn app.main:app --port 8000`), mở app | Cài đặt ghi « Đang dùng backend đã chạy sẵn ở 127.0.0.1:8000 ». App không chạy `backend.exe` riêng. |
+
+Đọc sách, ngữ pháp, sổ tay luyện tập (web app đọc sách nhúng vào app, cần backend đi kèm; ba tab này hiện chỉ có tiếng Việt):
+
+| # | Làm | Đúng khi |
+|---|---|---|
+| 34 | Mở app, bấm ngay `Ctrl+4` (tab Đọc) | « Phần này cần backend đi kèm app. Đang khởi động… »; khoảng 20 giây sau hiện « Tủ sách » (hoặc « Tủ sách trống »), không có thanh tiêu đề « Grammaire en Contexte ». |
+| 35 | « Tải lên tài liệu đầu tiên » (hoặc « Thêm tài liệu ») → chọn một file `.txt`, `.epub` hoặc `.pdf` có chữ tiếng Pháp → tải lên | Hộp chọn file của Windows mở ra; sau vài giây tài liệu mở ở chế độ đọc, câu có cấu trúc ngữ pháp được đánh dấu. Lần đầu chậm hơn khoảng 10 giây (nạp model). |
+| 36 | Trong tài liệu: `j`/`k` chọn câu, `e` giải thích, `p` luyện viết, bấm đúp một từ | Thẻ giải thích, khung luyện viết, popup tra từ hiện đúng. Nút sáng/tối và phím `d` không có (giao diện theo Cài đặt của app). |
+| 37 | Tab Ngữ pháp (`Ctrl+5`) và Sổ tay (`Ctrl+6`) | Danh sách chủ điểm ngữ pháp; bảng tiến độ luyện tập. Bấm « Luyện tập » ở một chủ điểm, viết một câu, gửi: có kết quả, và Sổ tay có câu đó sau « Làm mới ». |
+| 38 | Bấm vào trong tab Đọc rồi nhấn `Ctrl+1` | Về tab Kiểm tra văn bản (phím chuyển tab chạy cả khi đang ở trong phần đọc). |
+| 39 | Cài đặt → Giao diện: Tối, rồi Sáng, rồi Theo hệ thống | Ba tab Đọc, Ngữ pháp, Sổ tay đổi theo ngay, không tải lại (tài liệu đang đọc vẫn mở). |
+| 40 | Cài đặt → ngôn ngữ English hoặc Français, mở tab Read / Lecture | Tên tab đổi theo ngôn ngữ; trên cùng ghi « This section is only in Vietnamese for now. » (hoặc bản tiếng Pháp). |
+| 41 | Xoá tài liệu đã tải lên (nút xoá trên thẻ tài liệu) | Hỏi xác nhận; đồng ý thì tài liệu biến mất. Đóng mở lại app: tài liệu khác vẫn còn. |
 
 Lưu ý khi đọc kết quả:
 - Kiểm tra văn bản dùng bộ luật offline đơn giản (AI đang tắt), chỉ bắt một số lỗi mẫu như ở bước 3. Lời giải thích viết bằng tiếng Việt kèm tiếng Pháp, như trong extension.
@@ -123,7 +136,7 @@ Khi báo lỗi, gửi kèm: bản Windows (Settings → System → About), file 
 
 ## 6. Dữ liệu và gỡ cài đặt
 
-- Dữ liệu: `%APPDATA%\com.textchecker.desktop\local.json` (cài đặt, sổ từ, cache tra từ). Cache của WebView2: `%LOCALAPPDATA%\com.textchecker.desktop\`. Mở nhanh: Win+R → dán đường dẫn → Enter.
+- Dữ liệu: `%APPDATA%\com.textchecker.desktop\local.json` (cài đặt, sổ từ, cache tra từ), `backend.db` (tài liệu đã tải lên, lịch sử luyện tập), thư mục `data\` (file tải lên, cache phân tích câu). Cache của WebView2: `%LOCALAPPDATA%\com.textchecker.desktop\`. Mở nhanh: Win+R → dán đường dẫn → Enter.
 - Gỡ: Settings → Apps → Installed apps → TextChecker → Uninstall.
   - Bản `.exe`: màn hình gỡ có ô **Delete the application data**. Tích ô này thì xoá luôn hai thư mục trên; không tích thì sổ từ được giữ cho lần cài sau.
   - Bản `.msi`: dữ liệu luôn được giữ. Muốn xoá hẳn thì xoá tay hai thư mục trên.
