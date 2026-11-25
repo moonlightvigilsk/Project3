@@ -2,3 +2,5 @@ node_modules
 dist
 *.local
 *.log
+# US-26: built from frontend/ by scripts/build-reader.mjs
+public/reader

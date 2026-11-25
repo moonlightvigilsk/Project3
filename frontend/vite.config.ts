@@ -1,7 +1,7 @@
 /// <reference types="vitest" />
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { stripRemoteFonts } from './src/embed'
+import { stripRemoteFonts } from './src/embed.ts'
 
 // https://vitejs.dev/config/
 // `--mode desktop` (US-26): the copy built into the desktop app (desktop/scripts/build-reader.mjs).
