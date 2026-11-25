@@ -5,9 +5,18 @@ import { createExtensionSync } from '../sync';
 
 /** The desktop app's backend (/api/vocabulary/sync), in memory, at whatever address is asked. */
 function fakeBackend() {
-  const server = { rev: 0, entries: [] as Array<{ id: string }>, deleted: {} as Record<string, number>, urls: [] as string[], up: true };
+  const server = {
+    rev: 0,
+    entries: [] as Array<{ id: string }>,
+    deleted: {} as Record<string, number>,
+    urls: [] as string[],
+    up: true,
+    /** While set, writes wait for it (a slow backend). */
+    gate: null as Promise<void> | null,
+  };
   const fetch: HttpFetch = async (url, init) => {
     server.urls.push(url);
+    if (server.gate && init?.method === 'PUT') await server.gate;
     if (!server.up) throw new TypeError('Failed to fetch');
     let status = 200;
     let body: unknown;
@@ -28,11 +37,12 @@ function fakeBackend() {
 
 function setup(settings: { desktopSync: boolean; backendUrl: string }) {
   const local = createMemoryStore();
-  const notebook = new VocabularyStore({ local, legacy: createMemoryStore() }, () => 1);
+  const clock = { now: 1 };
+  const notebook = new VocabularyStore({ local, legacy: createMemoryStore() }, () => clock.now);
   const backend = fakeBackend();
-  const sync = createExtensionSync({ local, notebook, fetch: backend.fetch, settings: async () => settings, now: () => 1 });
+  const sync = createExtensionSync({ local, notebook, fetch: backend.fetch, settings: async () => settings, now: () => clock.now });
   local.watch((changes) => sync.onStorageChanged(changes));
-  return { local, notebook, backend, sync, settings };
+  return { local, notebook, backend, sync, settings, clock };
 }
 
 describe('extension notebook sync with the desktop app (US-25)', () => {
@@ -70,6 +80,44 @@ describe('extension notebook sync with the desktop app (US-25)', () => {
     await app.notebook.apply({ op: 'save', draft: { word: 'chat' } });
     expect(app.backend.server.urls).toEqual([]);
     await vi.advanceTimersByTimeAsync(3_000);
+    expect(app.backend.server.entries.map((e) => e.id).sort()).toEqual(['ami', 'chat']);
+  });
+
+  it('words brought in by a sync ask for one more read only, not a loop', async () => {
+    const app = setup({ desktopSync: true, backendUrl: 'http://127.0.0.1:8000' });
+    await app.notebook.apply({ op: 'save', draft: { word: 'chat' } });
+    await vi.advanceTimersByTimeAsync(3_000);
+    // The desktop app adds 'chien'.
+    const server = app.backend.server;
+    server.entries = [...server.entries, { ...server.entries[0], id: 'chien', word: 'chien', lemma: 'chien' } as { id: string }];
+    server.rev += 1;
+    const before = server.urls.length;
+    expect(await app.sync.syncNow()).toMatchObject({ status: 'synced', received: 1, sent: false });
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(server.urls.length - before).toBe(2); // this sync's read, then one read after its changes
+  });
+
+  it('a change made while a sync runs is sent soon after, not at the next alarm (review US-25 N3)', async () => {
+    const app = setup({ desktopSync: true, backendUrl: 'http://127.0.0.1:8000' });
+    await app.notebook.apply({ op: 'save', draft: { word: 'ami' } });
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(app.backend.server.entries.map((e) => e.id)).toEqual(['ami']);
+
+    // The next sync waits on its write: the notebook was already read.
+    let release: () => void = () => {};
+    app.backend.server.gate = new Promise((resolve) => (release = resolve));
+    app.clock.now = 2;
+    await app.notebook.apply({ op: 'update', id: 'ami', patch: { note: 'copain' } });
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(app.backend.server.urls.at(-1)).toBe('http://127.0.0.1:8000/api/vocabulary/sync');
+    expect(app.backend.server.urls).toHaveLength(4); // GET, PUT; GET, then this PUT waits
+    const writes = app.backend.server.rev;
+    app.clock.now = 3;
+    await app.notebook.apply({ op: 'save', draft: { word: 'chat' } });
+    app.backend.server.gate = null;
+    release();
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(app.backend.server.rev).toBeGreaterThan(writes);
     expect(app.backend.server.entries.map((e) => e.id).sort()).toEqual(['ami', 'chat']);
   });
 

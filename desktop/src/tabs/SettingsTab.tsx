@@ -103,8 +103,10 @@ function SyncSection({ sync }: { sync: DesktopSync }) {
       <h3 className="mb-2 text-sm font-semibold">{t.syncTitle}</h3>
       <div aria-live="polite" className="space-y-1 text-sm text-ink-700">
         {lines.map((line) => (
-          <p key={line.text} title={line.detail} role={line.alert ? 'alert' : undefined}>
+          <p key={line.text} role={line.alert ? 'alert' : undefined}>
             {line.text}
+            {/* The technical reason (English), readable by keyboard and screen reader too. */}
+            {line.detail && <span className="block text-xs text-ink-500">{line.detail}</span>}
           </p>
         ))}
       </div>

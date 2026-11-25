@@ -162,6 +162,30 @@ def test_a_synced_word_already_in_the_reader_notebook_updates_that_row(client_an
     assert [(it["lemma"], it["status"], it["occurrences"]) for it in items] == [("livre", "known", 3)]
 
 
+def test_a_put_leaves_the_reader_rows_of_unchanged_words_alone(client_and_db):
+    """Review US-25 S4: the reader's own status change is not undone by the next sync of other words."""
+    client, Session = client_and_db
+    client.put("/api/vocabulary/sync", json={"base_rev": 0, "entries": [entry("ami", 1_000)], "deleted": {}})
+    assert client.patch("/api/vocabulary/lemma/ami/status", json={"status": "known"}).status_code == 200
+
+    client.put("/api/vocabulary/sync", json={"base_rev": 1, "entries": [entry("ami", 1_000), entry("chat", 2_000)], "deleted": {}})
+
+    rows = {it["lemma"]: it["status"] for it in client.get("/api/vocabulary").json()}
+    assert rows == {"ami": "known", "chat": "new"}
+
+
+def test_reader_rows_carry_the_time_of_the_word(client_and_db):
+    """Review US-25 S4: updated_at follows the word's updatedAt (toBackendVocabulary), not the sync time."""
+    from datetime import datetime, timezone
+
+    client, Session = client_and_db
+    when = int(datetime(2026, 3, 4, 5, 6, 7, tzinfo=timezone.utc).timestamp() * 1000)
+    client.put("/api/vocabulary/sync", json={"base_rev": 0, "entries": [entry("ami", when)], "deleted": {}})
+    with Session() as db:
+        item = db.query(VocabularyItem).filter(VocabularyItem.lemma == "ami").one()
+        assert item.updated_at.replace(tzinfo=timezone.utc) == datetime(2026, 3, 4, 5, 6, 7, tzinfo=timezone.utc)
+
+
 def test_two_writes_at_once_on_the_same_revision_one_wins(tmp_path):
     """FastAPI runs these requests in parallel threads: the revision check must be atomic."""
     import threading

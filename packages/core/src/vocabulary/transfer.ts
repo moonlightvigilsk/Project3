@@ -241,7 +241,8 @@ function sameEntry(a: VocabEntry, b: VocabEntry): boolean {
 
 /**
  * Adds imported entries to the notebook; an entry whose lemma is already there is
- * merged with it (mergeEntries). Entries without dates get `now`.
+ * merged with it (mergeEntries); when that changes it, it is updated at `now`. Entries
+ * without dates get `now`.
  */
 export function mergeImport(
   state: VocabularyState,
@@ -266,7 +267,8 @@ export function mergeImport(
       else added++;
     }
     if (prev && sameEntry(prev, next)) continue;
-    state.entries[entry.id] = next;
+    // The import changed this word: that is an edit made now, so the sync sends it (US-25).
+    state.entries[entry.id] = prev ? { ...next, updatedAt: Math.max(next.updatedAt, now) } : next;
     changed.add(entry.id);
   }
   return { added, merged, changed: [...changed] };

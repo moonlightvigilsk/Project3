@@ -10,6 +10,14 @@ def test_default_settings():
     assert "http://localhost:5173" in settings.cors_origins
 
 
+def test_default_cors_allows_the_desktop_app_windows(monkeypatch):
+    """Review US-25 S3: a backend started by hand on port 8000 also serves the desktop app's sync."""
+    monkeypatch.delenv("CORS_ORIGINS", raising=False)
+    settings = Settings(_env_file=None)
+    assert "http://tauri.localhost" in settings.cors_origins
+    assert "http://localhost:1420" in settings.cors_origins
+
+
 def test_cors_origins_parsing():
     settings = Settings(cors_origins="http://example.com, http://test.com")
     assert settings.cors_origins == ["http://example.com", "http://test.com"]

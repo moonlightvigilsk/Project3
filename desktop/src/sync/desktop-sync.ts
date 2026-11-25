@@ -33,6 +33,8 @@ export interface DesktopSyncDeps {
 /** The address the bundled backend listens on (sidecar.rs `PORT`), allowed by the CSP. */
 export const BACKEND_URL = 'http://127.0.0.1:8000';
 const STATUS_POLL_MS = 2_000;
+/** After a failure (no answer in time: a slow machine, an antivirus scan), it may still come up. */
+const FAILED_POLL_MS = 5_000;
 /** Changes made in the extension arrive this often. */
 const PULL_INTERVAL_MS = 30_000;
 /** Several changes in a row (a few saves, an import) give one sync. */
@@ -50,7 +52,6 @@ export function startDesktopSync(deps: DesktopSyncDeps): DesktopSync {
   const listeners = new Set<(status: SyncStatus) => void>();
   let status: SyncStatus = { backend: null, last: null };
   let stopped = false;
-  let syncing = false;
   let debounce: ReturnType<typeof setTimeout> | undefined;
   let poll: ReturnType<typeof setTimeout> | undefined;
   let pull: ReturnType<typeof setInterval> | undefined;
@@ -63,20 +64,16 @@ export function startDesktopSync(deps: DesktopSyncDeps): DesktopSync {
 
   const syncNow = async () => {
     if (stopped || !running()) return;
-    syncing = true;
-    try {
-      const result = await engine.sync();
-      if (!stopped) publish({ ...status, last: { at: now(), result } });
-    } finally {
-      // Changes written by the sync itself are seen while `syncing`: they do not ask for another.
-      setTimeout(() => (syncing = false), 0);
-    }
+    const result = await engine.sync();
+    if (!stopped) publish({ ...status, last: { at: now(), result } });
   };
 
   const unwatch = deps.local.watch((changes) => {
     engine.onStorageChanged(changes);
     const notebookChanged = Object.keys(changes).some((key) => key === VOCABULARY_KEY || key.startsWith(ENTRY_PREFIX));
-    if (!notebookChanged || syncing || !running()) return;
+    // Also a change made while a sync runs (it may come after the notebook was read). After a
+    // sync that brought words in, the next one only reads: nothing differs, nothing is written.
+    if (!notebookChanged || !running()) return;
     clearTimeout(debounce);
     debounce = setTimeout(() => void syncNow(), DEBOUNCE_MS);
   });
@@ -94,8 +91,11 @@ export function startDesktopSync(deps: DesktopSyncDeps): DesktopSync {
     if (changed) publish({ ...status, backend });
     if (backend.state === 'starting') {
       poll = setTimeout(() => void checkBackend(), STATUS_POLL_MS);
+    } else if (backend.state === 'failed') {
+      poll = setTimeout(() => void checkBackend(), FAILED_POLL_MS);
     } else if (backend.state === 'running') {
       await syncNow();
+      if (stopped) return;
       pull = setInterval(() => void syncNow(), PULL_INTERVAL_MS);
     }
   };

@@ -233,6 +233,46 @@ describe('VocabularySync (US-25)', () => {
     expect(await ids(desk.notebook)).toEqual(['chat']);
   });
 
+  it('a word removed and saved again while a sync runs stays (review US-25 S1)', async () => {
+    const server = fakeServer();
+    const clock = { now: 1_000 };
+    const ext = app(server, clock);
+    await ext.notebook.apply({ op: 'save', draft: { word: 'ami' } });
+    await ext.sync.sync();
+
+    // A slow sync: the server answers only when `release` is called.
+    let release: () => void = () => {};
+    const read = server.read;
+    server.read = () => new Promise((resolve) => (release = () => resolve(read())));
+    const running = ext.sync.sync();
+    await settle();
+    clock.now = 2_100;
+    await ext.notebook.apply({ op: 'remove', id: 'ami' });
+    clock.now = 2_200;
+    await ext.notebook.apply({ op: 'save', draft: { word: 'ami' } });
+    await settle();
+    clock.now = 5_000; // the sync ends long after
+    release();
+    await running;
+    server.read = read;
+
+    await ext.sync.sync();
+    await ext.sync.sync();
+    expect(await ids(ext.notebook)).toEqual(['ami']);
+  });
+
+  it('forgets removals older than a year even when it never syncs (review US-25 S5)', async () => {
+    const local = createMemoryStore({ [VOCAB_SYNC_KEY]: { deleted: { vieux: 1, recent: 400 * DAY } } });
+    const clock = { now: 400 * DAY };
+    const ext = app(fakeServer(), clock, local);
+    await ext.notebook.apply({ op: 'save', draft: { word: 'ami' } });
+    await ext.notebook.apply({ op: 'remove', id: 'ami' });
+    await settle();
+    await settle();
+    const deleted = ((await local.get([VOCAB_SYNC_KEY]))[VOCAB_SYNC_KEY] as { deleted: Record<string, number> }).deleted;
+    expect(Object.keys(deleted).sort()).toEqual(['ami', 'recent']);
+  });
+
   it('runs one sync at a time', async () => {
     const server = fakeServer();
     const ext = app(server, { now: 10 });

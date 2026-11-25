@@ -167,13 +167,22 @@ export class VocabularySync {
       removed.push({ id: key.slice(ENTRY_PREFIX.length), updatedAt: typeof old?.updatedAt === 'number' ? old.updatedAt : 0 });
     }
     if (removed.length === 0) return;
+    // The time of the removal, not the time the queue gets to it: a sync may be running, and a
+    // word saved again meanwhile must stay newer than its removal.
+    const at = this.now();
     void this.serialize(async () => {
       const deleted = await this.readDeleted();
-      const now = this.now();
       let changed = false;
+      // Old removals go here too, not only in a sync: they are kept one year (PRIVACY.md) even
+      // while the sync option is off.
+      for (const [id, t] of Object.entries(deleted)) {
+        if (at - t <= TOMBSTONE_TTL_MS) continue;
+        delete deleted[id];
+        changed = true;
+      }
       for (const { id, updatedAt } of removed) {
         if (deleted[id] !== undefined && deleted[id] >= updatedAt) continue;
-        deleted[id] = Math.max(now, updatedAt);
+        deleted[id] = Math.max(at, updatedAt);
         changed = true;
       }
       if (changed) await this.writeDeleted(deleted);

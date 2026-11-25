@@ -5,9 +5,19 @@ import { startDesktopSync, type BackendStatus, type DesktopSync } from '../deskt
 
 /** /api/vocabulary/sync of the bundled backend, in memory, behind `fetch`. */
 function fakeBackend() {
-  const server = { rev: 0, entries: [] as Array<{ id: string }>, deleted: {} as Record<string, number>, reads: 0, writes: 0 };
+  const server = {
+    rev: 0,
+    entries: [] as Array<{ id: string }>,
+    deleted: {} as Record<string, number>,
+    reads: 0,
+    writes: 0,
+    /** While set, requests wait for it (a slow backend); `gateWrites`: only writes do. */
+    gate: null as Promise<void> | null,
+    gateWrites: false,
+  };
   const fetch: HttpFetch = async (url, init) => {
     expect(url).toBe('http://127.0.0.1:8000/api/vocabulary/sync');
+    if (server.gate && (!server.gateWrites || init?.method === 'PUT')) await server.gate;
     let status = 200;
     let body: unknown;
     if (init?.method === 'PUT') {
@@ -29,12 +39,13 @@ function fakeBackend() {
 
 function setup(statuses: BackendStatus[]) {
   const local = createMemoryStore();
-  const notebook = new VocabularyStore({ local, legacy: createMemoryStore() }, () => 1);
+  const clock = { now: 1 };
+  const notebook = new VocabularyStore({ local, legacy: createMemoryStore() }, () => clock.now);
   const backend = fakeBackend();
   let i = 0;
   const backendStatus = async () => statuses[Math.min(i++, statuses.length - 1)];
-  const sync = startDesktopSync({ local, notebook, fetch: backend.fetch, backendStatus, now: () => 1 });
-  return { local, notebook, backend, sync };
+  const sync = startDesktopSync({ local, notebook, fetch: backend.fetch, backendStatus, now: () => clock.now });
+  return { local, notebook, backend, sync, clock };
 }
 
 const RUNNING: BackendStatus = { state: 'running', url: 'http://127.0.0.1:8000', bundled: true };
@@ -94,15 +105,58 @@ describe('desktop notebook sync (US-25)', () => {
     expect(((await app.local.get([VOCAB_SYNC_KEY]))[VOCAB_SYNC_KEY] as { deleted: object }).deleted).toEqual({ ami: 1 });
   });
 
-  it('stops asking when the port is taken or the backend failed, and says so', async () => {
-    for (const status of [{ state: 'portTaken', port: 8000 }, { state: 'failed', message: 'boom' }] as BackendStatus[]) {
-      const app = setup([{ state: 'starting' }, status]);
-      sync = app.sync;
-      await vi.advanceTimersByTimeAsync(60_000);
-      expect(sync.status()).toEqual({ backend: status, last: null });
-      expect(app.backend.server.reads).toBe(0);
-      sync.stop();
-    }
+  it('stops asking when the port is taken, and says so', async () => {
+    const status: BackendStatus = { state: 'portTaken', port: 8000 };
+    const app = setup([{ state: 'starting' }, status]);
+    sync = app.sync;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(sync.status()).toEqual({ backend: status, last: null });
+    expect(app.backend.server.reads).toBe(0);
+  });
+
+  it('keeps asking after a failure: a slow backend that answers late still syncs (review US-25 N5)', async () => {
+    const failed: BackendStatus = { state: 'failed', message: 'no answer after 90 s' };
+    const app = setup([{ state: 'starting' }, failed, failed, RUNNING]);
+    sync = app.sync;
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(sync.status()).toEqual({ backend: failed, last: null });
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(sync.status().backend).toEqual(RUNNING);
+    expect(sync.status().last?.result.status).toBe('synced');
+  });
+
+  it('a change made while a sync runs is sent soon after (review US-25 N3)', async () => {
+    const app = setup([RUNNING]);
+    sync = app.sync;
+    await app.notebook.apply({ op: 'save', draft: { word: 'ami' } });
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(app.backend.server.entries.map((e) => e.id)).toEqual(['ami']);
+
+    let release: () => void = () => {};
+    app.backend.server.gateWrites = true;
+    app.backend.server.gate = new Promise((resolve) => (release = resolve));
+    app.clock.now = 2;
+    await app.notebook.apply({ op: 'update', id: 'ami', patch: { note: 'copain' } });
+    await vi.advanceTimersByTimeAsync(2_000); // that sync now waits on its write
+    app.clock.now = 3;
+    await app.notebook.apply({ op: 'save', draft: { word: 'chat' } });
+    app.backend.server.gate = null;
+    release();
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(app.backend.server.entries.map((e) => e.id).sort()).toEqual(['ami', 'chat']);
+  });
+
+  it('stopped during the first sync: no regular sync is left running (review US-25 N7)', async () => {
+    const app = setup([RUNNING]);
+    sync = app.sync;
+    let release: () => void = () => {};
+    app.backend.server.gate = new Promise((resolve) => (release = resolve));
+    await vi.advanceTimersByTimeAsync(100);
+    sync.stop();
+    app.backend.server.gate = null;
+    release();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('tells subscribers about each change of status', async () => {
@@ -111,6 +165,9 @@ describe('desktop notebook sync (US-25)', () => {
     const seen: string[] = [];
     sync.subscribe((s) => seen.push(`${s.backend?.state}/${s.last?.result.status ?? '-'}`));
     await vi.advanceTimersByTimeAsync(5_000);
-    expect(seen).toEqual(['starting/-', 'running/-', 'running/synced']);
+    // The first sync creates the stored notebook (migration of an empty store), which asks for
+    // one more sync: same status again.
+    expect([...new Set(seen)]).toEqual(['starting/-', 'running/-', 'running/synced']);
+    expect(seen.length).toBeLessThanOrEqual(4);
   });
 });

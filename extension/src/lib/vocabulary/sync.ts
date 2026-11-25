@@ -53,20 +53,13 @@ export function createExtensionSync(deps: ExtensionSyncDeps) {
   };
   const engine = new VocabularySync({ notebook: deps.notebook, local: deps.local, server, now });
   let last: LastSync | null = null;
-  let syncing = false;
   let debounce: ReturnType<typeof setTimeout> | undefined;
 
   async function syncNow(): Promise<ExtensionSyncResult> {
     if (!(await deps.settings()).desktopSync) return { status: 'disabled' };
-    syncing = true;
-    try {
-      const result = await engine.sync();
-      last = { at: now(), result };
-      return result;
-    } finally {
-      // Changes the sync itself wrote arrive while `syncing`: they do not ask for another sync.
-      setTimeout(() => (syncing = false), 0);
-    }
+    const result = await engine.sync();
+    last = { at: now(), result };
+    return result;
   }
 
   return {
@@ -76,7 +69,10 @@ export function createExtensionSync(deps: ExtensionSyncDeps) {
     onStorageChanged(changes: StorageChanges) {
       engine.onStorageChanged(changes);
       const notebookChanged = Object.keys(changes).some((key) => key === VOCABULARY_KEY || key.startsWith(ENTRY_PREFIX));
-      if (!notebookChanged || syncing) return;
+      // Every change asks for a sync, also one made while a sync runs (it may come after the
+      // notebook was read). After a sync that brought words in, that next sync only reads: the
+      // notebook then matches the backend and nothing is written, so it does not go on.
+      if (!notebookChanged) return;
       clearTimeout(debounce);
       debounce = setTimeout(() => void syncNow(), DEBOUNCE_MS);
     },

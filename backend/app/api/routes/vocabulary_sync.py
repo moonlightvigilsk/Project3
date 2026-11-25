@@ -129,7 +129,8 @@ def _reader_row(db: Session, row: VocabSyncEntry, entry: Optional[Dict[str, Any]
     status = entry.get("status")
     item.status = status if status in ("new", "learning", "known") else "new"
     item.context_sentence = entry.get("contextSentence")
-    item.updated_at = datetime.now(timezone.utc)
+    # The word's own time, as toBackendVocabulary() sends it: the reader sorts by it.
+    item.updated_at = datetime.fromtimestamp(entry["updatedAt"] / 1000, tz=timezone.utc)
 
 
 @router.put("", response_model=SyncWritten, responses={409: {"description": "base_rev is not the current revision"}})
@@ -152,9 +153,14 @@ def write_state(payload: SyncWrite, db: Session = Depends(get_db)) -> SyncWritte
             _reader_row(db, row, None)
             db.delete(row)
             continue
-        row.payload = json.dumps(entry, ensure_ascii=False) if entry is not None else None
+        stored = json.dumps(entry, ensure_ascii=False) if entry is not None else None
+        removed_at = None if entry is not None else payload.deleted[entry_id]
+        if row.payload == stored and row.deleted_at == removed_at and entry_id in rows:
+            # Unchanged: leave its reader row alone (the reader may have changed its status).
+            continue
+        row.payload = stored
         row.updated_at = entry["updatedAt"] if entry is not None else None
-        row.deleted_at = None if entry is not None else payload.deleted[entry_id]
+        row.deleted_at = removed_at
         _reader_row(db, row, entry)
 
     db.commit()

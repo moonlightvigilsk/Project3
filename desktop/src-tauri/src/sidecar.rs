@@ -17,6 +17,8 @@ use tauri::{AppHandle, Manager, Runtime, State};
 
 pub const PORT: u16 = 8000;
 /// The one-file exe unpacks itself on every start: 17–20 s on the test machine (US-25 notes).
+/// Past this the Settings tab says it failed, but the app keeps waiting: a slow machine or an
+/// antivirus scan of the 178 MB exe can take longer, and the extension can use it once it answers.
 const START_TIMEOUT: Duration = Duration::from_secs(90);
 const POLL: Duration = Duration::from_millis(500);
 /// Origins of the app's windows (release build, `tauri dev`), allowed by the backend's CORS
@@ -163,9 +165,14 @@ fn run<R: Runtime>(app: &AppHandle<R>) -> Result<BackendStatus, String> {
     }
     let mut child = command.spawn().map_err(|e| format!("{}: {e}", exe.display()))?;
     #[cfg(windows)]
-    win::kill_with_app(&child).map_err(|e| format!("job object: {e}"))?;
+    if let Err(e) = win::kill_with_app(&child) {
+        // Outside the job it would outlive the app and keep the port.
+        let _ = child.kill();
+        return Err(format!("job object: {e}"));
+    }
 
     let start = Instant::now();
+    let mut late = false;
     loop {
         if let Ok(Some(exit)) = child.try_wait() {
             return Err(format!("backend.exe stopped ({exit}); see {}", logs.join("backend.log").display()));
@@ -173,8 +180,11 @@ fn run<R: Runtime>(app: &AppHandle<R>) -> Result<BackendStatus, String> {
         if let Probe::Backend = probe() {
             return Ok(BackendStatus::Running { url: url(), bundled: true });
         }
-        if start.elapsed() > START_TIMEOUT {
-            return Err(format!("no answer after {} s", START_TIMEOUT.as_secs()));
+        if !late && start.elapsed() > START_TIMEOUT {
+            late = true;
+            let message = format!("no answer after {} s, still waiting", START_TIMEOUT.as_secs());
+            eprintln!("backend: {message}");
+            set(app, BackendStatus::Failed { message });
         }
         std::thread::sleep(POLL);
     }

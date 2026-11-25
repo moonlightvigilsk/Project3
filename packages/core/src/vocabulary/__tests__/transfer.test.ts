@@ -203,6 +203,13 @@ describe('mergeEntries / mergeImport', () => {
     expect(state.entries.chat).toMatchObject({ note: 'mèo', createdAt: 7000 });
     expect(Object.keys(state.entries)).toHaveLength(2);
   });
+
+  it('a word whose content changes by the import gets the import time, so sync sends it (review US-25 S2)', () => {
+    const state = emptyVocabulary();
+    state.entries.maison = mine;
+    mergeImport(state, [entry('maison', { note: 'note importée', updatedAt: 200 })], 7000);
+    expect(state.entries.maison).toMatchObject({ note: 'note importée\nnhà', updatedAt: 7000 });
+  });
 });
 
 describe('VocabularyStore.importEntries', () => {

@@ -60,12 +60,18 @@ const vocabSync = createExtensionSync({
   settings: () => settingsStorage.getValue(),
 });
 
-/** While the option is on: sync now and every minute (desktop changes come in); off: stop. */
-async function scheduleVocabSync(enabled: boolean) {
+/**
+ * While the option is on: sync now and every minute (desktop changes come in); off: stop.
+ * `wake`: the service worker just started. The alarm survives the worker, and the worker is
+ * mostly woken by that alarm (which syncs), so then the alarm is kept as it is and nothing more
+ * is done; it is created, with a sync, only when missing (option just turned on, browser start).
+ */
+async function scheduleVocabSync(enabled: boolean, wake = false) {
   if (!enabled) {
     await browser.alarms.clear(SYNC_ALARM);
     return;
   }
+  if (wake && (await browser.alarms.get(SYNC_ALARM))) return;
   await browser.alarms.create(SYNC_ALARM, { periodInMinutes: SYNC_PERIOD_MINUTES });
   await vocabSync.syncNow();
 }
@@ -338,7 +344,7 @@ export default defineBackground(() => {
   let syncSetting: boolean | undefined;
   void settingsStorage.getValue().then((s) => {
     syncSetting = s.desktopSync;
-    void scheduleVocabSync(s.desktopSync);
+    void scheduleVocabSync(s.desktopSync, true);
   });
   settingsStorage.watch((s) => {
     if (s.desktopSync !== syncSetting) {
