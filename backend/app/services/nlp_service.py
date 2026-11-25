@@ -1,16 +1,16 @@
 import hashlib
 import json
 import logging
-from pathlib import Path
 from typing import List, Optional, Dict, Any
 
+from app.core.config import get_settings
 from app.services.spacy_engine.loader import get_nlp
 from app.services.spacy_engine.models import TokenAnalysis
 
 logger = logging.getLogger(__name__)
 
-# Persistent cache directory
-CACHE_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "nlp_cache"
+# Persistent cache directory (DATA_DIR, US-26)
+CACHE_DIR = get_settings().resolved_data_dir / "nlp_cache"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 # In-memory cache (LRU up to 1024 entries)

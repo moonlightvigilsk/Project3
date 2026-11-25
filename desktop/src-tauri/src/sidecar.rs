@@ -151,6 +151,9 @@ fn run<R: Runtime>(app: &AppHandle<R>) -> Result<BackendStatus, String> {
         .current_dir(&data) // no stray .env from another folder
         .env("TC_BACKEND_PORT", PORT.to_string())
         .env("DATABASE_URL", database_url(&data.join("backend.db")))
+        // Caches next to the uploads (data\uploads, from current_dir), not in the temporary
+        // folder backend.exe unpacks into, which is emptied on exit (US-26).
+        .env("DATA_DIR", data.join("data"))
         .env("CORS_ORIGINS", cors_origins())
         .env("LLM_PROVIDER", "mock") // AI stays off (AGENTS.md, invariant 6)
         .env("DEBUG", "false")

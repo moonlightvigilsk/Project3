@@ -5,9 +5,11 @@ from pathlib import Path
 from typing import Optional, Dict, Any, Tuple
 import httpx
 
+from app.core.config import get_settings
+
 logger = logging.getLogger(__name__)
 
-CACHE_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "dict_cache"
+CACHE_DIR = get_settings().resolved_data_dir / "dict_cache"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 # Curated local definitions for frequent French words to ensure instantaneous offline lookup

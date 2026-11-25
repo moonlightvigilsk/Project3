@@ -1,8 +1,12 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import List, Literal, Union
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 import json
+
+# backend/data: where the caches go when the backend runs from the repo.
+DEFAULT_DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
 
 
 class Settings(BaseSettings):
@@ -20,6 +24,11 @@ class Settings(BaseSettings):
 
     # Database
     database_url: str = "sqlite:///./language_tool.db"
+
+    # Folder of the caches (NLP analyses, dictionary look-ups); empty = DEFAULT_DATA_DIR. The desktop
+    # app sets DATA_DIR to its data folder (US-26): from backend.exe the default is PyInstaller's
+    # temporary folder, emptied when the app closes.
+    data_dir: str = ""
 
     # LLM Provider selection
     llm_provider: Literal["mock", "openai", "gemini", "ollama"] = "mock"
@@ -62,6 +71,11 @@ class Settings(BaseSettings):
                     pass
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
+
+
+    @property
+    def resolved_data_dir(self) -> Path:
+        return Path(self.data_dir) if self.data_dir else DEFAULT_DATA_DIR
 
 
 @lru_cache

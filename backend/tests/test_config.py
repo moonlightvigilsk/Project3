@@ -1,5 +1,6 @@
 import pytest
-from app.core.config import Settings
+from pathlib import Path
+from app.core.config import DEFAULT_DATA_DIR, Settings, get_settings
 
 
 def test_default_settings():
@@ -32,3 +33,23 @@ def test_extension_origins_allowed_by_regex():
     assert re.fullmatch(settings.cors_origin_regex, "chrome-extension://abcdefghijklmnopabcdefghijklmnop")
     assert re.fullmatch(settings.cors_origin_regex, "moz-extension://1b2c3d4e-0000-4000-8000-123456789abc")
     assert not re.fullmatch(settings.cors_origin_regex, "https://evil.example")
+
+def test_data_dir_defaults_to_backend_data(monkeypatch):
+    """US-26: run from the repo, the caches stay in backend/data as before."""
+    monkeypatch.delenv("DATA_DIR", raising=False)
+    settings = Settings(_env_file=None)
+    assert settings.resolved_data_dir == DEFAULT_DATA_DIR
+    assert DEFAULT_DATA_DIR == Path(__file__).resolve().parent.parent / "data"
+
+
+def test_data_dir_from_environment(monkeypatch, tmp_path):
+    """US-26: the desktop app sets DATA_DIR to its data folder (sidecar.rs)."""
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    assert Settings(_env_file=None).resolved_data_dir == tmp_path
+
+
+def test_caches_live_in_the_data_dir():
+    from app.services import dictionary_service, nlp_service
+    data = get_settings().resolved_data_dir
+    assert dictionary_service.CACHE_DIR == data / "dict_cache"
+    assert nlp_service.CACHE_DIR == data / "nlp_cache"
