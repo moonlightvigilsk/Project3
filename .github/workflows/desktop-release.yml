@@ -99,11 +99,30 @@ jobs:
         working-directory: desktop/src-tauri
         run: cargo test --lib
 
+      # Optional: with the repository secrets WINDOWS_CERTIFICATE (the .pfx file, base64) and
+      # WINDOWS_CERTIFICATE_PASSWORD, the app, backend.exe and both installers are signed.
+      # Timestamp server: repository variable WINDOWS_TIMESTAMP_URL, else DigiCert's.
+      - name: Code signing certificate
+        id: sign
+        shell: pwsh
+        env:
+          CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+          TIMESTAMP_URL: ${{ vars.WINDOWS_TIMESTAMP_URL || 'http://timestamp.digicert.com' }}
+        run: ./desktop/scripts/windows-signing.ps1
+
       - name: Release notes
         id: notes
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          SIGNED: ${{ steps.sign.outputs.signed }}
+          PUBLISHER: ${{ steps.sign.outputs.publisher }}
         run: |
+          if [ "$SIGNED" = "true" ]; then
+            SIGNING="The installers are code-signed by **$PUBLISHER**. Windows SmartScreen may still warn while the certificate is new: click **More info**, then **Run anyway**."
+          else
+            SIGNING='The installers are **not code-signed**: Windows SmartScreen shows "Windows protected your PC". Click **More info**, then **Run anyway**.'
+          fi
           {
             echo 'body<<END_OF_NOTES'
             cat <<EOF
@@ -120,8 +139,7 @@ jobs:
           - \`TextChecker_${VERSION}_x64-setup.exe\` (recommended)
           - \`TextChecker_${VERSION}_x64_en-US.msi\`
 
-          The installers are **not code-signed**: Windows SmartScreen shows "Windows protected
-          your PC". Click **More info**, then **Run anyway**.
+          $SIGNING
 
           Data stays in \`%APPDATA%\\com.textchecker.desktop\\\`. Installation guide and checks:
           [docs/desktop-install.md](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/docs/desktop-install.md)
@@ -131,6 +149,7 @@ jobs:
 
       # Runs `tauri build` in desktop/ (its beforeBuildCommand builds the interface and the
       # reading web app), then creates the draft release for the tag and uploads the installers.
+      # args: `--config <file>` from the signing step when there is a certificate, else empty.
       - name: Build the installers and create the draft release
         uses: tauri-apps/tauri-action@v0
         env:
@@ -143,6 +162,7 @@ jobs:
           releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: true
           prerelease: ${{ steps.version.outputs.prerelease }}
+          args: ${{ steps.sign.outputs.args }}
 
       # Also kept on the run for 7 days (if the release step failed, or to compare builds).
       - name: Upload installers to the run
