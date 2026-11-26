@@ -114,6 +114,7 @@ Quy ước: mỗi user story chỉ chạy test liên quan; hết một epic thì
 
 - [.github/workflows/ci.yml](.github/workflows/ci.yml) (push và PR vào `master`): `npm ci` ở gốc repo; extension (type check, build Chrome + Firefox, tải bản build lên làm artifact, unit test, e2e); `packages/core` (type check không có kiểu DOM, unit test); desktop (type check, unit test, build giao diện; chưa build Rust); backend (`uv sync --locked`, `pytest`); build image Docker và kiểm tra `/api/health`.
 - [.github/workflows/release.yml](.github/workflows/release.yml): đẩy tag trùng `version` trong `extension/package.json` (vd. `v1.0.1`) → chạy test (cả `packages/core`), build zip, tạo GitHub Release. Zip mã nguồn cho Firefox lấy từ gốc repo, gồm `extension/` và `packages/` (core, theme); người duyệt build lại bằng `npm ci && npm run build:firefox -w extension`.
+- [.github/workflows/desktop-release.yml](.github/workflows/desktop-release.yml) (US-27): đẩy tag `desktop-v<phiên bản>` → runner Windows chạy test, build `backend.exe` và bộ cài `.msi`/`-setup.exe` (`tauri-action`), tạo Release nháp; ký số nếu repo có secret chứng chỉ. Cách làm: [desktop/README.md](desktop/README.md) mục "Phát hành".
 
 ## Thêm ngôn ngữ mới (backend)
 

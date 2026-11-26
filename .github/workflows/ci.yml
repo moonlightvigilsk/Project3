@@ -97,7 +97,7 @@ jobs:
           CHROME_PATH: /usr/bin/google-chrome
 
   # Desktop app (US-21): the TypeScript part only. The Rust/Tauri build and the Windows
-  # installers need a Windows runner with Rust; they come with the release workflow (US-27).
+  # installers run on a Windows runner in desktop-release.yml (US-27, on desktop-v* tags).
   desktop:
     runs-on: ubuntu-latest
     defaults:

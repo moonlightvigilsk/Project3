@@ -7,7 +7,7 @@ Hướng dẫn cho người trong nhóm cài bản build của app desktop (US-2
 - Windows 10 hoặc 11, 64-bit.
 - WebView2 Runtime: Windows 11 có sẵn. Nếu máy chưa có, bộ cài tự tải về, nên lần cài đó cần mạng.
 - Mạng internet: cần cho tab Tra từ (gọi fr.wiktionary.org và en.wiktionary.org). Các tab khác chạy không cần mạng.
-- Bộ cài. Sau `npm run tauri build` trong `desktop/`, có hai file:
+- Bộ cài: tải ở trang **Releases** của repo trên GitHub (bản `TextChecker desktop x.y.z`, mục Assets; cách phát hành: `desktop/README.md`), hoặc tự build: sau `npm run tauri build` trong `desktop/`, có hai file:
 
 | File | Kiểu | Cần quyền admin | Cài vào |
 |---|---|---|---|
@@ -22,7 +22,7 @@ Nếu chép bộ cài sang máy khác qua Teams, email, USB hoặc file zip, Win
 
 1. Đóng TextChecker nếu đang mở.
 2. Nhấp đúp `TextChecker_0.1.0_x64-setup.exe`.
-3. Nếu hiện màn hình xanh **"Windows protected your PC"** (SmartScreen, do bộ cài chưa ký số, việc ký số làm ở US-27): bấm **More info** → **Run anyway**. Không có nút Run anyway thì xem mục 5.
+3. Nếu hiện màn hình xanh **"Windows protected your PC"** (SmartScreen: bộ cài chưa ký số, hoặc đã ký nhưng chứng chỉ còn mới; trang Release ghi bộ cài có ký hay không): bấm **More info** → **Run anyway**. Không có nút Run anyway thì xem mục 5.
 4. Trình cài đặt bằng tiếng Anh:
    - **Welcome** → Next.
    - **Choose Install Location**: để mặc định `%LOCALAPPDATA%\TextChecker` → Install.
@@ -116,7 +116,7 @@ Lưu ý khi đọc kết quả:
 
 | Hiện tượng | Cách xử lý |
 |---|---|
-| SmartScreen chỉ có nút "Don't run", không có "More info" / "Run anyway" | Máy có chính sách chặn ứng dụng chưa ký số. Thử chuột phải file → Properties → Unblock. Vẫn bị chặn thì nhờ IT cho phép, hoặc chờ bản đã ký số (US-27). |
+| SmartScreen chỉ có nút "Don't run", không có "More info" / "Run anyway" | Máy có chính sách chặn ứng dụng chưa ký số. Thử chuột phải file → Properties → Unblock. Vẫn bị chặn thì nhờ IT cho phép, hoặc dùng bản đã ký số (khi repo có chứng chỉ, `desktop/README.md` mục "Ký số"). |
 | Bấm đúp bộ cài mà không có gì xảy ra, hoặc báo "This app has been blocked by your system administrator" | Chính sách công ty (AppLocker, Intune, Defender) chặn chương trình trong thư mục người dùng. Thử file `.msi` (cài vào Program Files, cần admin). Không được thì nhờ IT. |
 | Phần mềm diệt virus xoá hoặc cách ly file | Bộ cài chưa ký số nên dễ bị nghi. Khôi phục file từ khu cách ly, hoặc nhờ IT thêm ngoại lệ. |
 | Bộ cài `.exe` dừng ở bước tải WebView2 | Máy không có mạng hoặc proxy chặn. Cài WebView2 Runtime từ https://developer.microsoft.com/microsoft-edge/webview2/ (chọn "Evergreen Standalone Installer", x64), rồi chạy lại bộ cài. |

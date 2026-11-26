@@ -35,6 +35,29 @@ Lần `tauri build` đầu tiên tải WiX và NSIS về `%LOCALAPPDATA%\tauri\`
 2. Tải `https://github.com/tauri-apps/nsis-tauri-utils/releases/download/nsis_tauri_utils-v0.5.3/nsis_tauri_utils.dll` vào `NSIS\Plugins\x86-unicode\additional\` (SHA1 `75197FEE3C6A814FE035788D1C34EAD39349B860`, đúng bản Tauri CLI 2.12 cần; CLI mới hơn có thể cần bản khác: chạy `npx tauri build --bundles nsis --verbose` để xem URL).
 3. Chạy lại `npm run tauri build`.
 
-Bộ cài chưa ký số, nên Windows SmartScreen sẽ cảnh báo (ký số: US-27). Cài và kiểm tra thủ công: `docs/desktop-install.md`. Dữ liệu của app nằm ở `%APPDATA%\com.textchecker.desktop\local.json`.
+Build trên máy không ký số, nên Windows SmartScreen sẽ cảnh báo. Cài và kiểm tra thủ công: `docs/desktop-install.md`. Dữ liệu của app nằm ở `%APPDATA%\com.textchecker.desktop\local.json`.
 
 Cổng kiểm tra: `node scripts/verify.mjs --scope desktop` (thêm `--tauri` để build cả bộ cài).
+
+## Phát hành (US-27)
+
+Workflow `.github/workflows/desktop-release.yml` chạy trên runner Windows của GitHub khi đẩy tag `desktop-v<phiên bản>`: kiểm tag, test (backend, desktop, frontend, Rust), build `backend.exe`, rồi `tauri-apps/tauri-action` build bộ cài và tạo một Release **nháp** có `.msi`, `-setup.exe` và hướng dẫn cài. Mất khoảng 30 phút. Bộ cài cũng được giữ 7 ngày ở trang của lần chạy (Artifacts).
+
+1. Đặt cùng một phiên bản `x.y.z` ở `desktop/package.json`, `desktop/src-tauri/tauri.conf.json` và `desktop/src-tauri/Cargo.toml` (`[package]`), rồi `cargo check` trong `src-tauri/` để `Cargo.lock` theo. Commit.
+2. Kiểm trên máy: `node desktop/scripts/check-release-version.mjs desktop-vx.y.z` (cùng phép kiểm workflow chạy đầu tiên).
+3. `git tag desktop-vx.y.z` trên commit đó, rồi `git push origin desktop-vx.y.z`. Bản thử: `desktop-vx.y.z-rc.1` (Release được đánh dấu pre-release; ba file vẫn ghi `x.y.z`, vì MSI chỉ nhận phiên bản dạng số).
+4. Xong workflow: GitHub → Releases → bản nháp. Tải bộ cài về, thử theo `docs/desktop-install.md`, rồi **Publish release**.
+
+Tag desktop không chạy workflow phát hành extension (`release.yml` bỏ qua `desktop-v*`).
+
+### Ký số (tuỳ chọn)
+
+Không cấu hình gì thì bộ cài chưa ký, trang Release ghi cách vượt SmartScreen. Muốn ký: cần chứng chỉ ký code (OV hoặc EV, file `.pfx` có khoá riêng; các lựa chọn: D-09 trong `docs/agent/decisions.md`). Thêm ở GitHub → Settings → Secrets and variables → Actions:
+
+| Tên | Loại | Giá trị |
+|---|---|---|
+| `WINDOWS_CERTIFICATE` | Secret | Nội dung file `.pfx` mã hoá base64: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\cert.pfx")) \| Set-Clipboard` (PowerShell) |
+| `WINDOWS_CERTIFICATE_PASSWORD` | Secret | Mật khẩu của file `.pfx` |
+| `WINDOWS_TIMESTAMP_URL` | Variable (không bắt buộc) | Máy chủ timestamp của nhà cung cấp chứng chỉ; mặc định `http://timestamp.digicert.com` |
+
+`scripts/windows-signing.ps1` nạp chứng chỉ vào kho chứng chỉ của runner rồi ghi một file cấu hình Tauri (`bundle.windows.certificateThumbprint`, `digestAlgorithm: sha256`, `timestampUrl`); `tauri build --config <file>` ký bằng `signtool`. `tauri.conf.json` không đổi, nên build trên máy vẫn không cần chứng chỉ. Chứng chỉ OV mới vẫn có thể bị SmartScreen cảnh báo tới khi đủ lượt tải (uy tín); chứng chỉ tự ký không giúp gì.
