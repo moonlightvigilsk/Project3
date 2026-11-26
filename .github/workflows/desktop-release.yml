@@ -1,0 +1,157 @@
+name: Desktop release
+
+# Windows app (US-27). Push a tag desktop-v<version> (desktop-v0.2.0; desktop-v0.2.0-rc.1 for a
+# pre-release) on a commit where desktop/package.json, desktop/src-tauri/tauri.conf.json and
+# desktop/src-tauri/Cargo.toml have that version: tests, backend.exe, the .msi and -setup.exe
+# installers, and a DRAFT GitHub release with them. Check the draft, then publish it by hand.
+# How to release: desktop/README.md ("Phát hành").
+
+on:
+  push:
+    tags:
+      - 'desktop-v*'
+
+permissions:
+  contents: write # create the release and upload the installers
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+
+      # Fails before anything is built when the tag and the app version differ.
+      - name: Check tag matches the app version
+        id: version
+        run: node desktop/scripts/check-release-version.mjs "$GITHUB_REF_NAME"
+
+      # npm workspaces at the root (extension, desktop, packages/*); the reading web app (US-26)
+      # is installed on its own.
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm ci --prefix frontend
+
+      # Python version comes from backend/.python-version.
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      # --locked fails if uv.lock is out of date with pyproject.toml. Includes spaCy
+      # fr_core_news_md and PyInstaller (dev group).
+      - name: Install backend dependencies
+        working-directory: backend
+        run: uv sync --locked
+
+      # Rust comes with the Windows runner (rustup, stable).
+      - name: Show Rust version
+        run: |
+          rustc --version
+          cargo --version
+
+      - name: Cache Rust downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: cargo-windows-${{ hashFiles('desktop/src-tauri/Cargo.lock') }}
+          restore-keys: cargo-windows-
+
+      - name: Tests (backend)
+        working-directory: backend
+        run: uv run pytest -q
+
+      - name: Tests (desktop)
+        working-directory: desktop
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Tests (reading web app)
+        working-directory: frontend
+        run: npm test
+
+      # backend.exe (US-25), bundled with the app (externalBin): needed before any cargo build.
+      - name: Build backend.exe
+        working-directory: backend
+        run: uv run python scripts/build_sidecar.py
+
+      - name: Tests (Rust)
+        working-directory: desktop/src-tauri
+        run: cargo test --lib
+
+      - name: Release notes
+        id: notes
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          {
+            echo 'body<<END_OF_NOTES'
+            cat <<EOF
+          ## TextChecker desktop $VERSION
+
+          Windows app (64-bit, Windows 10 or 11): grammar check of a pasted text, word lookup
+          (Wiktionary) from any program with a shortcut, vocabulary notebook, and the reading
+          app (Reader, grammar topics, practice notebook). The grammar backend is bundled and
+          runs on this computer only (http://127.0.0.1:8000); AI features are off.
+
+          ### Install
+          Download one of the two installers below and run it (no administrator rights needed
+          for the -setup.exe):
+          - \`TextChecker_${VERSION}_x64-setup.exe\` (recommended)
+          - \`TextChecker_${VERSION}_x64_en-US.msi\`
+
+          The installers are **not code-signed**: Windows SmartScreen shows "Windows protected
+          your PC". Click **More info**, then **Run anyway**.
+
+          Data stays in \`%APPDATA%\\com.textchecker.desktop\\\`. Installation guide and checks:
+          [docs/desktop-install.md](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/docs/desktop-install.md)
+          EOF
+            echo 'END_OF_NOTES'
+          } >> "$GITHUB_OUTPUT"
+
+      # Runs `tauri build` in desktop/ (its beforeBuildCommand builds the interface and the
+      # reading web app), then creates the draft release for the tag and uploads the installers.
+      - name: Build the installers and create the draft release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: desktop
+          tauriScript: npx tauri
+          tagName: ${{ github.ref_name }}
+          releaseName: TextChecker desktop ${{ steps.version.outputs.version }}
+          releaseBody: ${{ steps.notes.outputs.body }}
+          releaseDraft: true
+          prerelease: ${{ steps.version.outputs.prerelease }}
+
+      # Also kept on the run for 7 days (if the release step failed, or to compare builds).
+      - name: Upload installers to the run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: textchecker-desktop-${{ steps.version.outputs.version }}
+          path: |
+            desktop/src-tauri/target/release/bundle/msi/*.msi
+            desktop/src-tauri/target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: warn
+          retention-days: 7
