@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../app-context';
-import { forwardedShortcut, isDark, readerAvailability, readerUrl, themeMessage, type ReaderView } from '../reader/embed';
+import { forwardedShortcut, isDark, readerAvailability, readerUrl, shownMessage, themeMessage, type ReaderView } from '../reader/embed';
 import type { SyncStatus } from '../sync/desktop-sync';
 
 /**
@@ -29,6 +29,12 @@ export function ReaderTab({ view, label, active }: { view: ReaderView; label: st
     frame.current?.contentWindow?.postMessage(themeMessage(dark), window.location.origin);
   }, [dark]);
   useEffect(sendTheme, [sendTheme]);
+  // Shown again (the iframe kept from before): the notebook reloads.
+  const wasActive = useRef(active);
+  useEffect(() => {
+    if (active && !wasActive.current) frame.current?.contentWindow?.postMessage(shownMessage(), window.location.origin);
+    wasActive.current = active;
+  }, [active]);
 
   const onLoad = () => {
     sendTheme(); // in case the theme changed while it loaded

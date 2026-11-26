@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { forwardedShortcut, isDark, readerAvailability, readerUrl, themeMessage, THEME_MESSAGE } from '../embed';
+import { forwardedShortcut, isDark, readerAvailability, readerUrl, shownMessage, SHOWN_MESSAGE, themeMessage, THEME_MESSAGE } from '../embed';
 
 const key = (code: string, mods: Partial<Record<'ctrlKey' | 'altKey' | 'shiftKey' | 'metaKey', boolean>> = {}) => ({
   code,
@@ -25,6 +25,11 @@ describe('reader embedding (US-26)', () => {
     expect(isDark('light', true)).toBe(false);
     expect(isDark('system', true)).toBe(true);
     expect(isDark('system', false)).toBe(false);
+  });
+
+  it('shownMessage: the message frontend/src/embed.ts accepts (the notebook reloads)', () => {
+    expect(shownMessage()).toEqual({ type: 'tc:reader-shown' });
+    expect(SHOWN_MESSAGE).toBe('tc:reader-shown');
   });
 
   it('themeMessage: the message frontend/src/embed.ts accepts', () => {

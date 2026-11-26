@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { Header } from './components/common/Header'
 import { DocumentList } from './components/reader/DocumentList'
 import { ReaderView } from './components/reader/ReaderView'
@@ -9,7 +9,16 @@ import { PracticeModal } from './components/practice/PracticeModal'
 import { NotebookView } from './components/stats/NotebookView'
 import { VocabularyView } from './components/vocabulary/VocabularyView'
 import { api } from './services/api'
-import { readEmbedConfig, themeFromMessage } from './embed'
+import {
+  DOCUMENT_ASK,
+  DOCUMENT_CHANNEL,
+  documentFromMessage,
+  documentMessage,
+  isDocumentAsk,
+  isShownMessage,
+  readEmbedConfig,
+  themeFromMessage,
+} from './embed'
 import type { Document, DocumentSentence, GrammarRuleMetadata } from './types'
 
 export const App: React.FC = () => {
@@ -24,6 +33,8 @@ export const App: React.FC = () => {
   const [isUploadOpen, setIsUploadOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  // Embedded: times the desktop showed this tab again (the notebook reloads, as on a tab change here).
+  const [shownCount, setShownCount] = useState(0)
 
   // Grammar and Practice modals state
   const [selectedRuleDetail, setSelectedRuleDetail] = useState<GrammarRuleMetadata | null>(null)
@@ -67,10 +78,38 @@ export const App: React.FC = () => {
       if (e.source !== window.parent || e.origin !== window.location.origin) return
       const dark = themeFromMessage(e.data)
       if (dark !== null) setDarkMode(dark)
+      if (isShownMessage(e.data)) setShownCount((n) => n + 1)
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
   }, [embed])
+
+  // Embedded: the reader tab tells the grammar and notebook tabs which document is open, as this
+  // app shares it between its views (sentences from the book, practice linked to it).
+  const channel = useRef<BroadcastChannel | null>(null)
+  const openDocument = useRef<Document | null>(null)
+  openDocument.current = selectedDoc
+  useEffect(() => {
+    if (!embed || typeof BroadcastChannel === 'undefined') return
+    const ch = new BroadcastChannel(DOCUMENT_CHANNEL)
+    channel.current = ch
+    ch.onmessage = (e: MessageEvent) => {
+      if (embed.view === 'reader') {
+        if (isDocumentAsk(e.data)) ch.postMessage(documentMessage(openDocument.current))
+        return
+      }
+      const doc = documentFromMessage(e.data)
+      if (doc !== undefined) setSelectedDoc(doc)
+    }
+    if (embed.view !== 'reader') ch.postMessage(DOCUMENT_ASK)
+    return () => {
+      ch.close()
+      channel.current = null
+    }
+  }, [embed])
+  useEffect(() => {
+    if (embed?.view === 'reader') channel.current?.postMessage(documentMessage(selectedDoc))
+  }, [embed, selectedDoc])
 
   // Load documents and grammar catalog on mount (embedded: the document list only in the reader tab)
   useEffect(() => {
@@ -263,7 +302,7 @@ export const App: React.FC = () => {
 
         {/* View 3: Stats & Notebook */}
         {currentTab === 'stats' && (
-          <NotebookView onPracticeRule={(ruleId) => handlePracticeRule(ruleId)} />
+          <NotebookView key={shownCount} onPracticeRule={(ruleId) => handlePracticeRule(ruleId)} />
         )}
 
         {/* View 4: Vocabulary Management */}

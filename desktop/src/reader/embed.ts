@@ -28,9 +28,20 @@ export function themeMessage(dark: boolean): { type: typeof THEME_MESSAGE; dark:
 }
 
 /**
+ * Sent when a tab is shown again (SHOWN_MESSAGE in frontend/src/embed.ts): the notebook reloads,
+ * as the web app does on each change of view (the iframe itself stays).
+ */
+export const SHOWN_MESSAGE = 'tc:reader-shown';
+
+export function shownMessage(): { type: typeof SHOWN_MESSAGE } {
+  return { type: SHOWN_MESSAGE };
+}
+
+/**
  * What a reader tab can show. The web app needs the bundled backend for everything (documents,
  * grammar catalog, practice), and backend.exe takes 15–20 s to answer: until then the tab waits
- * instead of loading the app into errors. `failed` is retried by the sync's status poll.
+ * instead of loading the app into errors. `failed` is final except after the start timeout
+ * (the backend may still answer later: the sync's status poll then reports it running).
  */
 export type ReaderAvailability =
   | { state: 'waiting' }

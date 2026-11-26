@@ -97,12 +97,13 @@ Tra từ ở ứng dụng khác (phím tắt toàn hệ thống). Để TextChec
 |---|---|---|
 | 34 | Mở app, bấm ngay `Ctrl+4` (tab Đọc) | « Phần này cần backend đi kèm app. Đang khởi động… »; khoảng 20 giây sau hiện « Tủ sách » (hoặc « Tủ sách trống »), không có thanh tiêu đề « Grammaire en Contexte ». |
 | 35 | « Tải lên tài liệu đầu tiên » (hoặc « Thêm tài liệu ») → chọn một file `.txt`, `.epub` hoặc `.pdf` có chữ tiếng Pháp → tải lên | Hộp chọn file của Windows mở ra; sau vài giây tài liệu mở ở chế độ đọc, câu có cấu trúc ngữ pháp được đánh dấu. Lần đầu chậm hơn khoảng 10 giây (nạp model). |
-| 36 | Trong tài liệu: `j`/`k` chọn câu, `e` giải thích, `p` luyện viết, bấm đúp một từ | Thẻ giải thích, khung luyện viết, popup tra từ hiện đúng. Nút sáng/tối và phím `d` không có (giao diện theo Cài đặt của app). |
-| 37 | Tab Ngữ pháp (`Ctrl+5`) và Sổ tay (`Ctrl+6`) | Danh sách chủ điểm ngữ pháp; bảng tiến độ luyện tập. Bấm « Luyện tập » ở một chủ điểm, viết một câu, gửi: có kết quả, và Sổ tay có câu đó sau « Làm mới ». |
+| 36 | Trong tài liệu (sau `Ctrl+4` focus ở thanh tab: bấm vào nội dung hoặc nhấn Tab một lần): `j`/`k` chọn câu, `e` giải thích, `p` luyện viết, bấm đúp một từ | Thẻ giải thích, khung luyện viết, popup tra từ hiện đúng. Nút sáng/tối và phím `d` không có (giao diện theo Cài đặt của app). |
+| 37 | Tab Ngữ pháp (`Ctrl+5`) và Sổ tay (`Ctrl+6`) | Danh sách chủ điểm ngữ pháp; bảng tiến độ luyện tập. Bấm « Luyện tập » ở một chủ điểm, viết một câu, gửi: có kết quả; mở lại Sổ tay (`Ctrl+6`) thì có câu đó, không cần « Làm mới ». |
 | 38 | Bấm vào trong tab Đọc rồi nhấn `Ctrl+1` | Về tab Kiểm tra văn bản (phím chuyển tab chạy cả khi đang ở trong phần đọc). |
 | 39 | Cài đặt → Giao diện: Tối, rồi Sáng, rồi Theo hệ thống | Ba tab Đọc, Ngữ pháp, Sổ tay đổi theo ngay, không tải lại (tài liệu đang đọc vẫn mở). |
 | 40 | Cài đặt → ngôn ngữ English hoặc Français, mở tab Read / Lecture | Tên tab đổi theo ngôn ngữ; trên cùng ghi « This section is only in Vietnamese for now. » (hoặc bản tiếng Pháp). |
 | 41 | Xoá tài liệu đã tải lên (nút xoá trên thẻ tài liệu) | Hỏi xác nhận; đồng ý thì tài liệu biến mất. Đóng mở lại app: tài liệu khác vẫn còn. |
+| 42 | Mở một tài liệu ở tab Đọc, sang Ngữ pháp, « Chi tiết & Bảng chia » ở một chủ điểm có trong sách → « Câu thực tế từ sách ». Rồi về Đọc, quay lại danh sách, sang Ngữ pháp mở lại | Lần đầu: « Câu trích từ sách: « <tên tài liệu> » » kèm câu trong sách (như bản web). Lần sau: « Chưa chọn tài liệu đọc ». |
 
 Lưu ý khi đọc kết quả:
 - Kiểm tra văn bản dùng bộ luật offline đơn giản (AI đang tắt), chỉ bắt một số lỗi mẫu như ở bước 3. Lời giải thích viết bằng tiếng Việt kèm tiếng Pháp, như trong extension.
