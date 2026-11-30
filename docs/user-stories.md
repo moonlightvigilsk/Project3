@@ -408,7 +408,8 @@ Workflow GitHub Actions build Windows (`tauri-action`) và tạo Release. Tuỳ 
   - Chưa chạy được trên GitHub: cần đẩy nhánh và một tag thử (`desktop-v0.1.0-rc.1`); `tauri-action@v0` chọn theo AC, chưa xem được README của nó (github.com không vào được từ máy này), nên tham số `projectPath`, `tauriScript`, `args`, `releaseDraft`, `prerelease` kiểm ở lần chạy đầu. Lỗi ở bước đó thì thay bằng `npx tauri build` + `softprops/action-gh-release@v2` (như `release.yml`).
   - Chưa làm (ngoài phạm vi): chứng chỉ thật (D-09: Azure Trusted Signing chưa kiểm cho Việt Nam; chứng chỉ OV mới vẫn có thể bị SmartScreen cảnh báo tới khi đủ uy tín), tự cập nhật app (updater), file checksum, build Windows ở mỗi PR (khoảng 30 phút), đưa test `frontend/` vào `ci.yml`, Microsoft Store.
   - Tài liệu: `desktop/README.md` (mục "Phát hành", "Ký số"), `docs/desktop-install.md` (tải từ Releases), `README.md` (CI / Release), D-16 và ghi chú ở D-09, `docs/agent/lessons.md`.
-- Hết giai đoạn 2 (cổng L3, `verify.mjs --scope all --e2e --firefox --tauri`, 2026-11-26): core 249 test, extension 60 test và 34 kịch bản e2e, build Chrome và Firefox, desktop 58 test, Rust 18 test, bộ cài `.msi` và `.exe`, frontend 40 test, backend 83 test; tất cả đều qua.
+  - Sửa sau review (2026-11-26): file `.pfx` xuất kèm chuỗi chứng chỉ (thường gặp với OV/EV) có cả chứng chỉ CA, nên script ký chỉ lấy chứng chỉ có khoá riêng (trước đó thumbprint có thể thành một mảng, Tauri không nhận); output của script ghi không BOM (PowerShell 5.1); bước ký chạy ngay sau bước kiểm tag, secret sai thì dừng sau khoảng một phút thay vì sau toàn bộ test; tên Release và tiêu đề ghi chú của bản thử có `-rc.N` (output `label`).
+- Hết giai đoạn 2 (2026-11-26): cổng L3 (`verify.mjs --scope all --e2e --firefox --tauri`) qua hết, gồm cả build bộ cài `.msi` và `.exe`.
 
 ---
 

@@ -40,6 +40,19 @@ jobs:
         id: version
         run: node desktop/scripts/check-release-version.mjs "$GITHUB_REF_NAME"
 
+      # Optional: with the repository secrets WINDOWS_CERTIFICATE (the .pfx file, base64) and
+      # WINDOWS_CERTIFICATE_PASSWORD, the app, backend.exe and both installers are signed.
+      # Timestamp server: repository variable WINDOWS_TIMESTAMP_URL, else DigiCert's.
+      # Runs this early so that a wrong secret fails in a minute, not after the tests.
+      - name: Code signing certificate
+        id: sign
+        shell: pwsh
+        env:
+          CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+          TIMESTAMP_URL: ${{ vars.WINDOWS_TIMESTAMP_URL || 'http://timestamp.digicert.com' }}
+        run: ./desktop/scripts/windows-signing.ps1
+
       # npm workspaces at the root (extension, desktop, packages/*); the reading web app (US-26)
       # is installed on its own.
       - name: Install dependencies
@@ -99,22 +112,11 @@ jobs:
         working-directory: desktop/src-tauri
         run: cargo test --lib
 
-      # Optional: with the repository secrets WINDOWS_CERTIFICATE (the .pfx file, base64) and
-      # WINDOWS_CERTIFICATE_PASSWORD, the app, backend.exe and both installers are signed.
-      # Timestamp server: repository variable WINDOWS_TIMESTAMP_URL, else DigiCert's.
-      - name: Code signing certificate
-        id: sign
-        shell: pwsh
-        env:
-          CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
-          CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
-          TIMESTAMP_URL: ${{ vars.WINDOWS_TIMESTAMP_URL || 'http://timestamp.digicert.com' }}
-        run: ./desktop/scripts/windows-signing.ps1
-
       - name: Release notes
         id: notes
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          LABEL: ${{ steps.version.outputs.label }}
           SIGNED: ${{ steps.sign.outputs.signed }}
           PUBLISHER: ${{ steps.sign.outputs.publisher }}
         run: |
@@ -126,7 +128,7 @@ jobs:
           {
             echo 'body<<END_OF_NOTES'
             cat <<EOF
-          ## TextChecker desktop $VERSION
+          ## TextChecker desktop $LABEL
 
           Windows app (64-bit, Windows 10 or 11): grammar check of a pasted text, word lookup
           (Wiktionary) from any program with a shortcut, vocabulary notebook, and the reading
@@ -158,7 +160,7 @@ jobs:
           projectPath: desktop
           tauriScript: npx tauri
           tagName: ${{ github.ref_name }}
-          releaseName: TextChecker desktop ${{ steps.version.outputs.version }}
+          releaseName: TextChecker desktop ${{ steps.version.outputs.label }}
           releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: true
           prerelease: ${{ steps.version.outputs.prerelease }}

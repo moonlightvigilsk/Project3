@@ -3,8 +3,8 @@
 //
 // The version lives in three files that must agree (the installers take it from tauri.conf.json,
 // the exe from Cargo.toml). A tag like desktop-v0.2.0-rc.1 is a pre-release of 0.2.0: the files
-// keep 0.2.0 (MSI only accepts numeric versions). On GitHub Actions, writes `version` and
-// `prerelease` to $GITHUB_OUTPUT.
+// keep 0.2.0 (MSI only accepts numeric versions). On GitHub Actions, writes `version` (0.2.0),
+// `label` (0.2.0-rc.1: the release name) and `prerelease` to $GITHUB_OUTPUT.
 import { appendFileSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,4 +35,5 @@ if (wrong.length > 0) {
 }
 const prerelease = pre !== undefined;
 console.log(`Desktop ${version}${prerelease ? ` (pre-release ${pre})` : ''}: tag and the three version files agree.`);
-if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\nprerelease=${prerelease}\n`);
+const label = prerelease ? `${version}-${pre}` : version;
+if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\nlabel=${label}\nprerelease=${prerelease}\n`);

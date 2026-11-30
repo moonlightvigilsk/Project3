@@ -4,8 +4,9 @@
 # imports it into the current user's certificate store and writes a Tauri config file that turns
 # signing on (bundle.windows.certificateThumbprint): `tauri build --config <file>` then signs the
 # app, backend.exe and both installers with signtool. tauri.conf.json itself stays unsigned, so
-# local builds need no certificate. TIMESTAMP_URL: timestamp server (empty: no timestamp; the
-# signature then stops being valid when the certificate expires).
+# local builds need no certificate. TIMESTAMP_URL: timestamp server. The workflow always sets one
+# (repository variable WINDOWS_TIMESTAMP_URL, else DigiCert's); empty, as in a local run, means no
+# timestamp, and the signature then stops being valid when the certificate expires.
 #
 # Without a certificate: nothing to do, the build is unsigned.
 # Outputs (GITHUB_OUTPUT when set, else printed): signed=true|false, args=--config <file>, publisher=<CN>.
@@ -14,7 +15,8 @@
 $ErrorActionPreference = 'Stop'
 
 function Write-Output-Value([string]$name, [string]$value) {
-  if ($env:GITHUB_OUTPUT) { Add-Content -Path $env:GITHUB_OUTPUT -Value "$name=$value" -Encoding utf8 }
+  # No byte order mark (Add-Content -Encoding utf8 writes one in Windows PowerShell 5.1).
+  if ($env:GITHUB_OUTPUT) { [IO.File]::AppendAllText($env:GITHUB_OUTPUT, "$name=$value`n", (New-Object Text.UTF8Encoding $false)) }
   else { Write-Host "$name=$value" }
 }
 
@@ -30,11 +32,14 @@ $pfx = Join-Path $temp 'textchecker-signing.pfx'
 try {
   [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:CERTIFICATE))
   $password = ConvertTo-SecureString $env:CERTIFICATE_PASSWORD -Force -AsPlainText
-  $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $password
+  # A .pfx exported with its certification path also holds the CA certificates: sign with the one
+  # that has the private key.
+  $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $password |
+    Where-Object { $_.HasPrivateKey } | Select-Object -First 1
 } finally {
   Remove-Item $pfx -ErrorAction SilentlyContinue
 }
-if (-not $cert.HasPrivateKey) { throw "Certificate $($cert.Thumbprint) has no private key." }
+if (-not $cert) { throw 'The certificate file (WINDOWS_CERTIFICATE) has no certificate with a private key.' }
 $codeSigning = $cert.EnhancedKeyUsageList | Where-Object { $_.ObjectId -eq '1.3.6.1.5.5.7.3.3' }
 if (-not $codeSigning) { throw "Certificate $($cert.Thumbprint) is not a code signing certificate." }
 
