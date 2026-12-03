@@ -5,7 +5,6 @@ import { useApp } from '../app-context';
 import { LANGUAGE_NAMES } from '../i18n';
 import { DEFAULT_SETTINGS, type ThemePreference } from '../settings';
 import { formatShortcut, shortcutFromEvent } from '../shortcuts';
-import type { DesktopSync, SyncStatus } from '../sync/desktop-sync';
 
 /** The global look-up shortcut as Rust registered it (src-tauri/src/shortcut.rs). */
 interface ShortcutStatus {
@@ -19,7 +18,7 @@ const THEMES: ThemePreference[] = ['system', 'light', 'dark'];
 
 /** Settings tab (US-21): interface language and theme, saved at once; shortcuts (US-22). */
 export function SettingsTab() {
-  const { t, settings, updateSettings, services } = useApp();
+  const { t, settings, updateSettings } = useApp();
   const [failed, setFailed] = useState(false);
   const save = (patch: Parameters<typeof updateSettings>[0]) => {
     setFailed(false);
@@ -66,53 +65,7 @@ export function SettingsTab() {
           {lookupShortcut && <LookupShortcut status={lookupShortcut} onChange={setLookupShortcut} />}
         </dl>
       </section>
-
-      {services.sync && <SyncSection sync={services.sync} />}
-
-      <p className="text-xs text-ink-500">{t.dataLocation}</p>
     </div>
-  );
-}
-
-/** Notebook sync with the extension through the bundled backend (US-25): what is happening. */
-function SyncSection({ sync }: { sync: DesktopSync }) {
-  const { t, settings } = useApp();
-  const [status, setStatus] = useState<SyncStatus>(sync.status());
-  useEffect(() => {
-    setStatus(sync.status());
-    return sync.subscribe(setStatus);
-  }, [sync]);
-
-  const lines: Array<{ text: string; detail?: string; alert?: boolean }> = [];
-  const backend = status.backend;
-  if (!backend || backend.state === 'starting') lines.push({ text: t.syncStarting });
-  else if (backend.state === 'portTaken') lines.push({ text: t.syncPortTaken(backend.port), alert: true });
-  else if (backend.state === 'failed') lines.push({ text: t.syncFailed, detail: backend.message, alert: true });
-  else {
-    if (!backend.bundled) lines.push({ text: t.syncExternalBackend });
-    const last = status.last;
-    if (!last) lines.push({ text: t.syncNeverSynced });
-    else if (last.result.status === 'synced') {
-      const time = new Date(last.at).toLocaleTimeString(settings.uiLanguage, { hour: '2-digit', minute: '2-digit' });
-      lines.push({ text: t.syncDone(time, last.result.received) });
-    } else if (last.result.status === 'offline') lines.push({ text: t.syncOffline, alert: true });
-    else lines.push({ text: t.syncError, detail: last.result.message, alert: true });
-  }
-
-  return (
-    <section>
-      <h3 className="mb-2 text-sm font-semibold">{t.syncTitle}</h3>
-      <div aria-live="polite" className="space-y-1 text-sm text-ink-700">
-        {lines.map((line) => (
-          <p key={line.text} role={line.alert ? 'alert' : undefined}>
-            {line.text}
-            {/* The technical reason (English), readable by keyboard and screen reader too. */}
-            {line.detail && <span className="block text-xs text-ink-500">{line.detail}</span>}
-          </p>
-        ))}
-      </div>
-      <p className="mt-1 text-xs text-ink-500">{t.syncHint}</p>
-    </section>
   );
 }
 
