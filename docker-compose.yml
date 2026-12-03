@@ -1,0 +1,55 @@
+# Local TextChecker demo: Helium with the extension loaded, plus the grammar backend.
+#
+#   docker compose up --build
+#   open https://localhost:3001
+#
+# The browser and backend share one network namespace. The extension's default backend address is
+# http://127.0.0.1:8000, so a normal two-container setup would make it talk to itself. Sharing the
+# backend namespace keeps that address working without changing the extension.
+#
+# Only the Helium UI is published, and only on the loopback interface. The backend has no
+# authentication and must not be exposed to the internet.
+
+services:
+  backend:
+    build:
+      context: ./backend
+    environment:
+      LLM_PROVIDER: mock
+    volumes:
+      - backend-data:/app/data
+    # 3001 is the Helium UI: it listens in this container's network namespace (see `helium` below).
+    ports:
+      - "127.0.0.1:3001:3001"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  helium:
+    build:
+      context: .
+      dockerfile: docker/helium/Dockerfile
+    network_mode: "service:backend"
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      PUID: "${PUID:-1000}"
+      PGID: "${PGID:-1000}"
+      TZ: "${TZ:-Etc/UTC}"
+    volumes:
+      # Browser profile: extension settings, vocabulary notebook and practice history.
+      - helium-config:/config
+    # Selkies and Chromium need shared memory for video and normal browsing.
+    shm_size: "1gb"
+
+volumes:
+  backend-data:
+  helium-config:

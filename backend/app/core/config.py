@@ -46,6 +46,18 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "llama3"
 
+    # Text correction (POST /api/correction/correct): pretrained seq2seq model, needs the optional
+    # extra `uv sync --extra correction`. Downloaded from Hugging Face on first use (~3 GB).
+    correction_model: str = "CATIE-AQ/french_paraphrase_flan-t5-large"
+    # Text put before every sentence; the model card of the current model documents none.
+    correction_prompt_prefix: str = ""
+
+    # Explanation of the corrections through an OpenAI-compatible chat-completions API.
+    # Placeholder: no request is sent until a real key replaces the value below.
+    explain_api_key: str = "YOUR_API_KEY_HERE"
+    explain_api_url: str = "https://api.openai.com/v1/chat/completions"
+    explain_model: str = "gpt-4o-mini"
+
     # CORS origins
     # Frontend dev server; windows of the desktop app (release, `tauri dev`), so a backend started
     # by hand on port 8000 also serves the app's notebook sync (US-25).
