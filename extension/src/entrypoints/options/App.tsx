@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { settingsStorage, apiKeysStorage, statsStorage } from '@/lib/storage';
+import { withSavedApiKey } from '@/lib/ai/keys';
 import { getVocabulary, unignoreSpelling, watchVocabulary } from '@/lib/vocabulary/client';
 import { spellingEntries } from '@project3/core/vocabulary';
 import { ENABLE_AI } from '@/lib/config';
@@ -21,7 +22,7 @@ const TAB_IDS: readonly TabType[] = ['api-keys', 'settings', 'vocabulary', 'dict
 /** Tab named in the URL hash (the popup opens `options.html#vocabulary`). */
 function tabFromHash(): TabType | null {
   const id = location.hash.slice(1) as TabType;
-  if (!TAB_IDS.includes(id) || (id === 'api-keys' && !ENABLE_AI)) return null;
+  if (!TAB_IDS.includes(id)) return null;
   return id;
 }
 
@@ -80,7 +81,7 @@ export default function App() {
   }
 
   async function saveApiKey(provider: AIProvider, key: string) {
-    const newKeys = { ...apiKeys, [provider]: key };
+    const newKeys = withSavedApiKey(apiKeys, provider, key);
     setApiKeys(newKeys);
     setSaveStatus('saving');
     await apiKeysStorage.setValue(newKeys);
@@ -94,8 +95,8 @@ export default function App() {
   }
 
   const tabs: { id: TabType; label: string; icon: React.ReactNode }[] = [
-    ...(ENABLE_AI ? [{ id: 'api-keys' as TabType, label: t.tabApiKeys, icon: <Key className="w-4 h-4" /> }] : []),
     { id: 'settings' as TabType, label: t.tabSettings, icon: <SettingsIcon className="w-4 h-4" /> },
+    { id: 'api-keys' as TabType, label: t.tabApiKeys, icon: <Key className="w-4 h-4" /> },
     { id: 'vocabulary' as TabType, label: t.tabVocabulary, icon: <BookOpen className="w-4 h-4" /> },
     { id: 'dictionary' as TabType, label: t.tabDictionary, icon: <Book className="w-4 h-4" /> },
     { id: 'stats' as TabType, label: t.tabStats, icon: <BarChart3 className="w-4 h-4" /> },
@@ -175,16 +176,23 @@ export default function App() {
 
           {/* Tab Content */}
           <div className="p-6 sm:p-8">
-            {ENABLE_AI && activeTab === 'api-keys' && (
+            {activeTab === 'api-keys' && (
               <APIKeysTab
                 apiKeys={apiKeys}
                 showKeys={showKeys}
                 setShowKeys={setShowKeys}
                 saveApiKey={saveApiKey}
+                t={t}
               />
             )}
             {activeTab === 'settings' && (
-              <SettingsTab settings={settings} saveSettings={saveSettings} apiKeys={apiKeys} t={t} />
+              <SettingsTab
+                settings={settings}
+                saveSettings={saveSettings}
+                apiKeys={apiKeys}
+                saveApiKey={saveApiKey}
+                t={t}
+              />
             )}
             {activeTab === 'vocabulary' && <VocabularyTab t={t} lang={currentUiLang} />}
             {activeTab === 'dictionary' && (
@@ -215,106 +223,156 @@ export default function App() {
   );
 }
 
+const PROVIDER_META: Record<
+  AIProvider,
+  { name: string; url: string; placeholder: string; descKey: 'aiProviderGoogleDesc' | 'aiProviderOpenaiDesc' | 'aiProviderAnthropicDesc' }
+> = {
+  google: {
+    name: 'Google Gemini',
+    url: 'https://aistudio.google.com/apikey',
+    placeholder: 'AIzaSy...',
+    descKey: 'aiProviderGoogleDesc',
+  },
+  openai: {
+    name: 'OpenAI GPT',
+    url: 'https://platform.openai.com/api-keys',
+    placeholder: 'sk-...',
+    descKey: 'aiProviderOpenaiDesc',
+  },
+  anthropic: {
+    name: 'Anthropic Claude',
+    url: 'https://console.anthropic.com/settings/keys',
+    placeholder: 'sk-ant-...',
+    descKey: 'aiProviderAnthropicDesc',
+  },
+};
+
+const PROVIDERS: AIProvider[] = ['google', 'openai', 'anthropic'];
+
+function ApiKeyInputRow({
+  provider,
+  value,
+  saved,
+  visible,
+  onChange,
+  onToggleVisible,
+  onSave,
+  t,
+}: {
+  provider: AIProvider;
+  value: string;
+  saved: boolean;
+  visible: boolean;
+  onChange: (value: string) => void;
+  onToggleVisible: () => void;
+  onSave: () => void;
+  t: ReturnType<typeof getT>;
+}) {
+  const meta = PROVIDER_META[provider];
+  return (
+    <div className="space-y-2">
+      <div className="relative">
+        <input
+          type={visible ? 'text' : 'password'}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              onSave();
+            }
+          }}
+          placeholder={meta.placeholder}
+          aria-label={`${meta.name} ${t.apiKeyLabel}`}
+          className="w-full pl-3 pr-24 py-2 bg-parchment-50 border border-stone-border rounded-lg text-xs font-mono text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-french-bordeaux"
+        />
+        <div className="absolute right-1.5 top-1.5 flex items-center gap-1">
+          <button
+            type="button"
+            onClick={onToggleVisible}
+            aria-label={visible ? 'Hide API key' : 'Show API key'}
+            className="p-1 text-ink-400 hover:text-ink-700"
+          >
+            {visible ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+          </button>
+          <button
+            type="button"
+            onClick={onSave}
+            className="px-2.5 py-1 bg-ink-900 text-parchment-50 rounded text-[11px] font-medium hover:bg-ink-800 transition-colors"
+          >
+            {t.apiKeySave}
+          </button>
+        </div>
+      </div>
+
+      {saved && (
+        <p className="text-[11px] text-emerald-700 flex items-center gap-1 font-mono">
+          <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
+          {t.apiKeySaved}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function APIKeysTab({
   apiKeys,
   showKeys,
   setShowKeys,
   saveApiKey,
+  t,
 }: {
   apiKeys: APIKeys;
   showKeys: Record<string, boolean>;
   setShowKeys: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
   saveApiKey: (provider: AIProvider, key: string) => void;
+  t: ReturnType<typeof getT>;
 }) {
   const [keys, setKeys] = useState(apiKeys);
-
-  const providers: { id: AIProvider; name: string; desc: string; url: string; placeholder: string }[] = [
-    {
-      id: 'google',
-      name: 'Google Gemini',
-      desc: 'Recommandé. Clé gratuite disponible sur Google AI Studio.',
-      url: 'https://aistudio.google.com/apikey',
-      placeholder: 'AIzaSy...',
-    },
-    {
-      id: 'openai',
-      name: 'OpenAI GPT',
-      desc: 'Nécessite des crédits sur la plateforme OpenAI.',
-      url: 'https://platform.openai.com/api-keys',
-      placeholder: 'sk-...',
-    },
-    {
-      id: 'anthropic',
-      name: 'Anthropic Claude',
-      desc: 'Nécessite un compte Anthropic Console avec crédits.',
-      url: 'https://console.anthropic.com/settings/keys',
-      placeholder: 'sk-ant-...',
-    },
-  ];
+  useEffect(() => {
+    setKeys(apiKeys);
+  }, [apiKeys]);
 
   return (
     <div className="space-y-6 max-w-2xl">
       <div>
-        <h3 className="font-serif font-bold text-base text-ink-900 mb-1">
-          Fournisseurs d'Intelligence Artificielle
-        </h3>
-        <p className="text-xs text-ink-600 leading-relaxed">
-          Vos clés API restent strictement stockées dans votre navigateur et synchronisées via votre compte Chrome.
-        </p>
+        <h3 className="font-serif font-bold text-base text-ink-900 mb-1">{t.apiKeysTitle}</h3>
+        <p className="text-xs text-ink-600 leading-relaxed">{t.apiKeysDesc}</p>
       </div>
 
       <div className="space-y-4">
-        {providers.map((p) => (
-          <div key={p.id} className="p-4 rounded-xl border border-stone-border bg-parchment-100/60 space-y-3">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <span className="text-sm font-semibold text-ink-900">{p.name}</span>
-                <p className="text-xs text-ink-600 mt-0.5">{p.desc}</p>
+        {PROVIDERS.map((id) => {
+          const meta = PROVIDER_META[id];
+          return (
+            <div key={id} className="p-4 rounded-xl border border-stone-border bg-parchment-100/60 space-y-3">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <span className="text-sm font-semibold text-ink-900">{meta.name}</span>
+                  <p className="text-xs text-ink-600 mt-0.5">{t[meta.descKey]}</p>
+                </div>
+                <a
+                  href={meta.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[11px] font-medium text-french-bordeaux hover:underline flex-shrink-0"
+                >
+                  {t.apiKeyGetLink} &rarr;
+                </a>
               </div>
-              <a
-                href={p.url}
-                target="_blank"
-                rel="noreferrer"
-                className="text-[11px] font-medium text-french-bordeaux hover:underline flex-shrink-0"
-              >
-                Obtenir une clé &rarr;
-              </a>
-            </div>
 
-            <div className="relative">
-              <input
-                type={showKeys[p.id] ? 'text' : 'password'}
-                value={keys[p.id] || ''}
-                onChange={(e) => setKeys({ ...keys, [p.id]: e.target.value })}
-                placeholder={p.placeholder}
-                className="w-full pl-3 pr-20 py-2 bg-parchment-50 border border-stone-border rounded-lg text-xs font-mono text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-french-bordeaux"
+              <ApiKeyInputRow
+                provider={id}
+                value={keys[id] || ''}
+                saved={Boolean(apiKeys[id])}
+                visible={Boolean(showKeys[id])}
+                onChange={(val) => setKeys({ ...keys, [id]: val })}
+                onToggleVisible={() => setShowKeys({ ...showKeys, [id]: !showKeys[id] })}
+                onSave={() => saveApiKey(id, keys[id] || '')}
+                t={t}
               />
-              <div className="absolute right-1.5 top-1.5 flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => setShowKeys({ ...showKeys, [p.id]: !showKeys[p.id] })}
-                  className="p-1 text-ink-400 hover:text-ink-700"
-                >
-                  {showKeys[p.id] ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => saveApiKey(p.id, keys[p.id] || '')}
-                  className="px-2.5 py-1 bg-ink-900 text-parchment-50 rounded text-[11px] font-medium hover:bg-ink-800 transition-colors"
-                >
-                  Enregistrer
-                </button>
-              </div>
             </div>
-
-            {apiKeys[p.id] && (
-              <p className="text-[11px] text-emerald-700 flex items-center gap-1 font-mono">
-                <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
-                Clé configurée et active
-              </p>
-            )}
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
@@ -324,15 +382,21 @@ function SettingsTab({
   settings,
   saveSettings,
   apiKeys,
+  saveApiKey,
   t,
 }: {
   settings: Settings;
   saveSettings: (settings: Settings) => void;
   apiKeys: APIKeys;
+  saveApiKey: (provider: AIProvider, key: string) => void;
   t: ReturnType<typeof getT>;
 }) {
-  const providers: AIProvider[] = ['google', 'openai', 'anthropic'];
-  const availableProviders = providers.filter((p) => apiKeys[p]);
+  const [draftKey, setDraftKey] = useState(apiKeys[settings.provider] || '');
+  const [showKey, setShowKey] = useState(false);
+
+  useEffect(() => {
+    setDraftKey(apiKeys[settings.provider] || '');
+  }, [apiKeys, settings.provider]);
 
   return (
     <div className="space-y-6 max-w-2xl">
@@ -376,79 +440,106 @@ function SettingsTab({
         </select>
       </div>
 
-      {ENABLE_AI && (
-        <>
-          {availableProviders.length === 0 && (
-            <div className="bg-note border border-note-line rounded-xl p-4 text-xs text-ink-800">
-              <p className="font-semibold text-french-ochre mb-1">Aucune clé API configurée</p>
-              <p>Veuillez renseigner au moins une clé dans l'onglet &laquo; Clés API &raquo; pour activer l'assistant.</p>
-            </div>
-          )}
+      {/* AI Assistant (BYOK for Side Panel Chat) */}
+      <div className="pt-2 border-t border-stone-border space-y-4">
+        <div>
+          <h3 className="text-xs font-semibold text-ink-800 uppercase tracking-wider">{t.aiAssistantTitle}</h3>
+          <p className="text-xs text-ink-600 mt-1">{t.aiAssistantDesc}</p>
+        </div>
 
-          {/* Select Provider */}
+        {/* Select Provider */}
+        <div>
+          <label htmlFor="ai-provider-select" className="block text-xs font-semibold text-ink-800 uppercase tracking-wider mb-2">
+            {t.aiProviderLabel}
+          </label>
+          <select
+            id="ai-provider-select"
+            value={settings.provider}
+            onChange={(e) => {
+              const provider = e.target.value as AIProvider;
+              const defaultModel = AVAILABLE_MODELS[provider][0].id;
+              saveSettings({ ...settings, provider, model: defaultModel });
+            }}
+            className="w-full px-3 py-2 bg-parchment-100 border border-stone-border rounded-lg text-sm text-ink-900 focus:outline-none focus:border-french-bordeaux"
+          >
+            {PROVIDERS.map((p) => (
+              <option key={p} value={p}>
+                {PROVIDER_META[p].name} {apiKeys[p] ? '✓' : `(${t.apiKeyMissing})`}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Select Model */}
+        <div>
+          <label htmlFor="ai-model-select" className="block text-xs font-semibold text-ink-800 uppercase tracking-wider mb-2">
+            {t.aiModelLabel}
+          </label>
+          <select
+            id="ai-model-select"
+            value={settings.model}
+            onChange={(e) => {
+              const model = e.target.value;
+              if (model === 'custom') {
+                saveSettings({ ...settings, model: 'custom' });
+              } else {
+                saveSettings({ ...settings, model, customModel: undefined });
+              }
+            }}
+            className="w-full px-3 py-2 bg-parchment-100 border border-stone-border rounded-lg text-sm text-ink-900 focus:outline-none focus:border-french-bordeaux"
+          >
+            {AVAILABLE_MODELS[settings.provider].map((model) => (
+              <option key={model.id} value={model.id}>
+                {model.name}
+              </option>
+            ))}
+            <option value="custom">{t.aiCustomModelOption}</option>
+          </select>
+        </div>
+
+        {settings.model === 'custom' && (
           <div>
-            <label className="block text-xs font-semibold text-ink-800 uppercase tracking-wider mb-2">
-              Fournisseur d'IA actif
+            <label htmlFor="ai-custom-model" className="block text-xs font-semibold text-ink-800 uppercase tracking-wider mb-2">
+              {t.aiCustomModelLabel}
             </label>
-            <select
-              value={settings.provider}
-              onChange={(e) => {
-                const provider = e.target.value as AIProvider;
-                const defaultModel = AVAILABLE_MODELS[provider][0].id;
-                saveSettings({ ...settings, provider, model: defaultModel });
-              }}
-              className="w-full px-3 py-2 bg-parchment-100 border border-stone-border rounded-lg text-sm text-ink-900 focus:outline-none focus:border-french-bordeaux"
-            >
-              {providers.map((p) => (
-                <option key={p} value={p} disabled={!apiKeys[p]}>
-                  {p.charAt(0).toUpperCase() + p.slice(1)} {!apiKeys[p] && '(clé manquante)'}
-                </option>
-              ))}
-            </select>
+            <input
+              id="ai-custom-model"
+              type="text"
+              value={settings.customModel || ''}
+              onChange={(e) => saveSettings({ ...settings, customModel: e.target.value })}
+              placeholder="ex: gpt-4o-mini"
+              className="w-full px-3 py-2 bg-parchment-100 border border-stone-border rounded-lg text-xs font-mono text-ink-900 focus:outline-none focus:border-french-bordeaux"
+            />
           </div>
+        )}
 
-          {/* Select Model */}
-          <div>
-            <label className="block text-xs font-semibold text-ink-800 uppercase tracking-wider mb-2">
-              Modèle d'inférence
-            </label>
-            <select
-              value={settings.model}
-              onChange={(e) => {
-                const model = e.target.value;
-                if (model === 'custom') {
-                  saveSettings({ ...settings, model: 'custom' });
-                } else {
-                  saveSettings({ ...settings, model, customModel: undefined });
-                }
-              }}
-              className="w-full px-3 py-2 bg-parchment-100 border border-stone-border rounded-lg text-sm text-ink-900 focus:outline-none focus:border-french-bordeaux"
+        {/* API Key for active provider */}
+        <div>
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-semibold text-ink-800 uppercase tracking-wider">
+              {PROVIDER_META[settings.provider].name} — {t.apiKeyLabel}
+            </span>
+            <a
+              href={PROVIDER_META[settings.provider].url}
+              target="_blank"
+              rel="noreferrer"
+              className="text-[11px] font-medium text-french-bordeaux hover:underline"
             >
-              {AVAILABLE_MODELS[settings.provider].map((model) => (
-                <option key={model.id} value={model.id}>
-                  {model.name}
-                </option>
-              ))}
-              <option value="custom">Autre modèle (ID personnalisé)...</option>
-            </select>
+              {t.apiKeyGetLink} &rarr;
+            </a>
           </div>
-
-          {settings.model === 'custom' && (
-            <div>
-              <label className="block text-xs font-semibold text-ink-800 uppercase tracking-wider mb-2">
-                Identifiant du modèle personnalisé
-              </label>
-              <input
-                type="text"
-                value={settings.customModel || ''}
-                onChange={(e) => saveSettings({ ...settings, customModel: e.target.value })}
-                placeholder="ex: gpt-4o-mini"
-                className="w-full px-3 py-2 bg-parchment-100 border border-stone-border rounded-lg text-xs font-mono text-ink-900 focus:outline-none focus:border-french-bordeaux"
-              />
-            </div>
-          )}
-        </>
-      )}
+          <ApiKeyInputRow
+            provider={settings.provider}
+            value={draftKey}
+            saved={Boolean(apiKeys[settings.provider])}
+            visible={showKey}
+            onChange={setDraftKey}
+            onToggleVisible={() => setShowKey((v) => !v)}
+            onSave={() => saveApiKey(settings.provider, draftKey)}
+            t={t}
+          />
+        </div>
+      </div>
 
       {/* Check Mode */}
       <div className="pt-2 border-t border-stone-border">

@@ -606,6 +606,15 @@ function ChatView({
             ) : (
               <Bubble key={m.id} role={m.role} notice={m.notice}>
                 <RichText text={m.text} />
+                {m.notice && (m.text.includes('API key') || m.text.includes('clé API')) && (
+                  <button
+                    type="button"
+                    onClick={() => void browser.runtime.openOptionsPage()}
+                    className="mt-2 block text-xs font-medium text-accent hover:underline"
+                  >
+                    {t.chatOpenSettings} &rarr;
+                  </button>
+                )}
               </Bubble>
             )
           )}

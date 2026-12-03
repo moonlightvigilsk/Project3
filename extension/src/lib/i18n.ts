@@ -25,6 +25,23 @@ export interface Translations {
   tabApiKeys: string;
   offlineBannerTitle: string;
   offlineBannerDesc: string;
+  apiKeysTitle: string;
+  apiKeysDesc: string;
+  apiKeyLabel: string;
+  apiKeySave: string;
+  apiKeySaved: string;
+  apiKeyMissing: string;
+  apiKeyGetLink: string;
+  aiAssistantTitle: string;
+  aiAssistantDesc: string;
+  aiProviderLabel: string;
+  aiModelLabel: string;
+  aiCustomModelOption: string;
+  aiCustomModelLabel: string;
+  aiProviderGoogleDesc: string;
+  aiProviderOpenaiDesc: string;
+  aiProviderAnthropicDesc: string;
+  chatOpenSettings: string;
   analysisMode: string;
   realtimeDescLong: string;
   ondemandDescLong: string;
@@ -317,6 +334,24 @@ export const TRANSLATIONS: Record<UILanguage, Translations> = {
     offlineBannerTitle: 'Bộ máy Quy tắc Ngữ pháp Cục bộ Đang Chạy',
     offlineBannerDesc:
       'Hệ thống phân tích ngữ pháp trực tiếp ngay trên máy của bạn (hòa hợp số, chia động từ, dấu câu), chạy tức thì không cần mạng hay API key.',
+    apiKeysTitle: 'Nhà cung cấp AI (BYOK)',
+    apiKeysDesc:
+      'API key được lưu cục bộ trong hồ sơ trình duyệt và chỉ dùng khi bạn gửi tin nhắn trong Trợ lý ngữ pháp (Side Panel).',
+    apiKeyLabel: 'API key',
+    apiKeySave: 'Lưu',
+    apiKeySaved: 'Đã cấu hình key',
+    apiKeyMissing: 'chưa có key',
+    apiKeyGetLink: 'Lấy key',
+    aiAssistantTitle: 'Trợ lý AI (Khung chat)',
+    aiAssistantDesc: 'Chọn nhà cung cấp, mô hình và nhập API key để trò chuyện trong Trợ lý ngữ pháp.',
+    aiProviderLabel: 'Nhà cung cấp AI',
+    aiModelLabel: 'Mô hình',
+    aiCustomModelOption: 'Mô hình khác (ID tùy chỉnh)...',
+    aiCustomModelLabel: 'ID mô hình tùy chỉnh',
+    aiProviderGoogleDesc: 'Khuyên dùng. Có key miễn phí trên Google AI Studio.',
+    aiProviderOpenaiDesc: 'Cần tài khoản OpenAI có hạn mức.',
+    aiProviderAnthropicDesc: 'Cần tài khoản Anthropic Console có hạn mức.',
+    chatOpenSettings: 'Mở Cài đặt',
     analysisMode: 'Chế độ phân tích',
     realtimeDescLong: 'Kiểm tra liên tục ngay khi bạn gõ câu.',
     ondemandDescLong: 'Chỉ kiểm tra khi nhấn phím tắt (Ctrl+Shift+G).',
@@ -600,6 +635,24 @@ export const TRANSLATIONS: Record<UILanguage, Translations> = {
     offlineBannerTitle: 'Local Grammar Rule Engine Active',
     offlineBannerDesc:
       'Analyzes grammar locally on your device without network calls or API keys (agreement, conjugations, elisions).',
+    apiKeysTitle: 'AI Providers (BYOK)',
+    apiKeysDesc:
+      'Your API keys stay in your browser profile and are only used when you send messages in the Grammar Assistant chat.',
+    apiKeyLabel: 'API key',
+    apiKeySave: 'Save',
+    apiKeySaved: 'Key configured',
+    apiKeyMissing: 'missing key',
+    apiKeyGetLink: 'Get key',
+    aiAssistantTitle: 'AI Assistant (Chat)',
+    aiAssistantDesc: 'Choose a provider, model, and add your API key to enable chat in the assistant panel.',
+    aiProviderLabel: 'AI Provider',
+    aiModelLabel: 'Model',
+    aiCustomModelOption: 'Other model (custom ID)...',
+    aiCustomModelLabel: 'Custom model ID',
+    aiProviderGoogleDesc: 'Recommended. Free tier available on Google AI Studio.',
+    aiProviderOpenaiDesc: 'Requires an OpenAI account with credits.',
+    aiProviderAnthropicDesc: 'Requires an Anthropic Console account with credits.',
+    chatOpenSettings: 'Open Settings',
     analysisMode: 'Analysis Mode',
     realtimeDescLong: 'Continuously checks as you type.',
     ondemandDescLong: 'Checks only when keyboard shortcut is pressed (Ctrl+Shift+G).',
@@ -884,6 +937,24 @@ export const TRANSLATIONS: Record<UILanguage, Translations> = {
     offlineBannerTitle: 'Moteur de Règles Grammaticales Actif',
     offlineBannerDesc:
       'L\'assistant analyse vos textes localement avec les règles grammaticales autonomes (accords, élisions, verbes), sans appel réseau ni clé API.',
+    apiKeysTitle: 'Fournisseurs d’IA (BYOK)',
+    apiKeysDesc:
+      'Vos clés API restent dans votre profil navigateur et ne sont utilisées que lorsque vous envoyez un message dans le panneau de discussion.',
+    apiKeyLabel: 'Clé API',
+    apiKeySave: 'Enregistrer',
+    apiKeySaved: 'Clé configurée',
+    apiKeyMissing: 'clé manquante',
+    apiKeyGetLink: 'Obtenir une clé',
+    aiAssistantTitle: 'Assistant IA (Discussion)',
+    aiAssistantDesc: 'Choisissez un fournisseur, un modèle et ajoutez votre clé API pour discuter dans le panneau latéral.',
+    aiProviderLabel: 'Fournisseur d’IA',
+    aiModelLabel: 'Modèle',
+    aiCustomModelOption: 'Autre modèle (ID personnalisé)...',
+    aiCustomModelLabel: 'Identifiant du modèle personnalisé',
+    aiProviderGoogleDesc: 'Recommandé. Clé gratuite disponible sur Google AI Studio.',
+    aiProviderOpenaiDesc: 'Nécessite des crédits sur la plateforme OpenAI.',
+    aiProviderAnthropicDesc: 'Nécessite un compte Anthropic Console avec crédits.',
+    chatOpenSettings: 'Ouvrir les paramètres',
     analysisMode: 'Mode d\'analyse',
     realtimeDescLong: 'Vérifie au fur et à mesure de votre saisie.',
     ondemandDescLong: 'Vérifie au raccourci clavier (Ctrl+Shift+G).',

@@ -1,4 +1,5 @@
 import { rewriteText } from '@/lib/ai/grammar-check';
+import { resolveChatApiKey } from '@/lib/ai/keys';
 import { ENABLE_AI } from '@/lib/config';
 import { getGrammarChecker } from '@/lib/checker';
 import { settingsStorage, apiKeysStorage, getCachedResult, setCachedResult, incrementStats } from '@/lib/storage';
@@ -392,25 +393,21 @@ export default defineBackground(() => {
 
         case 'CHAT_SEND': {
           const request = message.payload as ChatRequest;
+          const settings = await settingsStorage.getValue();
+          const apiKey = resolveChatApiKey(await apiKeysStorage.getValue(), settings.provider);
           let reply: ChatReply;
-          if (!ENABLE_AI) {
-            reply = { status: 'ai_disabled' };
+          if (!apiKey) {
+            reply = { status: 'no_api_key', provider: settings.provider };
           } else {
-            const settings = await settingsStorage.getValue();
-            const apiKey = (await apiKeysStorage.getValue())[settings.provider];
-            if (!apiKey) {
-              reply = { status: 'no_api_key', provider: settings.provider };
-            } else {
-              const modelId = settings.model === 'custom' ? settings.customModel : settings.model;
-              try {
-                reply = await runChat(request, {
-                  provider: settings.provider,
-                  model: modelId || settings.model,
-                  apiKey,
-                });
-              } catch (error) {
-                reply = { status: 'error', message: error instanceof Error ? error.message : String(error) };
-              }
+            const modelId = settings.model === 'custom' ? settings.customModel : settings.model;
+            try {
+              reply = await runChat(request, {
+                provider: settings.provider,
+                model: modelId || settings.model,
+                apiKey,
+              });
+            } catch (error) {
+              reply = { status: 'error', message: error instanceof Error ? error.message : String(error) };
             }
           }
           sendResponse({ success: true, reply });
