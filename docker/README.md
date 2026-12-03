@@ -10,7 +10,7 @@ Build the extension from `extension/`, embed it into the LinuxServer Helium imag
 
 ## Running
 
-bash
+run command in ./
 
 ```bash
 docker compose up --build
@@ -46,22 +46,18 @@ PUID=$(id -u) PGID=$(id -g) docker compose up --build
 ```
 
 ## Architecture
-
-text
-
 ```text
 host :3001 ──> helium (Helium + extension)
                     │ network_mode: service:backend
                     └──> backend (FastAPI + spaCy) at 127.0.0.1:8000
 ```
 
-The extension uses `http://127.0.0.1:8000` as its default backend address (`extension/src/types/index.ts`). If the backend runs in a separate container, `127.0.0.1` inside Helium would point to Helium itself.
+- The extension uses `http://127.0.0.1:8000` as its default backend address (`extension/src/types/index.ts`). 
+- If the backend runs in a separate container, `127.0.0.1` inside Helium would point to Helium itself.
 
-Therefore, the `helium` service shares the network namespace with `backend`, so the extension does not need to be modified.
+> Therefore, the `helium` service shares the network namespace with `backend`, so the extension does not need to be modified.
 
 `HELIUM_CLI` in `docker/helium/Dockerfile` loads the extension:
-
-text
 
 ```text
 --load-extension=/opt/textchecker/extension
