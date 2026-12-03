@@ -1,0 +1,20 @@
+# Build context for the Helium image (docker/helium/Dockerfile). It only needs the npm workspace
+# manifests, packages/core, packages/theme and extension/.
+.git
+.github
+.agents
+.claude
+**/node_modules
+**/.output
+**/dist
+**/__pycache__
+**/*.db
+.env*
+data
+desktop
+frontend
+docs
+test
+scripts
+backend
+*.md
