@@ -74,7 +74,7 @@ export function documentFromMessage(data: unknown): Document | null | undefined 
 
 /**
  * Desktop build: no Google Fonts. The app's CSP only allows its own files, and nothing should
- * leave the computer; the font stacks fall back to Georgia / Segoe UI.
+ * leave the computer; the font stacks fall back to Cambria / Segoe UI.
  */
 export function stripRemoteFonts(html: string): string {
   return html.replace(/[ \t]*<link\b[^>]*\bhref="https:\/\/fonts\.(?:googleapis|gstatic)\.com[^"]*"[^>]*>\r?\n?/g, '')

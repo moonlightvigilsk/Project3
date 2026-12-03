@@ -537,7 +537,7 @@ export default defineContentScript({
       }
 
       .tc-panel-title {
-        font-family: 'Lora', Georgia, serif;
+        font-family: 'Lora', Cambria, 'Times New Roman', serif;
         font-weight: 700;
         font-size: 14px;
         color: var(--tc-text);
@@ -581,7 +581,7 @@ export default defineContentScript({
         padding: 32px 16px;
         text-align: center;
         color: var(--tc-muted);
-        font-family: 'Lora', Georgia, serif;
+        font-family: 'Lora', Cambria, 'Times New Roman', serif;
       }
 
       .tc-panel-empty-icon {
@@ -633,7 +633,7 @@ export default defineContentScript({
       .tc-original {
         color: var(--tc-accent);
         text-decoration: line-through;
-        font-family: 'Lora', Georgia, serif;
+        font-family: 'Lora', Cambria, 'Times New Roman', serif;
       }
 
       .tc-arrow {
@@ -643,7 +643,7 @@ export default defineContentScript({
       .tc-replacement {
         color: var(--tc-success);
         font-weight: 600;
-        font-family: 'Lora', Georgia, serif;
+        font-family: 'Lora', Cambria, 'Times New Roman', serif;
       }
 
       .tc-explanation {

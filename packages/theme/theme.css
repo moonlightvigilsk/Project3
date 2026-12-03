@@ -60,16 +60,16 @@
   --color-dark-text: #E0E0E5;
   --color-dark-text-muted: #6E6E73;
 
-  /* Typography */
-  --font-family-serif: 'Lora', 'Noto Serif', Georgia, Cambria, serif;
-  --font-family-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-family-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+  /* Typography (Tailwind v4 uses --font-serif / --font-sans / --font-mono; Georgia lacks Vietnamese glyphs on Windows) */
+  --font-serif: 'Lora', 'Noto Serif', Cambria, 'Times New Roman', Times, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace;
 }
 
 body {
   background-color: var(--color-parchment-50);
   color: var(--color-ink-900);
-  font-family: var(--font-family-sans);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 

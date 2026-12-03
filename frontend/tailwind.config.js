@@ -32,9 +32,9 @@ export default {
         }
       },
       fontFamily: {
-        serif: ['Lora', '"Noto Serif"', 'Georgia', 'Cambria', 'serif'],
+        serif: ['Lora', '"Noto Serif"', 'Cambria', '"Times New Roman"', 'Times', 'serif'],
         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Fira Code', 'Courier New', 'monospace'],
+        mono: ['JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', 'monospace'],
       },
     },
   },
