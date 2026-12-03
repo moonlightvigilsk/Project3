@@ -320,7 +320,7 @@ export default function App() {
   };
 
   return (
-    <div className="mx-auto flex h-screen w-full max-w-[412px] flex-col bg-chat-bg text-ink-900">
+    <div className="flex h-screen w-full flex-col bg-chat-bg text-ink-900">
       <header className="relative flex h-12 shrink-0 items-center justify-center px-3">
         {view !== 'chat' && (
           <button
